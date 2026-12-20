@@ -1,0 +1,111 @@
+{
+  "name": "EvalCorrection",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "title": "Titre"
+    },
+    "kind": {
+      "type": "string",
+      "title": "Origine",
+      "enum": [
+        "copie",
+        "examen",
+        "papier"
+      ],
+      "enumColors": [
+        "purple",
+        "yellow",
+        "blue"
+      ],
+      "default": "copie"
+    },
+    "eval_type": {
+      "type": "string",
+      "title": "Type d'\u00e9valuation",
+      "enum": [
+        "formative",
+        "sommative"
+      ],
+      "enumColors": [
+        "blue",
+        "purple"
+      ],
+      "default": "formative"
+    },
+    "difficulty": {
+      "type": "string",
+      "title": "Difficult\u00e9",
+      "enum": [
+        "facile",
+        "moyen",
+        "difficile"
+      ],
+      "enumColors": [
+        "green",
+        "yellow",
+        "red"
+      ],
+      "default": "moyen"
+    },
+    "subject": {
+      "type": "string",
+      "title": "Mati\u00e8re"
+    },
+    "level": {
+      "type": "string",
+      "title": "Classe"
+    },
+    "chapter": {
+      "type": "string",
+      "title": "Chapitre"
+    },
+    "pages": {
+      "type": "array",
+      "title": "Pages de la copie (fichiers priv\u00e9s)",
+      "items": {
+        "type": "string"
+      }
+    },
+    "sujet_pages": {
+      "type": "number",
+      "title": "Pages du sujet"
+    },
+    "questions_count": {
+      "type": "number",
+      "title": "Nombre d'exercices"
+    },
+    "to_fix": {
+      "type": "number",
+      "title": "Exercices \u00e0 retravailler"
+    },
+    "result": {
+      "type": "object",
+      "title": "Correction compl\u00e8te"
+    },
+    "corrected_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Corrig\u00e9e le"
+    }
+  },
+  "required": [
+    "title",
+    "result"
+  ],
+  "rls": {
+    "read": {
+      "created_by_id": "{{user.id}}"
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

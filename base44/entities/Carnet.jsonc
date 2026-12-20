@@ -1,0 +1,36 @@
+{
+  "name": "Carnet",
+  "type": "object",
+  "properties": {
+    "book_id": {
+      "type": "string",
+      "title": "Book ID"
+    },
+    "name": {
+      "type": "string",
+      "title": "Nom du carnet"
+    },
+    "data": {
+      "type": "object",
+      "title": "Donn\u00e9es compl\u00e8tes du carnet (pages, stickers, layouts, th\u00e8me)"
+    }
+  },
+  "required": [
+    "book_id",
+    "name"
+  ],
+  "rls": {
+    "read": {
+      "created_by_id": "{{user.id}}"
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

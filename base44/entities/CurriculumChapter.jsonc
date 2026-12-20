@@ -1,0 +1,193 @@
+{
+  "name": "CurriculumChapter",
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string",
+      "title": "Code stable unique (FR_MATHS.FR_TERM.suites-numeriques)"
+    },
+    "subject_code": {
+      "type": "string",
+      "title": "Mati\u00e8re (code canonique)"
+    },
+    "grade_codes": {
+      "type": "array",
+      "title": "Niveaux concern\u00e9s (codes canoniques)",
+      "items": {
+        "type": "string"
+      }
+    },
+    "track": {
+      "type": "string",
+      "title": "Parcours (tronc_commun, specialite, option, indetermine)"
+    },
+    "domain": {
+      "type": "string",
+      "title": "Domaine ou th\u00e8me du programme"
+    },
+    "title": {
+      "type": "string",
+      "title": "Titre affich\u00e9"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description p\u00e9dagogique"
+    },
+    "objectives": {
+      "type": "array",
+      "title": "Objectifs p\u00e9dagogiques",
+      "items": {
+        "type": "string"
+      }
+    },
+    "topics": {
+      "type": "array",
+      "title": "Notions (code stable + intitul\u00e9)",
+      "items": {
+        "type": "object"
+      }
+    },
+    "skills": {
+      "type": "array",
+      "title": "Comp\u00e9tences \u00e9valuables (code, intitul\u00e9, notion, difficult\u00e9, \u00e9valuation)",
+      "items": {
+        "type": "object"
+      }
+    },
+    "prerequisites": {
+      "type": "array",
+      "title": "Pr\u00e9requis",
+      "items": {
+        "type": "string"
+      }
+    },
+    "methods": {
+      "type": "array",
+      "title": "M\u00e9thodes travaill\u00e9es",
+      "items": {
+        "type": "string"
+      }
+    },
+    "sources": {
+      "type": "array",
+      "title": "R\u00e9f\u00e9rences officielles rattach\u00e9es",
+      "items": {
+        "type": "object"
+      }
+    },
+    "school_year": {
+      "type": "string",
+      "title": "Ann\u00e9e scolaire applicable"
+    },
+    "validation_status": {
+      "type": "string",
+      "title": "Statut de v\u00e9rification du contenu",
+      "enum": [
+        "brouillon",
+        "a_verifier",
+        "valide"
+      ],
+      "enumColors": [
+        "gray",
+        "yellow",
+        "green"
+      ],
+      "default": "a_verifier"
+    },
+    "publication_status": {
+      "type": "string",
+      "title": "Cycle de vie \u00e9ditorial",
+      "enum": [
+        "brouillon",
+        "source_identifiee",
+        "en_verification",
+        "verifie",
+        "valide_admin",
+        "publie",
+        "archive"
+      ],
+      "enumColors": [
+        "gray",
+        "blue",
+        "yellow",
+        "purple",
+        "green",
+        "green",
+        "red"
+      ],
+      "default": "brouillon"
+    },
+    "origin": {
+      "type": "string",
+      "title": "Origine de la donn\u00e9e",
+      "enum": [
+        "banque_quiz",
+        "pmtc_existant",
+        "programme_officiel",
+        "import",
+        "manuel"
+      ],
+      "enumColors": [
+        "blue",
+        "purple",
+        "green",
+        "yellow",
+        "gray"
+      ]
+    },
+    "legacy_keys": {
+      "type": "array",
+      "title": "Anciens identifiants (migration)",
+      "items": {
+        "type": "string"
+      }
+    },
+    "capabilities": {
+      "type": "object",
+      "title": "Capacit\u00e9s r\u00e9elles du chapitre (d\u00e9finitions, dates v\u00e9rifi\u00e9es, labo, campagne)"
+    },
+    "activity_keys": {
+      "type": "array",
+      "title": "Activit\u00e9s explicitement compatibles",
+      "items": {
+        "type": "string"
+      }
+    },
+    "labo_component_id": {
+      "type": "string",
+      "title": "Simulation scientifique associ\u00e9e (id de curriculumLabs)"
+    },
+    "ref_version": {
+      "type": "number",
+      "title": "Version du r\u00e9f\u00e9rentiel (rattachement des futures questions)",
+      "default": 1
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes internes"
+    }
+  },
+  "required": [
+    "code",
+    "subject_code",
+    "title"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

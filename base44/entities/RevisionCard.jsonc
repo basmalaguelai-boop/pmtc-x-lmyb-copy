@@ -1,0 +1,108 @@
+{
+  "name": "RevisionCard",
+  "type": "object",
+  "properties": {
+    "skill": {
+      "type": "string",
+      "title": "Notion / comp\u00e9tence"
+    },
+    "subject": {
+      "type": "string",
+      "title": "Mati\u00e8re"
+    },
+    "level": {
+      "type": "string",
+      "title": "Classe"
+    },
+    "chapter": {
+      "type": "string",
+      "title": "Chapitre"
+    },
+    "question": {
+      "type": "string",
+      "title": "Question de r\u00e9vision"
+    },
+    "answer": {
+      "type": "string",
+      "title": "R\u00e9ponse attendue"
+    },
+    "accepted": {
+      "type": "array",
+      "title": "Formulations accept\u00e9es",
+      "items": {
+        "type": "string"
+      }
+    },
+    "explanation": {
+      "type": "string",
+      "title": "Explication (une phrase)"
+    },
+    "source": {
+      "type": "string",
+      "title": "Origine",
+      "enum": [
+        "erreur",
+        "notion_fragile",
+        "verification"
+      ],
+      "enumColors": [
+        "red",
+        "yellow",
+        "blue"
+      ],
+      "default": "notion_fragile"
+    },
+    "box": {
+      "type": "number",
+      "title": "Bo\u00eete de r\u00e9vision (1 \u00e0 5)",
+      "default": 1
+    },
+    "due_date": {
+      "type": "string",
+      "format": "date",
+      "title": "\u00c0 revoir le"
+    },
+    "last_result": {
+      "type": "string",
+      "title": "Dernier r\u00e9sultat",
+      "enum": [
+        "correct",
+        "incorrect"
+      ],
+      "enumColors": [
+        "green",
+        "red"
+      ]
+    },
+    "attempts": {
+      "type": "number",
+      "title": "Nombre de tentatives",
+      "default": 0
+    },
+    "last_seen": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Derni\u00e8re r\u00e9vision"
+    }
+  },
+  "required": [
+    "skill",
+    "question",
+    "answer",
+    "due_date"
+  ],
+  "rls": {
+    "read": {
+      "created_by_id": "{{user.id}}"
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

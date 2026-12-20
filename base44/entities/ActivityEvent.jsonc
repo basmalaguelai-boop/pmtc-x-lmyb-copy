@@ -1,0 +1,95 @@
+{
+  "name": "ActivityEvent",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "type": "string",
+      "title": "Nature",
+      "enum": [
+        "session",
+        "feature",
+        "ai",
+        "error",
+        "login",
+        "sheet",
+        "planner"
+      ],
+      "enumColors": [
+        "blue",
+        "purple",
+        "pink",
+        "red",
+        "green",
+        "yellow",
+        "blue"
+      ],
+      "default": "feature"
+    },
+    "feature": {
+      "type": "string",
+      "title": "Fonctionnalit\u00e9 (cl\u00e9 stable)"
+    },
+    "label": {
+      "type": "string",
+      "title": "Libell\u00e9 lisible"
+    },
+    "user_email": {
+      "type": "string",
+      "title": "\u00c9l\u00e8ve (email, usage agr\u00e9g\u00e9 uniquement)"
+    },
+    "user_name": {
+      "type": "string",
+      "title": "Nom affich\u00e9"
+    },
+    "level": {
+      "type": "string",
+      "title": "Niveau scolaire"
+    },
+    "subject": {
+      "type": "string",
+      "title": "Mati\u00e8re"
+    },
+    "duration_seconds": {
+      "type": "number",
+      "title": "Dur\u00e9e (secondes)",
+      "default": 0
+    },
+    "success": {
+      "type": "boolean",
+      "title": "R\u00e9ussi",
+      "default": true
+    },
+    "meta": {
+      "type": "object",
+      "title": "D\u00e9tails techniques (jamais de contenu priv\u00e9)"
+    }
+  },
+  "required": [
+    "kind"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {},
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

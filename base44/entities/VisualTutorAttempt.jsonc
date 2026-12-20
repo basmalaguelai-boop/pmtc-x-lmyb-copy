@@ -1,0 +1,102 @@
+{
+  "name": "VisualTutorAttempt",
+  "type": "object",
+  "properties": {
+    "session_id": {
+      "type": "string",
+      "title": "S\u00e9ance"
+    },
+    "question_id": {
+      "type": "string",
+      "title": "Identifiant de la question"
+    },
+    "question_text": {
+      "type": "string",
+      "title": "Question pos\u00e9e"
+    },
+    "answer": {
+      "type": "string",
+      "title": "R\u00e9ponse de l'\u00e9l\u00e8ve"
+    },
+    "expected": {
+      "type": "string",
+      "title": "Correction attendue"
+    },
+    "evaluation": {
+      "type": "string",
+      "title": "\u00c9valuation",
+      "enum": [
+        "exacte",
+        "partielle",
+        "erronee",
+        "inexploitable"
+      ],
+      "enumColors": [
+        "green",
+        "yellow",
+        "red",
+        "gray"
+      ]
+    },
+    "error_type": {
+      "type": "string",
+      "title": "Type d'erreur",
+      "enum": [
+        "calcul",
+        "notion",
+        "incomplet",
+        "methode",
+        "consigne",
+        "aucune"
+      ],
+      "enumColors": [
+        "yellow",
+        "purple",
+        "blue",
+        "red",
+        "pink",
+        "gray"
+      ]
+    },
+    "justification": {
+      "type": "string",
+      "title": "Justification p\u00e9dagogique"
+    },
+    "skill": {
+      "type": "string",
+      "title": "Comp\u00e9tence \u00e9valu\u00e9e"
+    },
+    "help_used": {
+      "type": "number",
+      "title": "Aide utilis\u00e9e (0 aucune \u00b7 1 indice \u00b7 2 exemple \u00b7 3 corrig\u00e9)",
+      "default": 0
+    },
+    "autonomous": {
+      "type": "boolean",
+      "title": "R\u00e9ussite autonome",
+      "default": false
+    },
+    "request_id": {
+      "type": "string",
+      "title": "Identifiant de requ\u00eate (idempotence)"
+    }
+  },
+  "required": [
+    "session_id",
+    "evaluation"
+  ],
+  "rls": {
+    "read": {
+      "created_by_id": "{{user.id}}"
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

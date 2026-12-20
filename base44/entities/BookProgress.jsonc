@@ -1,0 +1,42 @@
+{
+  "name": "BookProgress",
+  "type": "object",
+  "properties": {
+    "book_id": {
+      "type": "string",
+      "title": "Book ID"
+    },
+    "current_page": {
+      "type": "number",
+      "title": "Page actuelle",
+      "default": 1
+    },
+    "total_pages": {
+      "type": "number",
+      "title": "Total pages"
+    },
+    "last_read_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Derni\u00e8re lecture"
+    }
+  },
+  "required": [
+    "book_id",
+    "current_page"
+  ],
+  "rls": {
+    "read": {
+      "created_by_id": "{{user.id}}"
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

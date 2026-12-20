@@ -1,0 +1,57 @@
+{
+  "name": "SharedContent",
+  "type": "object",
+  "properties": {
+    "key": {
+      "type": "string",
+      "title": "Cl\u00e9 stable (mati\u00e8re / niveau / sujet / type)"
+    },
+    "kind": {
+      "type": "string",
+      "title": "Type de contenu",
+      "enum": [
+        "sheet",
+        "mindmap_branch",
+        "mindmap_detail",
+        "content"
+      ]
+    },
+    "subject": {
+      "type": "string",
+      "title": "Mati\u00e8re"
+    },
+    "level": {
+      "type": "string",
+      "title": "Niveau"
+    },
+    "topic": {
+      "type": "string",
+      "title": "Sujet / chapitre"
+    },
+    "data": {
+      "type": "object",
+      "title": "Contenu pr\u00e9par\u00e9 (identique pour tous)"
+    }
+  },
+  "required": [
+    "key",
+    "kind",
+    "data"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "name": "TutorSession",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "title": "Titre de la session"
+    },
+    "course_text": {
+      "type": "string",
+      "title": "Texte du cours"
+    },
+    "messages": {
+      "type": "array",
+      "title": "Messages",
+      "items": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          },
+          "timestamp": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "flow_nodes": {
+      "type": "array",
+      "title": "N\u0153uds React Flow",
+      "items": {
+        "type": "object"
+      }
+    },
+    "flow_edges": {
+      "type": "array",
+      "title": "Ar\u00eates React Flow",
+      "items": {
+        "type": "object"
+      }
+    },
+    "visual_session_key": {
+      "type": "string",
+      "title": "Cl\u00e9 de la s\u00e9ance Tuteur visuel (reprise exacte)"
+    },
+    "rating": {
+      "type": "number",
+      "title": "Note (1-5)",
+      "minimum": 1,
+      "maximum": 5
+    },
+    "rating_comment": {
+      "type": "string",
+      "title": "Commentaire d'\u00e9valuation"
+    },
+    "resume_code": {
+      "type": "string",
+      "title": "Code de Reprise (\u00e9tat de pause/reprise)"
+    }
+  },
+  "required": [
+    "title"
+  ],
+  "rls": {
+    "read": {
+      "created_by_id": "{{user.id}}"
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

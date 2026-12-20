@@ -1,0 +1,90 @@
+{
+  "name": "VisualTutorSkill",
+  "type": "object",
+  "properties": {
+    "skill": {
+      "type": "string",
+      "title": "Comp\u00e9tence"
+    },
+    "skill_key": {
+      "type": "string",
+      "title": "Cl\u00e9 de comp\u00e9tence (calcul\u00e9e par l'application)"
+    },
+    "subject": {
+      "type": "string",
+      "title": "Mati\u00e8re"
+    },
+    "level": {
+      "type": "string",
+      "title": "Classe"
+    },
+    "state": {
+      "type": "string",
+      "title": "\u00c9tat d'acquisition",
+      "enum": [
+        "non_evalue",
+        "a_travailler",
+        "en_cours",
+        "reussi_seul",
+        "confirme"
+      ],
+      "enumColors": [
+        "gray",
+        "red",
+        "yellow",
+        "green",
+        "green"
+      ],
+      "default": "non_evalue"
+    },
+    "evidence": {
+      "type": "array",
+      "title": "Preuves (tentatives li\u00e9es)",
+      "items": {
+        "type": "object"
+      }
+    },
+    "autonomous_success_count": {
+      "type": "number",
+      "title": "R\u00e9ussites autonomes",
+      "default": 0
+    },
+    "last_success_at": {
+      "type": "string",
+      "title": "Derni\u00e8re r\u00e9ussite autonome"
+    },
+    "recurring_error": {
+      "type": "string",
+      "title": "Erreur r\u00e9currente observ\u00e9e"
+    },
+    "next_review": {
+      "type": "string",
+      "title": "Prochaine r\u00e9vision (date)"
+    },
+    "review_plan": {
+      "type": "array",
+      "title": "Calendrier de v\u00e9rification",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "skill",
+    "state"
+  ],
+  "rls": {
+    "read": {
+      "created_by_id": "{{user.id}}"
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

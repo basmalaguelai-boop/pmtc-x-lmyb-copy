@@ -1,0 +1,71 @@
+{
+  "name": "StudentAction",
+  "type": "object",
+  "properties": {
+    "target_user_id": {
+      "type": "string",
+      "title": "Compte concern\u00e9 (id)"
+    },
+    "target_email": {
+      "type": "string",
+      "title": "Compte concern\u00e9 (email)"
+    },
+    "target_name": {
+      "type": "string",
+      "title": "Compte concern\u00e9 (nom)"
+    },
+    "level": {
+      "type": "string",
+      "title": "Niveau scolaire"
+    },
+    "action": {
+      "type": "string",
+      "title": "D\u00e9cision",
+      "enum": [
+        "warning",
+        "suspension",
+        "reactivation"
+      ],
+      "enumColors": [
+        "yellow",
+        "red",
+        "green"
+      ]
+    },
+    "justification": {
+      "type": "string",
+      "title": "Justification"
+    },
+    "admin_email": {
+      "type": "string",
+      "title": "D\u00e9cision prise par"
+    }
+  },
+  "required": [
+    "target_user_id",
+    "action",
+    "justification"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

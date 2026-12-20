@@ -1,0 +1,384 @@
+{
+  "name": "StudentProfile",
+  "type": "object",
+  "properties": {
+    "school_system": {
+      "type": "string",
+      "title": "Syst\u00e8me scolaire",
+      "enum": [
+        "french",
+        "american"
+      ],
+      "default": "french"
+    },
+    "first_name": {
+      "type": "string",
+      "title": "Pr\u00e9nom"
+    },
+    "last_name": {
+      "type": "string",
+      "title": "Nom"
+    },
+    "level": {
+      "type": "string",
+      "title": "Classe"
+    },
+    "academic_year": {
+      "type": "string",
+      "title": "Ann\u00e9e scolaire (ex. 2026-2027)"
+    },
+    "track": {
+      "type": "string",
+      "title": "Voie (g\u00e9n\u00e9rale, technologique, professionnelle)"
+    },
+    "specialties": {
+      "type": "array",
+      "title": "Sp\u00e9cialit\u00e9s",
+      "items": {
+        "type": "string"
+      }
+    },
+    "options": {
+      "type": "array",
+      "title": "Options",
+      "items": {
+        "type": "string"
+      }
+    },
+    "onboarding_completed": {
+      "type": "boolean",
+      "title": "Onboarding termin\u00e9",
+      "default": false
+    },
+    "learning_style": {
+      "type": "string",
+      "title": "Style d'apprentissage"
+    },
+    "current_average": {
+      "type": "string",
+      "title": "Moyenne actuelle"
+    },
+    "target_average": {
+      "type": "string",
+      "title": "Moyenne vis\u00e9e"
+    },
+    "strong_subjects": {
+      "type": "array",
+      "title": "Mati\u00e8res fortes",
+      "items": {
+        "type": "string"
+      }
+    },
+    "weak_subjects": {
+      "type": "array",
+      "title": "Mati\u00e8res faibles",
+      "items": {
+        "type": "string"
+      }
+    },
+    "exams_preparing": {
+      "type": "array",
+      "title": "Examens pr\u00e9par\u00e9s",
+      "items": {
+        "type": "string"
+      }
+    },
+    "productivity_time": {
+      "type": "string",
+      "title": "Moment de productivit\u00e9"
+    },
+    "weekly_study_hours": {
+      "type": "string",
+      "title": "Heures d'\u00e9tude par semaine"
+    },
+    "distractions": {
+      "type": "string",
+      "title": "Principales distractions"
+    },
+    "session_preference": {
+      "type": "string",
+      "title": "Pr\u00e9f\u00e9rence de session"
+    },
+    "how_heard": {
+      "type": "string",
+      "title": "Comment tu as entendu parler de nous"
+    },
+    "academic_goals": {
+      "type": "string",
+      "title": "Objectifs acad\u00e9miques cette ann\u00e9e"
+    },
+    "motivation": {
+      "type": "string",
+      "title": "Ce qui te motive le plus"
+    },
+    "reminder_preference": {
+      "type": "string",
+      "title": "Type de rappels pr\u00e9f\u00e9r\u00e9s"
+    },
+    "planner_config": {
+      "type": "object",
+      "title": "Configuration du planning (calendrier scolaire + plan persistant)",
+      "properties": {
+        "constraints": {
+          "type": "object",
+          "properties": {
+            "sleepTime": {
+              "type": "string"
+            },
+            "wakeTime": {
+              "type": "string"
+            },
+            "studyEndTime": {
+              "type": "string"
+            },
+            "maxStudyPerDay": {
+              "type": "string"
+            },
+            "breakMinutes": {
+              "type": "number"
+            },
+            "hobbies": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "transportMode": {
+              "type": "string"
+            },
+            "morningDeparture": {
+              "type": "string"
+            },
+            "eveningReturns": {
+              "type": "object"
+            },
+            "holidays": {
+              "type": "array",
+              "title": "Vacances scolaires (emploi du temps suspendu)",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "from": {
+                    "type": "string"
+                  },
+                  "to": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "blocked_slots": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "subject_colors": {
+          "type": "object"
+        },
+        "timetable": {
+          "type": "object"
+        },
+        "ai_plan": {
+          "type": "object",
+          "title": "Plan g\u00e9n\u00e9r\u00e9 persistant (sessions fig\u00e9es + \u00e9tats coch\u00e9s)"
+        },
+        "week_reference": {
+          "type": "object",
+          "title": "Ancre du cycle A/B",
+          "properties": {
+            "date": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string"
+            }
+          }
+        },
+        "school_calendar": {
+          "type": "object",
+          "title": "Calendrier scolaire r\u00e9el (\u00e9tablissement, vacances, examens, engagements)",
+          "properties": {
+            "country": {
+              "type": "string"
+            },
+            "city": {
+              "type": "string"
+            },
+            "school_name": {
+              "type": "string"
+            },
+            "system": {
+              "type": "string",
+              "enum": [
+                "french_abroad",
+                "french_metropole",
+                "american",
+                "other"
+              ]
+            },
+            "academic_year": {
+              "type": "string"
+            },
+            "zone": {
+              "type": "string",
+              "enum": [
+                "A",
+                "B",
+                "C",
+                ""
+              ]
+            },
+            "holidays": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": "string"
+                  },
+                  "from": {
+                    "type": "string"
+                  },
+                  "to": {
+                    "type": "string"
+                  },
+                  "confirmed": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            },
+            "public_holidays": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "date": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "exams": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "date": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": "string"
+                  },
+                  "subject": {
+                    "type": "string"
+                  },
+                  "confirmed": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            },
+            "commitments": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": "string"
+                  },
+                  "date": {
+                    "type": "string"
+                  },
+                  "dayIdx": {
+                    "type": "number"
+                  },
+                  "from": {
+                    "type": "string"
+                  },
+                  "to": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "preferred_hours": {
+              "type": "object",
+              "properties": {
+                "start": {
+                  "type": "string"
+                },
+                "end": {
+                  "type": "string"
+                }
+              }
+            },
+            "updated_at": {
+              "type": "string"
+            }
+          }
+        },
+        "advance_learning": {
+          "type": "boolean",
+          "title": "Autoriser l'apprentissage anticip\u00e9",
+          "default": false
+        },
+        "last_generated": {
+          "type": "string",
+          "title": "Date de la derni\u00e8re g\u00e9n\u00e9ration"
+        },
+        "last_mode": {
+          "type": "string",
+          "title": "Mode au moment de la g\u00e9n\u00e9ration (school/holiday)"
+        },
+        "conflicts": {
+          "type": "array",
+          "title": "Objectifs qui ne rentrent pas dans le temps disponible",
+          "items": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "first_name",
+    "last_name",
+    "level"
+  ],
+  "rls": {
+    "read": {
+      "created_by_id": "{{user.id}}"
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

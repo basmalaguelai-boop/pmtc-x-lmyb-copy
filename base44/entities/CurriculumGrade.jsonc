@@ -1,0 +1,86 @@
+{
+  "name": "CurriculumGrade",
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string",
+      "title": "Code canonique (FR_6, FR_TERM, US_GRADE_6\u2026)"
+    },
+    "system": {
+      "type": "string",
+      "title": "Syst\u00e8me scolaire",
+      "enum": [
+        "FR",
+        "US"
+      ],
+      "enumColors": [
+        "blue",
+        "purple"
+      ]
+    },
+    "cycle": {
+      "type": "string",
+      "title": "Cycle p\u00e9dagogique (cycle_3, cycle_4, lycee, high_school)"
+    },
+    "label_fr": {
+      "type": "string",
+      "title": "Libell\u00e9 affich\u00e9"
+    },
+    "label_alt": {
+      "type": "string",
+      "title": "Libell\u00e9 alternatif (notation courte)"
+    },
+    "order": {
+      "type": "number",
+      "title": "Rang dans le cursus"
+    },
+    "legacy_aliases": {
+      "type": "array",
+      "title": "Anciennes notations reconnues (6e, 6\u00e8me, Sixi\u00e8me\u2026)",
+      "items": {
+        "type": "string"
+      }
+    },
+    "verification_status": {
+      "type": "string",
+      "title": "Statut de v\u00e9rification",
+      "enum": [
+        "structure_validee",
+        "a_verifier"
+      ],
+      "enumColors": [
+        "green",
+        "yellow"
+      ],
+      "default": "a_verifier"
+    },
+    "active": {
+      "type": "boolean",
+      "title": "Actif",
+      "default": true
+    }
+  },
+  "required": [
+    "code",
+    "system",
+    "label_fr"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

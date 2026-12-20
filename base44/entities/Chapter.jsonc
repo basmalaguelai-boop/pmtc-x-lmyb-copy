@@ -1,0 +1,83 @@
+{
+  "name": "Chapter",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "title": "Nom du chapitre"
+    },
+    "subject": {
+      "type": "string",
+      "title": "Mati\u00e8re"
+    },
+    "level": {
+      "type": "string",
+      "title": "Classe"
+    },
+    "chapter_key": {
+      "type": "string",
+      "title": "Cl\u00e9 stable (mati\u00e8re + chapitre)"
+    },
+    "studied_date": {
+      "type": "string",
+      "title": "Date d'\u00e9tude en classe"
+    },
+    "mastery_level": {
+      "type": "string",
+      "title": "Niveau de ma\u00eetrise",
+      "enum": [
+        "non_vu",
+        "fragile",
+        "en_cours",
+        "solide",
+        "maitrise"
+      ],
+      "enumColors": [
+        "gray",
+        "red",
+        "yellow",
+        "blue",
+        "green"
+      ],
+      "default": "non_vu"
+    },
+    "last_revision": {
+      "type": "string",
+      "title": "Derni\u00e8re r\u00e9vision"
+    },
+    "next_revision": {
+      "type": "string",
+      "title": "R\u00e9vision recommand\u00e9e le"
+    },
+    "assessment_result": {
+      "type": "number",
+      "title": "R\u00e9sultat d'\u00e9valuation (sur 20)"
+    },
+    "difficulties": {
+      "type": "string",
+      "title": "Difficult\u00e9s identifi\u00e9es"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes"
+    }
+  },
+  "required": [
+    "name",
+    "subject"
+  ],
+  "rls": {
+    "read": {
+      "created_by_id": "{{user.id}}"
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

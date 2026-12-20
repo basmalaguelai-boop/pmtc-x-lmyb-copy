@@ -1,0 +1,77 @@
+{
+  "name": "LearnerObservation",
+  "type": "object",
+  "properties": {
+    "key": {
+      "type": "string",
+      "title": "Cl\u00e9 stable"
+    },
+    "kind": {
+      "type": "string",
+      "title": "Nature",
+      "enum": [
+        "assumption",
+        "preference"
+      ],
+      "enumColors": [
+        "purple",
+        "blue"
+      ],
+      "default": "assumption"
+    },
+    "statement": {
+      "type": "string",
+      "title": "Formulation"
+    },
+    "basis": {
+      "type": "string",
+      "title": "Ce qui l'appuie"
+    },
+    "status": {
+      "type": "string",
+      "title": "Statut",
+      "enum": [
+        "active",
+        "confirmed",
+        "corrected"
+      ],
+      "enumColors": [
+        "yellow",
+        "green",
+        "blue"
+      ],
+      "default": "active"
+    },
+    "student_note": {
+      "type": "string",
+      "title": "Correction de l'\u00e9l\u00e8ve"
+    },
+    "subject": {
+      "type": "string",
+      "title": "Mati\u00e8re"
+    },
+    "skill": {
+      "type": "string",
+      "title": "Comp\u00e9tence"
+    }
+  },
+  "required": [
+    "key",
+    "kind",
+    "statement"
+  ],
+  "rls": {
+    "read": {
+      "created_by_id": "{{user.id}}"
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

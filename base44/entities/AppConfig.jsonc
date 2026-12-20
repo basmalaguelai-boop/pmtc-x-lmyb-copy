@@ -1,0 +1,41 @@
+{
+  "name": "AppConfig",
+  "type": "object",
+  "properties": {
+    "instagram_url": {
+      "type": "string",
+      "title": "Lien Instagram"
+    },
+    "tiktok_url": {
+      "type": "string",
+      "title": "Lien TikTok"
+    },
+    "linkedin_url": {
+      "type": "string",
+      "title": "Lien LinkedIn"
+    },
+    "youtube_url": {
+      "type": "string",
+      "title": "Lien YouTube"
+    }
+  },
+  "required": [],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

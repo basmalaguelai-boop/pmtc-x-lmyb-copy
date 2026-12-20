@@ -1,0 +1,72 @@
+{
+  "name": "ContentAudit",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "type": "string",
+      "title": "Type de contr\u00f4le",
+      "enum": [
+        "quiz",
+        "chapitres",
+        "activites",
+        "identifiants"
+      ],
+      "enumColors": [
+        "blue",
+        "purple",
+        "pink",
+        "yellow"
+      ],
+      "default": "quiz"
+    },
+    "scope": {
+      "type": "string",
+      "title": "P\u00e9rim\u00e8tre contr\u00f4l\u00e9"
+    },
+    "counts": {
+      "type": "object",
+      "title": "Compteurs du contr\u00f4le"
+    },
+    "findings": {
+      "type": "array",
+      "title": "Anomalies d\u00e9taill\u00e9es",
+      "items": {
+        "type": "object"
+      }
+    },
+    "applied": {
+      "type": "boolean",
+      "title": "Quarantaine appliqu\u00e9e",
+      "default": false
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes"
+    }
+  },
+  "required": [
+    "kind"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

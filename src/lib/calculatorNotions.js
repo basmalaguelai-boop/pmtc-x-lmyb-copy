@@ -1,0 +1,225 @@
+// ── Répertoire "Calculatrice" — données pilotées par l'admin ───────────────────
+// L'équipe admin peut ajouter / modifier une notion (label, icône, couleur),
+// injecter l'URL vidéo par modèle (videoUrl), et mettre à jour le pas-à-pas.
+// Toute la page est générée dynamiquement depuis ce fichier.
+
+export const CALCULATOR_MODELS = ["Texas Instruments", "Simulateur TI"];
+
+export const calculatorNotions = [
+  {
+    id: "equations",
+    label: "Équations",
+    icon: "x²",
+    accent: "from-sky-400 to-blue-500",
+    intro: "Résoudre une équation du premier ou second degré directement à la machine, sans erreur de calcul.",
+    steps: [
+      { detail: "Ouvre le menu des équations.", shortcut: "MENU > 3 > 1" },
+      { detail: "Saisis les coefficients a, b et c.", shortcut: "a , b , c → EXE" },
+      { detail: "La machine affiche les solutions exactes.", shortcut: "EXE" },
+      { detail: "Passe en mode numérique pour une valeur approchée.", shortcut: "2nd + F↔D" },
+    ],
+    videos: {
+      "NumWorks": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      "Casio": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      "Texas Instruments": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+    },
+  },
+  {
+    id: "statistiques",
+    label: "Statistiques",
+    icon: "Σ",
+    accent: "from-emerald-400 to-teal-500",
+    intro: "Entrer une série de valeurs et lire instantanément moyenne, médiane et écart-type.",
+    steps: [
+      { detail: "Ouvre l'application Statistiques.", shortcut: "MENU > 4" },
+      { detail: "Saisis ta liste de valeurs dans une colonne.", shortcut: "1 , 2 , 3 → EXE" },
+      { detail: "Ouvre le menu de calculs statistiques.", shortcut: "OPTN > 1 Var" },
+      { detail: "Lis la moyenne x̄ et l'écart-type σ.", shortcut: "EXE" },
+    ],
+    videos: {
+      "NumWorks": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      "Casio": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      "Texas Instruments": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+    },
+  },
+  {
+    id: "probabilites",
+    label: "Probabilités",
+    icon: "🎲",
+    accent: "from-violet-400 to-purple-500",
+    intro: "Calculer des lois binomiales, normales et des combinaisons en deux touches.",
+    steps: [
+      { detail: "Accède au menu Probabilités.", shortcut: "MENU > 6" },
+      { detail: "Choisis la loi (binomiale ou normale).", shortcut: "2nd + DIST" },
+      { detail: "Règle les paramètres n et p.", shortcut: "n , p → EXE" },
+      { detail: "Lis P(X = k) ou P(X ≤ k).", shortcut: "EXE" },
+    ],
+    videos: {
+      "NumWorks": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      "Casio": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      "Texas Instruments": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+    },
+  },
+  {
+    id: "matrices",
+    label: "Matrices",
+    icon: "[ ]",
+    accent: "from-amber-400 to-orange-500",
+    intro: "Saisir une matrice et calculer son inverse, son déterminant ou un produit.",
+    steps: [
+      { detail: "Ouvre l'application Matrice.", shortcut: "MENU > 5" },
+      { detail: "Définis la matrice (lignes × colonnes).", shortcut: "MatA : 3×3" },
+      { detail: "Calcule l'inverse ou le déterminant.", shortcut: "2nd + x⁻¹ / det(" },
+      { detail: "Valide et lis le résultat.", shortcut: "EXE" },
+    ],
+    videos: {
+      "NumWorks": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      "Casio": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      "Texas Instruments": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+    },
+  },
+  {
+    id: "suites",
+    label: "Suites",
+    icon: "Un",
+    accent: "from-rose-400 to-pink-500",
+    intro: "Définir une suite récurrente et afficher ses premiers termes et sa courbe.",
+    steps: [
+      { detail: "Ouvre l'application Suites.", shortcut: "MENU > 7" },
+      { detail: "Saisis la relation de récurrence U(n+1).", shortcut: "U(n+1) = ..." },
+      { detail: "Définis le premier terme U(0).", shortcut: "U(0) = ..." },
+      { detail: "Affiche le tableau de valeurs ou la courbe.", shortcut: "TABLE / GRAPH" },
+    ],
+    videos: {
+      "NumWorks": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      "Casio": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      "Texas Instruments": "https://media.base44.com/videos/public/6a379ec1a411bff27f067f2a/35332526e_Insrerunesuiteettableaudevaleur.mp4",
+    },
+  },
+  {
+    id: "fonctions",
+    label: "Fonctions",
+    icon: "ƒ(x)",
+    accent: "from-indigo-400 to-blue-500",
+    intro: "Tracer une fonction, zoomer et lire un tableau de valeurs proprement.",
+    steps: [
+      { detail: "Ouvre l'application Graphes.", shortcut: "MENU > 1" },
+      { detail: "Saisis l'expression de f(x).", shortcut: "f(x) = x²+2x → EXE" },
+      { detail: "Affiche la courbe.", shortcut: "GRAPH" },
+      { detail: "Lis un tableau de valeurs ou un extremum.", shortcut: "TABLE / G-Solv" },
+    ],
+    videos: {
+      "NumWorks": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      "Casio": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      "Texas Instruments": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+    },
+  },
+  {
+    id: "trigonometrie",
+    label: "Trigonométrie",
+    icon: "cos",
+    accent: "from-cyan-400 to-sky-500",
+    intro: "Passer en radians/degrés et calculer cos, sin, tan sans piège d'unité.",
+    steps: [
+      { detail: "Vérifie l'unité d'angle (Radian/Degré).", shortcut: "CONFIG > Angle" },
+      { detail: "Calcule cos, sin ou tan.", shortcut: "cos(60) → EXE" },
+      { detail: "Utilise les touches inverses (cos⁻¹).", shortcut: "2nd + cos" },
+      { detail: "Lis la valeur exacte ou approchée.", shortcut: "EXE" },
+    ],
+    videos: {
+      "NumWorks": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      "Casio": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      "Texas Instruments": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+    },
+  },
+  {
+    id: "derivees",
+    label: "Dérivées",
+    icon: "d/dx",
+    accent: "from-lime-400 to-green-500",
+    intro: "Obtenir la dérivée d'une fonction et tracer sa tangente en un point.",
+    steps: [
+      { detail: "Ouvre l'application Graphes.", shortcut: "MENU > 1" },
+      { detail: "Active le calcul de dérivée.", shortcut: "2nd + d/dx" },
+      { detail: "Choisis le point d'évaluation x.", shortcut: "x = ..." },
+      { detail: "Lis f′(x) ou trace la tangente.", shortcut: "TANGENT" },
+    ],
+    videos: {
+      "NumWorks": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      "Casio": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      "Texas Instruments": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+    },
+  },
+  {
+    id: "vecteurs",
+    label: "Vecteurs",
+    icon: "→",
+    accent: "from-fuchsia-400 to-purple-500",
+    intro: "Calculer un produit scalaire, une norme et des coordonnées de vecteurs.",
+    steps: [
+      { detail: "Ouvre l'application Vecteurs.", shortcut: "MENU > 8" },
+      { detail: "Saisis les coordonnées des vecteurs.", shortcut: "VecA : (x,y)" },
+      { detail: "Calcule le produit scalaire ou la norme.", shortcut: "dot( / norm(" },
+      { detail: "Lis le résultat exact.", shortcut: "EXE" },
+    ],
+    videos: {
+      "NumWorks": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      "Casio": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      "Texas Instruments": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+    },
+  },
+  {
+    id: "systemes",
+    label: "Systèmes",
+    icon: "{",
+    accent: "from-orange-400 to-red-500",
+    intro: "Résoudre un système d'équations à plusieurs inconnues automatiquement.",
+    steps: [
+      { detail: "Ouvre le solveur d'équations.", shortcut: "MENU > 3 > 2" },
+      { detail: "Choisis le nombre d'inconnues.", shortcut: "2 inconnues" },
+      { detail: "Saisis les coefficients du système.", shortcut: "a,b,c → EXE" },
+      { detail: "Lis la solution (x ; y).", shortcut: "EXE" },
+    ],
+    videos: {
+      "NumWorks": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      "Casio": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      "Texas Instruments": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+    },
+  },
+  {
+    id: "fractions",
+    label: "Fractions",
+    icon: "a/b",
+    accent: "from-teal-400 to-cyan-500",
+    intro: "Saisir des fractions exactes et éviter les valeurs décimales approchées.",
+    steps: [
+      { detail: "Utilise la touche fraction naturelle.", shortcut: "a/b" },
+      { detail: "Saisis le numérateur puis le dénominateur.", shortcut: "3 ▸ 4" },
+      { detail: "Conserve le résultat exact.", shortcut: "EXE" },
+      { detail: "Bascule en décimal si besoin.", shortcut: "2nd + F↔D" },
+    ],
+    videos: {
+      "NumWorks": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      "Casio": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      "Texas Instruments": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+    },
+  },
+  {
+    id: "programmes",
+    label: "Programmes",
+    icon: "</>",
+    accent: "from-slate-400 to-gray-600",
+    intro: "Créer un petit programme pour automatiser un calcul répétitif le jour J.",
+    steps: [
+      { detail: "Ouvre l'application Programmes.", shortcut: "MENU > 9" },
+      { detail: "Crée un nouveau programme.", shortcut: "NEW" },
+      { detail: "Saisis ton code (Input / Disp).", shortcut: "Input A ↵ ..." },
+      { detail: "Exécute le programme.", shortcut: "RUN / EXE" },
+    ],
+    videos: {
+      "NumWorks": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      "Casio": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      "Texas Instruments": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+    },
+  },
+];

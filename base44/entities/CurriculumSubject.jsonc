@@ -1,0 +1,125 @@
+{
+  "name": "CurriculumSubject",
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string",
+      "title": "Code canonique (FR_MATHS, FR_PC, US_MATH\u2026)"
+    },
+    "system": {
+      "type": "string",
+      "title": "Syst\u00e8me scolaire",
+      "enum": [
+        "FR",
+        "US"
+      ],
+      "enumColors": [
+        "blue",
+        "purple"
+      ]
+    },
+    "label": {
+      "type": "string",
+      "title": "Intitul\u00e9 affich\u00e9"
+    },
+    "category": {
+      "type": "string",
+      "title": "Nature de l'enseignement",
+      "enum": [
+        "tronc_commun",
+        "specialite",
+        "option",
+        "langue",
+        "epreuve",
+        "matiere_us"
+      ],
+      "enumColors": [
+        "blue",
+        "purple",
+        "yellow",
+        "pink",
+        "gray",
+        "green"
+      ]
+    },
+    "roles": {
+      "type": "array",
+      "title": "R\u00f4les cumul\u00e9s (tronc_commun et/ou specialite)",
+      "items": {
+        "type": "string"
+      }
+    },
+    "grades": {
+      "type": "array",
+      "title": "Niveaux o\u00f9 la mati\u00e8re est enseign\u00e9e (codes canoniques)",
+      "items": {
+        "type": "string"
+      }
+    },
+    "language": {
+      "type": "string",
+      "title": "Code langue (en, es, de, ar, fr)"
+    },
+    "rtl": {
+      "type": "boolean",
+      "title": "\u00c9criture de droite \u00e0 gauche",
+      "default": false
+    },
+    "game_key": {
+      "type": "string",
+      "title": "Cl\u00e9 historique du hub Jeu et Quiz (maths, physique, svt, histgeo, francais, langues)"
+    },
+    "legacy_keys": {
+      "type": "array",
+      "title": "Libell\u00e9s historiques rattach\u00e9s \u00e0 cette mati\u00e8re",
+      "items": {
+        "type": "string"
+      }
+    },
+    "verification_status": {
+      "type": "string",
+      "title": "Statut de v\u00e9rification",
+      "enum": [
+        "structure_validee",
+        "a_verifier"
+      ],
+      "enumColors": [
+        "green",
+        "yellow"
+      ],
+      "default": "a_verifier"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes internes"
+    },
+    "active": {
+      "type": "boolean",
+      "title": "Actif",
+      "default": true
+    }
+  },
+  "required": [
+    "code",
+    "system",
+    "label"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

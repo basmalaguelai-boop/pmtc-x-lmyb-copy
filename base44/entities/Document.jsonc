@@ -1,0 +1,178 @@
+{
+  "name": "Document",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "title": "Titre"
+    },
+    "level": {
+      "type": "string",
+      "title": "Niveau"
+    },
+    "subject": {
+      "type": "string",
+      "title": "Mati\u00e8re"
+    },
+    "chapter": {
+      "type": "string",
+      "title": "Chapitre"
+    },
+    "file_url": {
+      "type": "string",
+      "title": "Fichier PDF"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description"
+    },
+    "content": {
+      "type": "string",
+      "title": "Contenu int\u00e9gral (texte)"
+    },
+    "sources": {
+      "type": "array",
+      "title": "Sources cit\u00e9es",
+      "items": {
+        "type": "object"
+      }
+    },
+    "attachments": {
+      "type": "array",
+      "title": "Documents joints",
+      "items": {
+        "type": "object"
+      }
+    },
+    "versions": {
+      "type": "array",
+      "title": "Historique des versions",
+      "items": {
+        "type": "object"
+      }
+    },
+    "status": {
+      "type": "string",
+      "title": "Statut de publication (compatibilit\u00e9)",
+      "enum": [
+        "pending",
+        "approved",
+        "rejected"
+      ],
+      "default": "pending"
+    },
+    "moderation_status": {
+      "type": "string",
+      "title": "Statut de mod\u00e9ration",
+      "enum": [
+        "en_attente",
+        "en_verification",
+        "corrections_demandees",
+        "validee",
+        "refusee",
+        "signalee",
+        "archivee"
+      ],
+      "enumColors": [
+        "yellow",
+        "blue",
+        "pink",
+        "green",
+        "red",
+        "red",
+        "gray"
+      ],
+      "default": "en_attente"
+    },
+    "submitted_by_email": {
+      "type": "string",
+      "title": "Auteur (email)"
+    },
+    "submitted_by_name": {
+      "type": "string",
+      "title": "Auteur (nom)"
+    },
+    "reviewer_note": {
+      "type": "string",
+      "title": "Message \u00e0 l'\u00e9l\u00e8ve"
+    },
+    "internal_notes": {
+      "type": "array",
+      "title": "Commentaires internes",
+      "items": {
+        "type": "object"
+      }
+    },
+    "ai_flags": {
+      "type": "array",
+      "title": "Signaux de l'assistance IA",
+      "items": {
+        "type": "object"
+      }
+    },
+    "views": {
+      "type": "number",
+      "title": "Consultations",
+      "default": 0
+    },
+    "downloads": {
+      "type": "number",
+      "title": "T\u00e9l\u00e9chargements",
+      "default": 0
+    },
+    "saves": {
+      "type": "number",
+      "title": "Enregistrements",
+      "default": 0
+    },
+    "rating_sum": {
+      "type": "number",
+      "title": "Somme des notes",
+      "default": 0
+    },
+    "rating_count": {
+      "type": "number",
+      "title": "Nombre de notes",
+      "default": 0
+    },
+    "last_reviewed_at": {
+      "type": "string",
+      "title": "Derni\u00e8re d\u00e9cision le"
+    },
+    "last_reviewed_by": {
+      "type": "string",
+      "title": "Derni\u00e8re d\u00e9cision par"
+    }
+  },
+  "required": [
+    "title",
+    "level",
+    "subject",
+    "chapter"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.status": "approved"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {},
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

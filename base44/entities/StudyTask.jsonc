@@ -1,0 +1,115 @@
+{
+  "name": "StudyTask",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "title": "Devoir"
+    },
+    "subject": {
+      "type": "string",
+      "title": "Mati\u00e8re"
+    },
+    "due_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Date limite"
+    },
+    "priority": {
+      "type": "string",
+      "title": "Priorit\u00e9",
+      "enum": [
+        "haute",
+        "moyenne",
+        "basse"
+      ],
+      "enumColors": [
+        "red",
+        "yellow",
+        "gray"
+      ]
+    },
+    "duration_minutes": {
+      "type": "number",
+      "title": "Dur\u00e9e estim\u00e9e (min)"
+    },
+    "remaining_minutes": {
+      "type": "number",
+      "title": "Travail restant estim\u00e9 (min)"
+    },
+    "difficulty": {
+      "type": "string",
+      "title": "Difficult\u00e9 d\u00e9clar\u00e9e",
+      "enum": [
+        "facile",
+        "moyenne",
+        "difficile"
+      ],
+      "enumColors": [
+        "green",
+        "yellow",
+        "red"
+      ]
+    },
+    "work_type": {
+      "type": "string",
+      "title": "Type de travail",
+      "enum": [
+        "revision",
+        "exercices",
+        "controle",
+        "projet",
+        "lecture",
+        "devoir"
+      ],
+      "enumColors": [
+        "blue",
+        "purple",
+        "red",
+        "pink",
+        "gray",
+        "yellow"
+      ]
+    },
+    "completed": {
+      "type": "boolean",
+      "title": "Termin\u00e9",
+      "default": false
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes"
+    },
+    "chapter": {
+      "type": "string",
+      "title": "Chapitre associ\u00e9"
+    },
+    "resource_id": {
+      "type": "string",
+      "title": "Ressource de la biblioth\u00e8que (id)"
+    },
+    "resource_label": {
+      "type": "string",
+      "title": "Ressource associ\u00e9e (titre)"
+    }
+  },
+  "required": [
+    "title",
+    "subject",
+    "due_date"
+  ],
+  "rls": {
+    "read": {
+      "created_by_id": "{{user.id}}"
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

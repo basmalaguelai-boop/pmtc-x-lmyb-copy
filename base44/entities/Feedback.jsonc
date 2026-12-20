@@ -1,0 +1,120 @@
+{
+  "name": "Feedback",
+  "type": "object",
+  "properties": {
+    "session_id": {
+      "type": "string",
+      "title": "Session ID"
+    },
+    "message_content": {
+      "type": "string",
+      "title": "Contenu du message signal\u00e9"
+    },
+    "reason": {
+      "type": "string",
+      "title": "Raison",
+      "enum": [
+        "info_incorrecte",
+        "explication_confuse",
+        "bug",
+        "suggestion",
+        "autre"
+      ]
+    },
+    "category": {
+      "type": "string",
+      "title": "Classification",
+      "enum": [
+        "contenu",
+        "technique",
+        "suggestion",
+        "experience",
+        "autre"
+      ],
+      "enumColors": [
+        "red",
+        "yellow",
+        "purple",
+        "blue",
+        "gray"
+      ],
+      "default": "autre"
+    },
+    "priority": {
+      "type": "string",
+      "title": "Priorit\u00e9",
+      "enum": [
+        "basse",
+        "moyenne",
+        "haute"
+      ],
+      "enumColors": [
+        "gray",
+        "yellow",
+        "red"
+      ],
+      "default": "moyenne"
+    },
+    "feature": {
+      "type": "string",
+      "title": "Fonctionnalit\u00e9 concern\u00e9e"
+    },
+    "comment": {
+      "type": "string",
+      "title": "Commentaire"
+    },
+    "decision_note": {
+      "type": "string",
+      "title": "D\u00e9cision / r\u00e9ponse interne"
+    },
+    "resolved_by": {
+      "type": "string",
+      "title": "Trait\u00e9 par"
+    },
+    "status": {
+      "type": "string",
+      "title": "Statut",
+      "enum": [
+        "pending",
+        "reviewed",
+        "resolved",
+        "rejected"
+      ],
+      "enumColors": [
+        "yellow",
+        "blue",
+        "green",
+        "gray"
+      ],
+      "default": "pending"
+    }
+  },
+  "required": [
+    "reason"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {},
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

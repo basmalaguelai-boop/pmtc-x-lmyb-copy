@@ -1,0 +1,160 @@
+{
+  "name": "Quiz",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "title": "Titre du quiz"
+    },
+    "level": {
+      "type": "string",
+      "title": "Niveau (libell\u00e9 historique)",
+      "enum": [
+        "6\u00e8me",
+        "5\u00e8me",
+        "4\u00e8me",
+        "3\u00e8me",
+        "2nde",
+        "1\u00e8re",
+        "Terminale",
+        "Grade 6",
+        "Grade 7",
+        "Grade 8",
+        "Grade 9",
+        "Grade 10",
+        "Grade 11",
+        "Grade 12"
+      ]
+    },
+    "grade_code": {
+      "type": "string",
+      "title": "Niveau canonique (FR_6, FR_3, FR_2NDE, FR_1RE, FR_TERM, US_GRADE_6\u2026)"
+    },
+    "subject": {
+      "type": "string",
+      "title": "Mati\u00e8re (libell\u00e9 historique)"
+    },
+    "subject_code": {
+      "type": "string",
+      "title": "Mati\u00e8re canonique (FR_MATHS, FR_PC, US_MATH\u2026)"
+    },
+    "chapter": {
+      "type": "string",
+      "title": "Chapitre"
+    },
+    "chapter_code": {
+      "type": "string",
+      "title": "Code stable du chapitre du r\u00e9f\u00e9rentiel"
+    },
+    "questions": {
+      "type": "array",
+      "title": "Questions",
+      "items": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "correct_index": {
+            "type": "number"
+          },
+          "explanation": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "suspended_questions": {
+      "type": "array",
+      "title": "Questions suspendues (index dans la liste) \u2014 correction non \u00e9tablie",
+      "items": {
+        "type": "number"
+      }
+    },
+    "suspension_reason": {
+      "type": "string",
+      "title": "Motif de suspension des questions"
+    },
+    "status": {
+      "type": "string",
+      "title": "Statut",
+      "enum": [
+        "pending",
+        "approved",
+        "rejected"
+      ],
+      "enumColors": [
+        "yellow",
+        "green",
+        "red"
+      ],
+      "default": "pending"
+    },
+    "generation_source": {
+      "type": "string",
+      "title": "Origine de la g\u00e9n\u00e9ration (ia, manuel, import)"
+    },
+    "audit_flags": {
+      "type": "array",
+      "title": "Anomalies d\u00e9tect\u00e9es par les contr\u00f4les automatiques",
+      "items": {
+        "type": "string"
+      }
+    },
+    "quarantine_reason": {
+      "type": "string",
+      "title": "Motif de mise en quarantaine"
+    },
+    "quarantined_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Mis en quarantaine le"
+    },
+    "verified_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Valid\u00e9 par un mod\u00e9rateur le"
+    }
+  },
+  "required": [
+    "title",
+    "level",
+    "subject",
+    "questions"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.status": "approved"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

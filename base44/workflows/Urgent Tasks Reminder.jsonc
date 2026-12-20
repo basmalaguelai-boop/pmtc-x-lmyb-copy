@@ -1,0 +1,44 @@
+{
+  "description": "Envoie chaque matin un email aux utilisateurs ayant des devoirs urgents non termin\u00e9s (priorit\u00e9 haute ou \u00e9ch\u00e9ance \u2264 3 jours).",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "0 7 * * *",
+      "one_time_date": null,
+      "timezone": "Asia/Dubai",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "name": "Rappel Devoirs Urgents",
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "urgent_tasks_reminder",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "send_reminders": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "notifyUrgentTasks"
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Envoyer les rappels devoirs urgents",
+            "description": "Email aux utilisateurs concern\u00e9s"
+          }
+        }
+      }
+    ]
+  }
+}

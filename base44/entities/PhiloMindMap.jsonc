@@ -1,0 +1,40 @@
+{
+  "name": "PhiloMindMap",
+  "type": "object",
+  "properties": {
+    "notion_label": {
+      "type": "string",
+      "title": "Notion"
+    },
+    "level": {
+      "type": "string",
+      "title": "Niveau",
+      "default": "Terminale"
+    },
+    "data": {
+      "type": "object",
+      "title": "Donn\u00e9es JSON de la carte mentale"
+    }
+  },
+  "required": [
+    "notion_label"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

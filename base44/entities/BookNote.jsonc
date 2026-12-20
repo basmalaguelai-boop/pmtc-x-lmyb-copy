@@ -1,0 +1,68 @@
+{
+  "name": "BookNote",
+  "type": "object",
+  "properties": {
+    "book_id": {
+      "type": "string",
+      "title": "Book ID"
+    },
+    "page_number": {
+      "type": "number",
+      "title": "Page"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "highlight",
+        "note"
+      ],
+      "title": "Type",
+      "default": "note"
+    },
+    "text": {
+      "type": "string",
+      "title": "Texte surlign\u00e9 ou note"
+    },
+    "color": {
+      "type": "string",
+      "title": "Couleur",
+      "default": "yellow"
+    },
+    "x_pct": {
+      "type": "number",
+      "title": "Position X (%)"
+    },
+    "y_pct": {
+      "type": "number",
+      "title": "Position Y (%)"
+    },
+    "w_pct": {
+      "type": "number",
+      "title": "Largeur (%)"
+    },
+    "h_pct": {
+      "type": "number",
+      "title": "Hauteur (%)"
+    }
+  },
+  "required": [
+    "book_id",
+    "page_number",
+    "type",
+    "text"
+  ],
+  "rls": {
+    "read": {
+      "created_by_id": "{{user.id}}"
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

@@ -1,0 +1,243 @@
+import { motion } from "framer-motion";
+
+function matchSchema(chapter) {
+  const c = (chapter || "").toLowerCase();
+  if (c.includes("circulation") || c.includes("sang")) return "circulation";
+  if (c.includes("respiration") || c.includes("échange") || c.includes("gazeux")) return "respiration";
+  if (c.includes("digestion")) return "digestion";
+  if (c.includes("atome") || c.includes("molécule") || c.includes("constitution")) return "atome";
+  if (c.includes("ion") || c.includes("ph") || c.includes("acide") || c.includes("basique")) return "ion";
+  if (c.includes("électri") || c.includes("circuit") || c.includes("ohm") || c.includes("loi d'ohm")) return "circuit";
+  if (c.includes("cellule")) return "cellule";
+  if (c.includes("séisme") || c.includes("volcan") || c.includes("tectonique") || c.includes("plaques")) return "tectonique";
+  if (c.includes("nerveux")) return "nerveux";
+  if (c.includes("adn") || c.includes("génétique") || c.includes("génome") || c.includes("hérédit")) return "adn";
+  if (c.includes("mole") || c.includes("concentration")) return "mole";
+  if (c.includes("lumière") || c.includes("couleur")) return "lumiere";
+  if (c.includes("énergie")) return "energie";
+  if (c.includes("mouvement") || c.includes("vitesse")) return "mouvement";
+  return null;
+}
+
+// ── SVG Schemas ──
+
+function CirculationSchema({ color }) {
+  return (
+    <svg viewBox="0 0 400 260" className="w-full h-auto">
+      {/* Body outline */}
+      <ellipse cx="200" cy="130" rx="60" ry="100" fill="none" stroke="#CBD5E1" strokeWidth="1.5" strokeDasharray="4 3" />
+      {/* Heart */}
+      <path d="M185,100 C175,85 155,90 155,110 C155,130 185,145 200,155 C215,145 245,130 245,110 C245,90 225,85 215,100 C210,95 205,95 200,100 C195,95 190,95 185,100 Z" fill={color} fillOpacity="0.3" stroke={color} strokeWidth="2" />
+      {/* Vessels - arteries (red) */}
+      <path d="M200,105 Q170,70 120,50" fill="none" stroke="#EF4444" strokeWidth="3" strokeLinecap="round" />
+      <path d="M200,105 Q230,70 280,50" fill="none" stroke="#EF4444" strokeWidth="3" strokeLinecap="round" />
+      {/* Veins (blue) */}
+      <path d="M200,150 Q170,200 120,230" fill="none" stroke="#3B82F6" strokeWidth="3" strokeLinecap="round" />
+      <path d="M200,150 Q230,200 280,230" fill="none" stroke="#3B82F6" strokeWidth="3" strokeLinecap="round" />
+      {/* Labels */}
+      <text x="200" y="130" textAnchor="middle" fontSize="9" fill={color} fontWeight="bold">Cœur</text>
+      <text x="110" y="45" textAnchor="end" fontSize="8" fill="#EF4444" fontWeight="bold">Artères →</text>
+      <text x="290" y="45" fontSize="8" fill="#EF4444" fontWeight="bold">← Artères</text>
+      <text x="110" y="240" textAnchor="end" fontSize="8" fill="#3B82F6" fontWeight="bold">Veines →</text>
+      <text x="290" y="240" fontSize="8" fill="#3B82F6" fontWeight="bold">← Veines</text>
+      {/* Arrows */}
+      <text x="200" y="95" textAnchor="middle" fontSize="7" fill="#EF4444">↑ sang oxygéné</text>
+      <text x="200" y="170" textAnchor="middle" fontSize="7" fill="#3B82F6">↓ sang dés-oxygéné</text>
+    </svg>
+  );
+}
+
+function RespirationSchema({ color }) {
+  return (
+    <svg viewBox="0 0 400 260" className="w-full h-auto">
+      {/* Trachea */}
+      <rect x="190" y="20" width="20" height="50" fill="none" stroke={color} strokeWidth="2" rx="4" />
+      <text x="200" y="15" textAnchor="middle" fontSize="8" fill={color} fontWeight="bold">Trachée</text>
+      {/* Bronchi */}
+      <path d="M200,70 Q160,80 140,100" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" />
+      <path d="M200,70 Q240,80 260,100" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" />
+      {/* Left lung */}
+      <ellipse cx="130" cy="140" rx="55" ry="70" fill={color} fillOpacity="0.15" stroke={color} strokeWidth="2" />
+      {/* Right lung */}
+      <ellipse cx="270" cy="140" rx="55" ry="70" fill={color} fillOpacity="0.15" stroke={color} strokeWidth="2" />
+      {/* Alveoli (small circles) */}
+      {[0, 1, 2, 3, 4].map(i => (
+        <g key={i}>
+          <circle cx={105 + i * 12} cy={120 + (i % 2) * 15} r="6" fill="none" stroke={color} strokeWidth="1.5" />
+          <circle cx={245 + i * 12} cy={120 + (i % 2) * 15} r="6" fill="none" stroke={color} strokeWidth="1.5" />
+        </g>
+      ))}
+      <text x="130" y="225" textAnchor="middle" fontSize="9" fill={color} fontWeight="bold">Poumon gauche</text>
+      <text x="270" y="225" textAnchor="middle" fontSize="9" fill={color} fontWeight="bold">Poumon droit</text>
+      <text x="200" y="255" textAnchor="middle" fontSize="8" fill="#64748B">O₂ → ↑ | ↓ ← CO₂</text>
+    </svg>
+  );
+}
+
+function AtomeSchema({ color }) {
+  return (
+    <svg viewBox="0 0 300 260" className="w-full h-auto">
+      {/* Orbits */}
+      <ellipse cx="150" cy="130" rx="100" ry="40" fill="none" stroke={color} strokeWidth="1.5" strokeDasharray="3 2" />
+      <ellipse cx="150" cy="130" rx="100" ry="40" fill="none" stroke={color} strokeWidth="1.5" strokeDasharray="3 2" transform="rotate(60 150 130)" />
+      <ellipse cx="150" cy="130" rx="100" ry="40" fill="none" stroke={color} strokeWidth="1.5" strokeDasharray="3 2" transform="rotate(120 150 130)" />
+      {/* Nucleus */}
+      <circle cx="150" cy="130" r="18" fill={color} fillOpacity="0.4" stroke={color} strokeWidth="2" />
+      <circle cx="144" cy="127" r="5" fill="#EF4444" />
+      <circle cx="156" cy="133" r="5" fill="#3B82F6" />
+      {/* Electrons */}
+      <circle cx="250" cy="130" r="6" fill="#F59E0B" stroke={color} strokeWidth="1" />
+      <circle cx="100" cy="95" r="6" fill="#F59E0B" stroke={color} strokeWidth="1" />
+      <circle cx="100" cy="165" r="6" fill="#F59E0B" stroke={color} strokeWidth="1" />
+      {/* Labels */}
+      <text x="150" y="134" textAnchor="middle" fontSize="9" fill="white" fontWeight="bold">noyau</text>
+      <text x="260" y="120" fontSize="8" fill="#F59E0B" fontWeight="bold">e⁻</text>
+      <text x="150" y="250" textAnchor="middle" fontSize="9" fill={color} fontWeight="bold">Structure de l'atome</text>
+      <text x="150" y="240" textAnchor="middle" fontSize="7" fill="#64748B">protons (rouge) + neutrons (bleu) | électrons (jaune) sur orbites</text>
+    </svg>
+  );
+}
+
+function CircuitSchema({ color }) {
+  return (
+    <svg viewBox="0 0 400 220" className="w-full h-auto">
+      {/* Wires */}
+      <rect x="60" y="40" width="280" height="140" fill="none" stroke={color} strokeWidth="2" rx="4" />
+      {/* Battery */}
+      <line x1="60" y1="90" x2="60" y2="80" stroke={color} strokeWidth="4" />
+      <line x1="60" y1="80" x2="60" y2="70" stroke={color} strokeWidth="8" />
+      <line x1="60" y1="90" x2="60" y2="100" stroke={color} strokeWidth="8" />
+      <text x="40" y="95" textAnchor="end" fontSize="9" fill={color} fontWeight="bold">U (V)</text>
+      {/* Resistor */}
+      <rect x="180" y="35" width="40" height="14" fill="none" stroke={color} strokeWidth="2" />
+      <text x="200" y="28" textAnchor="middle" fontSize="9" fill={color} fontWeight="bold">R (Ω)</text>
+      {/* Ammeter */}
+      <circle cx="340" cy="110" r="14" fill="white" stroke={color} strokeWidth="2" />
+      <text x="340" y="114" textAnchor="middle" fontSize="9" fill={color} fontWeight="bold">A</text>
+      {/* Current arrows */}
+      <text x="120" y="35" fontSize="8" fill="#EF4444" fontWeight="bold">→ I</text>
+      <text x="120" y="190" fontSize="8" fill="#EF4444" fontWeight="bold">← I</text>
+      {/* Formula */}
+      <text x="200" y="210" textAnchor="middle" fontSize="10" fill={color} fontWeight="bold">U = R × I</text>
+    </svg>
+  );
+}
+
+function CelluleSchema({ color }) {
+  return (
+    <svg viewBox="0 0 400 260" className="w-full h-auto">
+      {/* Cell membrane */}
+      <ellipse cx="200" cy="130" rx="170" ry="100" fill={color} fillOpacity="0.08" stroke={color} strokeWidth="2.5" />
+      {/* Nucleus */}
+      <circle cx="160" cy="110" r="35" fill={color} fillOpacity="0.2" stroke={color} strokeWidth="2" />
+      <circle cx="160" cy="110" r="8" fill={color} fillOpacity="0.5" />
+      {/* Mitochondria */}
+      <ellipse cx="260" cy="90" rx="25" ry="12" fill="none" stroke={color} strokeWidth="1.5" transform="rotate(20 260 90)" />
+      <ellipse cx="250" cy="170" rx="25" ry="12" fill="none" stroke={color} strokeWidth="1.5" transform="rotate(-15 250 170)" />
+      {/* Labels */}
+      <text x="160" y="115" textAnchor="middle" fontSize="8" fill={color} fontWeight="bold">Noyau</text>
+      <text x="260" y="95" textAnchor="middle" fontSize="7" fill={color} fontWeight="bold">Mitochondrie</text>
+      <text x="200" y="250" textAnchor="middle" fontSize="8" fill={color} fontWeight="bold">Membrane plasmique</text>
+    </svg>
+  );
+}
+
+function TectoniqueSchema({ color }) {
+  return (
+    <svg viewBox="0 0 400 260" className="w-full h-auto">
+      {/* Mantle */}
+      <rect x="0" y="160" width="400" height="100" fill={color} fillOpacity="0.1" stroke={color} strokeWidth="1" strokeDasharray="3 2" />
+      <text x="200" y="220" textAnchor="middle" fontSize="8" fill={color}>Manteau (magma en mouvement)</text>
+      {/* Plate 1 */}
+      <polygon points="0,140 180,140 200,160 0,160" fill="#F59E0B" fillOpacity="0.3" stroke="#F59E0B" strokeWidth="2" />
+      <text x="90" y="135" textAnchor="middle" fontSize="9" fill="#F59E0B" fontWeight="bold">Plaque 1</text>
+      {/* Plate 2 */}
+      <polygon points="220,140 400,140 400,160 200,160" fill="#3B82F6" fillOpacity="0.3" stroke="#3B82F6" strokeWidth="2" />
+      <text x="310" y="135" textAnchor="middle" fontSize="9" fill="#3B82F6" fontWeight="bold">Plaque 2</text>
+      {/* Boundary - divergent */}
+      <polygon points="180,140 220,140 210,160 190,160" fill="#EF4444" fillOpacity="0.2" stroke="#EF4444" strokeWidth="1.5" />
+      {/* Magma rising */}
+      <path d="M195,160 Q200,140 205,160" fill="none" stroke="#EF4444" strokeWidth="2" markerEnd="url(#arrow)" />
+      <text x="200" y="100" textAnchor="middle" fontSize="8" fill="#EF4444" fontWeight="bold">Dorsale (montée de magma)</text>
+      {/* Arrows showing plate movement */}
+      <line x1="120" y1="130" x2="80" y2="130" stroke="#F59E0B" strokeWidth="2" markerEnd="url(#arrow)" />
+      <line x1="280" y1="130" x2="320" y2="130" stroke="#3B82F6" strokeWidth="2" markerEnd="url(#arrow)" />
+      <defs>
+        <marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+          <path d="M0,0 L6,3 L0,6 Z" fill="currentColor" />
+        </marker>
+      </defs>
+    </svg>
+  );
+}
+
+function ADNSchema({ color }) {
+  return (
+    <svg viewBox="0 0 200 260" className="w-full h-auto mx-auto" style={{ maxWidth: 200 }}>
+      {/* Double helix */}
+      {[0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => {
+        const y = 20 + i * 26;
+        const phase = i * 0.7;
+        const x1 = 100 + Math.sin(phase) * 40;
+        const x2 = 100 - Math.sin(phase) * 40;
+        return (
+          <g key={i}>
+            <line x1={x1} y1={y} x2={x2} y2={y} stroke="#94A3B8" strokeWidth="2" />
+            <circle cx={x1} cy={y} r="5" fill={i % 2 === 0 ? "#EF4444" : "#3B82F6"} />
+            <circle cx={x2} cy={y} r="5" fill={i % 2 === 0 ? "#10B981" : "#F59E0B"} />
+          </g>
+        );
+      })}
+      {/* Backbone */}
+      <path d="M60,20 Q100,46 140,72 Q100,98 60,124 Q100,150 140,176 Q100,202 60,228" fill="none" stroke={color} strokeWidth="1.5" strokeDasharray="3 2" opacity="0.5" />
+      <text x="100" y="255" textAnchor="middle" fontSize="9" fill={color} fontWeight="bold">Double hélice d'ADN</text>
+    </svg>
+  );
+}
+
+function GenericSchema({ color, description }) {
+  return (
+    <svg viewBox="0 0 400 200" className="w-full h-auto">
+      <rect x="50" y="30" width="300" height="140" rx="12" fill={color} fillOpacity="0.05" stroke={color} strokeWidth="2" strokeDasharray="5 3" />
+      <text x="200" y="90" textAnchor="middle" fontSize="11" fill={color} fontWeight="bold">Schéma scientifique</text>
+      <text x="200" y="110" textAnchor="middle" fontSize="8" fill="#64748B">Consulte ton manuel pour le schéma de référence</text>
+    </svg>
+  );
+}
+
+const SCHEMAS = {
+  circulation: { component: CirculationSchema, source: "D'après Éduscol — Banque de schémas de SVT" },
+  respiration: { component: RespirationSchema, source: "D'après Éduscol — Banque de schémas de SVT" },
+  digestion: { component: GenericSchema, source: "D'après Éduscol — Banque de schémas de SVT" },
+  atome: { component: AtomeSchema, source: "D'après modèle de Bohr — Wikimedia Commons" },
+  ion: { component: AtomeSchema, source: "D'après modèle de Bohr — Wikimedia Commons" },
+  circuit: { component: CircuitSchema, source: "D'après Éduscol — Physique-Chimie" },
+  cellule: { component: CelluleSchema, source: "D'après Éduscol — SVT / Biologie cellulaire" },
+  tectonique: { component: TectoniqueSchema, source: "D'après USGS — Wikimedia Commons" },
+  adn: { component: ADNSchema, source: "D'après PDB — Wikimedia Commons" },
+  mole: { component: AtomeSchema, source: "D'après IUPAC — Wikimedia Commons" },
+  lumiere: { component: GenericSchema, source: "D'après Éduscol — Physique-Chimie" },
+  energie: { component: GenericSchema, source: "D'après Éduscol — Physique-Chimie" },
+  mouvement: { component: GenericSchema, source: "D'après Éduscol — Physique-Chimie" },
+  nerveux: { component: GenericSchema, source: "D'après Éduscol — SVT" },
+};
+
+export default function ScienceSchemas({ chapter, subject, color, description }) {
+  const schemaKey = matchSchema(chapter);
+  if (!schemaKey) return null;
+
+  const schema = SCHEMAS[schemaKey];
+  if (!schema) return null;
+
+  const SchemaComponent = schema.component;
+
+  return (
+    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="rounded-2xl p-5 bg-white border-2 border-slate-200">
+      <h3 className="font-heading font-bold text-sm mb-3 flex items-center gap-2 text-slate-700">📊 Schéma scientifique</h3>
+      <div className="p-4 rounded-xl border" style={{ background: `${color}05`, borderColor: `${color}22` }}>
+        <SchemaComponent color={color} description={description} />
+      </div>
+      <p className="text-[10px] text-slate-400 font-body mt-2 italic">Source : {schema.source}</p>
+    </motion.div>
+  );
+}

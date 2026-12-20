@@ -1,0 +1,87 @@
+{
+  "name": "CurriculumChapterVersion",
+  "type": "object",
+  "properties": {
+    "chapter_id": {
+      "type": "string",
+      "title": "Chapitre concern\u00e9 (id)"
+    },
+    "chapter_code": {
+      "type": "string",
+      "title": "Code stable du chapitre"
+    },
+    "version": {
+      "type": "number",
+      "title": "Num\u00e9ro de version"
+    },
+    "action": {
+      "type": "string",
+      "title": "Nature de la modification",
+      "enum": [
+        "creation",
+        "seeding",
+        "edition",
+        "validation",
+        "restauration"
+      ],
+      "enumColors": [
+        "blue",
+        "purple",
+        "yellow",
+        "green",
+        "pink"
+      ],
+      "default": "edition"
+    },
+    "author_email": {
+      "type": "string",
+      "title": "Auteur de la modification"
+    },
+    "reason": {
+      "type": "string",
+      "title": "Motif"
+    },
+    "snapshot": {
+      "type": "object",
+      "title": "Contenu enregistr\u00e9 (titre, notions, comp\u00e9tences, statut)"
+    },
+    "notions_count": {
+      "type": "number",
+      "title": "Nombre de notions"
+    },
+    "skills_count": {
+      "type": "number",
+      "title": "Nombre de comp\u00e9tences"
+    },
+    "content_hash": {
+      "type": "string",
+      "title": "Empreinte du contenu (d\u00e9tection de changement)"
+    }
+  },
+  "required": [
+    "chapter_id",
+    "chapter_code"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

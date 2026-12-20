@@ -1,0 +1,47 @@
+{
+  "name": "PlannerHistory",
+  "type": "object",
+  "properties": {
+    "label": {
+      "type": "string",
+      "title": "Action"
+    },
+    "kind": {
+      "type": "string",
+      "title": "Type de changement",
+      "enum": [
+        "plan",
+        "preferences",
+        "task"
+      ],
+      "enumColors": [
+        "purple",
+        "blue",
+        "yellow"
+      ]
+    },
+    "payload": {
+      "type": "object",
+      "title": "\u00c9tat pr\u00e9c\u00e9dent (restauration)"
+    }
+  },
+  "required": [
+    "label",
+    "kind",
+    "payload"
+  ],
+  "rls": {
+    "read": {
+      "created_by_id": "{{user.id}}"
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "name": "BookReference",
+  "type": "object",
+  "properties": {
+    "book_id": {
+      "type": "string",
+      "title": "Identifiant unique de l'\u0153uvre"
+    },
+    "title": {
+      "type": "string",
+      "title": "Titre de l'\u0153uvre"
+    },
+    "author": {
+      "type": "string",
+      "title": "Auteur"
+    },
+    "level": {
+      "type": "string",
+      "title": "Niveau scolaire",
+      "enum": [
+        "2nde",
+        "1\u00e8re",
+        "Terminale"
+      ]
+    },
+    "subject": {
+      "type": "string",
+      "title": "Mati\u00e8re",
+      "enum": [
+        "Philosophie",
+        "Fran\u00e7ais"
+      ]
+    },
+    "file_url": {
+      "type": "string",
+      "title": "URL du PDF (Google Drive preview ou fichier priv\u00e9)"
+    },
+    "author_context": {
+      "type": "string",
+      "title": "Contexte biographique et intellectuel de l'auteur"
+    },
+    "chapters": {
+      "type": "array",
+      "title": "Chapitres / Essais index\u00e9s (RAG)",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Titre du chapitre / essai"
+          },
+          "summary": {
+            "type": "string",
+            "title": "R\u00e9sum\u00e9 d\u00e9taill\u00e9 du chapitre (3-5 phrases)"
+          },
+          "key_citations": {
+            "type": "array",
+            "title": "Citations cl\u00e9s exactes",
+            "items": {
+              "type": "string"
+            }
+          },
+          "main_theses": {
+            "type": "array",
+            "title": "Th\u00e8ses principales",
+            "items": {
+              "type": "string"
+            }
+          },
+          "related_notions": {
+            "type": "array",
+            "title": "Notions du programme li\u00e9es",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "bac_enjeux": {
+      "type": "string",
+      "title": "Enjeux pour le Bac (dissertation / grand oral)"
+    },
+    "notions_covered": {
+      "type": "array",
+      "title": "Notions du programme couvertes par cette \u0153uvre",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "book_id",
+    "title",
+    "author",
+    "level",
+    "subject"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

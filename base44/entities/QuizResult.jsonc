@@ -1,0 +1,50 @@
+{
+  "name": "QuizResult",
+  "type": "object",
+  "properties": {
+    "subject": {
+      "type": "string",
+      "title": "Mati\u00e8re"
+    },
+    "quiz_title": {
+      "type": "string",
+      "title": "Titre du quiz"
+    },
+    "score": {
+      "type": "number",
+      "title": "Score (%)",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "total_questions": {
+      "type": "number",
+      "title": "Total questions"
+    },
+    "correct_answers": {
+      "type": "number",
+      "title": "Bonnes r\u00e9ponses"
+    },
+    "quiz_id": {
+      "type": "string",
+      "title": "ID du quiz"
+    }
+  },
+  "required": [
+    "subject",
+    "score"
+  ],
+  "rls": {
+    "read": {
+      "created_by_id": "{{user.id}}"
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

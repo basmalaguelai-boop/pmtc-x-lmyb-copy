@@ -1,0 +1,125 @@
+{
+  "name": "StudentNotification",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "title": "Titre"
+    },
+    "body": {
+      "type": "string",
+      "title": "Message"
+    },
+    "kind": {
+      "type": "string",
+      "title": "Type",
+      "enum": [
+        "announcement",
+        "sheet_decision",
+        "warning",
+        "suspension",
+        "system"
+      ],
+      "enumColors": [
+        "purple",
+        "blue",
+        "yellow",
+        "red",
+        "gray"
+      ],
+      "default": "announcement"
+    },
+    "audience": {
+      "type": "string",
+      "title": "Destinataires",
+      "enum": [
+        "all",
+        "level",
+        "user"
+      ],
+      "enumColors": [
+        "purple",
+        "blue",
+        "green"
+      ],
+      "default": "all"
+    },
+    "level": {
+      "type": "string",
+      "title": "Niveau vis\u00e9"
+    },
+    "recipient_id": {
+      "type": "string",
+      "title": "Destinataire (id)"
+    },
+    "recipient_email": {
+      "type": "string",
+      "title": "Destinataire (email)"
+    },
+    "scheduled_for": {
+      "type": "string",
+      "title": "Envoi programm\u00e9 le"
+    },
+    "status": {
+      "type": "string",
+      "title": "Statut",
+      "enum": [
+        "scheduled",
+        "sent"
+      ],
+      "enumColors": [
+        "yellow",
+        "green"
+      ],
+      "default": "sent"
+    },
+    "read_at": {
+      "type": "string",
+      "title": "Lu le"
+    },
+    "batch_id": {
+      "type": "string",
+      "title": "Lot d'envoi"
+    }
+  },
+  "required": [
+    "title",
+    "body"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.recipient_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "$or": [
+        {
+          "data.recipient_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

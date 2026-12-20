@@ -1,0 +1,72 @@
+{
+  "name": "LabProgress",
+  "type": "object",
+  "properties": {
+    "chapter_id": {
+      "type": "string",
+      "title": "Chapter ID (labo_component_id)"
+    },
+    "niveau": {
+      "type": "string",
+      "title": "Niveau",
+      "enum": [
+        "College",
+        "2nde",
+        "1ere_Spe",
+        "Term_Spe"
+      ]
+    },
+    "domaine": {
+      "type": "string",
+      "title": "Domaine",
+      "enum": [
+        "SVT",
+        "CHIMIE",
+        "PHYSIQUE"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "title": "Statut",
+      "enum": [
+        "locked",
+        "in_progress",
+        "completed"
+      ],
+      "default": "locked"
+    },
+    "score": {
+      "type": "number",
+      "title": "Score (%)",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "completed_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Date de compl\u00e9tion"
+    },
+    "bd_panel_unlocked": {
+      "type": "string",
+      "title": "Panel BD d\u00e9bloqu\u00e9"
+    }
+  },
+  "required": [
+    "chapter_id",
+    "domaine"
+  ],
+  "rls": {
+    "read": {
+      "created_by_id": "{{user.id}}"
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

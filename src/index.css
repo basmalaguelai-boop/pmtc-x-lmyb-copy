@@ -1,0 +1,485 @@
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Chelsea+Market&family=Dancing+Script:wght@400;500;600;700&family=Great+Vibes:wght@400&family=JetBrains+Mono:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700&family=Patrick+Hand&family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,400;1,500;1,600;1,700&family=Poppins:wght@300;400;500;600;700&family=Quicksand:wght@500;600;700&family=Fredoka:wght@500;600;700&display=swap');
+
+/* ── Polices additionnelles pour les thèmes de genre littéraire (Carnet Dynamique) ── */
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Crimson+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Merriweather:ital,wght@0,300;0,400;0,700;1,400&family=Bodoni+Moda:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Oswald:wght@300;400;500;600;700&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --font-heading: 'Outfit', sans-serif;
+    --font-body: 'Montserrat', sans-serif;
+
+    /* Baby Pastel — Pink bg / Purple structure / Yellow highlights / Blue accents */
+    --background: 340 100% 96%;
+    --foreground: 261 40% 22%;
+    --card: 0 0% 100%;
+    --card-foreground: 261 40% 22%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 261 40% 22%;
+    --primary: 261 62% 70%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 48 100% 71%;
+    --secondary-foreground: 35 70% 25%;
+    --muted: 261 47% 90%;
+    --muted-foreground: 261 20% 45%;
+    --text-primary: 261 40% 22%;
+    --text-secondary: 261 25% 35%;
+    --text-muted: 261 20% 45%;
+    --accent: 210 87% 94%;
+    --accent-foreground: 210 45% 28%;
+    --destructive: 0 75% 58%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 261 30% 88%;
+    --input: 261 30% 88%;
+    --ring: 261 62% 70%;
+    --chart-1: 261 62% 70%;
+    --chart-2: 48 100% 71%;
+    --chart-3: 340 70% 80%;
+    --chart-4: 210 87% 80%;
+    --chart-5: 200 70% 55%;
+    --radius: 1rem;
+
+    --sidebar-background: 340 35% 22%;
+    --sidebar-foreground: 47 50% 90%;
+    --sidebar-primary: 355 85% 93%;
+    --sidebar-primary-foreground: 340 65% 28%;
+    --sidebar-accent: 340 30% 28%;
+    --sidebar-accent-foreground: 47 50% 93%;
+    --sidebar-border: 340 25% 32%;
+    --sidebar-ring: 355 85% 93%;
+
+    --success: 152 60% 48%;
+    --warning: 35 92% 60%;
+    --info: 200 80% 55%;
+
+    /* Mascot chart tokens — locked style (vector 2D brain companion) */
+    --mascot-body: #FFB7C5;
+    --mascot-body-dark: #F080A0;
+    --mascot-outline: #1A1A1A;
+    --mascot-glasses: #1A1A1A;
+    --mascot-eye-white: #FFFFFF;
+    --mascot-mouth: #C23B64;
+    --mascot-limbs: #E84A78;
+    --mascot-shadow: #FFF3D0;
+  }
+
+  /* ── Dark theme ── (soft pink & warm amber, no electric purple) */
+  .dark, [data-theme="dark"] {
+    --background: 340 25% 10%;
+    --foreground: 350 40% 92%;
+    --card: 340 20% 15%;
+    --card-foreground: 350 40% 92%;
+    --popover: 340 20% 15%;
+    --popover-foreground: 350 40% 92%;
+    --primary: 350 70% 75%;
+    --primary-foreground: 340 30% 15%;
+    --secondary: 48 50% 25%;
+    --secondary-foreground: 48 80% 90%;
+    --muted: 340 15% 18%;
+    --muted-foreground: 350 25% 72%;
+    --text-primary: 350 40% 92%;
+    --text-secondary: 350 30% 80%;
+    --text-muted: 350 25% 68%;
+    --accent: 48 50% 28%;
+    --accent-foreground: 48 80% 90%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 340 20% 22%;
+    --input: 340 20% 22%;
+    --ring: 350 70% 75%;
+    --chart-1: 350 70% 75%;
+    --chart-2: 48 70% 70%;
+    --chart-3: 33 80% 70%;
+    --chart-4: 340 60% 65%;
+    --chart-5: 200 70% 55%;
+
+    --sidebar-background: 340 30% 7%;
+    --sidebar-foreground: 350 30% 85%;
+    --sidebar-primary: 350 70% 75%;
+    --sidebar-primary-foreground: 340 30% 15%;
+    --sidebar-accent: 340 20% 14%;
+    --sidebar-accent-foreground: 350 30% 88%;
+    --sidebar-border: 340 20% 16%;
+    --sidebar-ring: 350 70% 75%;
+
+    --success: 152 60% 48%;
+    --warning: 35 92% 60%;
+    --info: 200 80% 55%;
+  }
+
+  /* ── Pastel pink theme ── */
+  [data-theme="pastel"] {
+    --background: 330 50% 96%;
+    --foreground: 318 30% 22%;
+    --card: 324 43% 91%;
+    --card-foreground: 318 30% 22%;
+    --popover: 324 43% 91%;
+    --popover-foreground: 318 30% 22%;
+    --primary: 340 70% 65%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 340 30% 94%;
+    --secondary-foreground: 340 20% 28%;
+    --muted: 324 30% 86%;
+    --muted-foreground: 318 12% 48%;
+    --text-primary: 318 30% 22%;
+    --text-secondary: 318 20% 36%;
+    --text-muted: 318 12% 48%;
+    --accent: 170 45% 65%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 75% 58%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 340 22% 90%;
+    --input: 340 22% 90%;
+    --ring: 340 70% 65%;
+    --chart-1: 340 70% 65%;
+    --chart-2: 170 45% 65%;
+    --chart-3: 35 85% 60%;
+    --chart-4: 258 55% 60%;
+    --chart-5: 200 70% 55%;
+
+    --sidebar-background: 340 42% 22%;
+    --sidebar-foreground: 340 15% 92%;
+    --sidebar-primary: 340 70% 60%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 340 30% 32%;
+    --sidebar-accent-foreground: 340 15% 95%;
+    --sidebar-border: 340 35% 36%;
+    --sidebar-ring: 340 70% 60%;
+
+    --success: 152 60% 48%;
+    --warning: 35 92% 60%;
+    --info: 200 80% 55%;
+  }
+
+  /* ── Nature green theme ── (boosted contrast & saturation) */
+  [data-theme="nature"] {
+    --background: 154 30% 95%;
+    --foreground: 154 43% 18%;
+    --card: 150 30% 91%;
+    --card-foreground: 154 43% 18%;
+    --popover: 150 30% 91%;
+    --popover-foreground: 154 43% 18%;
+    --primary: 146 62% 26%;
+    --primary-foreground: 140 40% 97%;
+    --secondary: 135 34% 86%;
+    --secondary-foreground: 145 48% 15%;
+    --muted: 150 20% 85%;
+    --muted-foreground: 154 30% 26%;
+    --text-primary: 154 43% 18%;
+    --text-secondary: 154 35% 25%;
+    --text-muted: 154 30% 30%;
+    --accent: 42 96% 50%;
+    --accent-foreground: 30 45% 11%;
+    --destructive: 0 75% 48%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 140 36% 68%;
+    --input: 140 36% 68%;
+    --ring: 146 62% 26%;
+    --chart-1: 146 62% 30%;
+    --chart-2: 42 96% 50%;
+    --chart-3: 28 90% 52%;
+    --chart-4: 168 62% 38%;
+    --chart-5: 200 72% 46%;
+
+    --sidebar-background: 146 52% 9%;
+    --sidebar-foreground: 135 32% 86%;
+    --sidebar-primary: 146 60% 38%;
+    --sidebar-primary-foreground: 140 40% 97%;
+    --sidebar-accent: 146 42% 18%;
+    --sidebar-accent-foreground: 135 32% 90%;
+    --sidebar-border: 146 40% 22%;
+    --sidebar-ring: 146 60% 38%;
+
+    --success: 150 62% 42%;
+    --warning: 42 96% 50%;
+    --info: 200 80% 50%;
+  }
+
+  /* ── Minimalist grayscale theme ── */
+  [data-theme="minimal"] {
+    --background: 0 0% 98%;
+    --foreground: 0 0% 14%;
+    --card: 0 0% 96%;
+    --card-foreground: 0 0% 14%;
+    --popover: 0 0% 96%;
+    --popover-foreground: 0 0% 14%;
+    --primary: 0 0% 25%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 0 0% 94%;
+    --secondary-foreground: 0 0% 18%;
+    --muted: 0 0% 94%;
+    --muted-foreground: 0 0% 42%;
+    --text-primary: 0 0% 14%;
+    --text-secondary: 0 0% 28%;
+    --text-muted: 0 0% 42%;
+    --accent: 0 0% 50%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 65% 50%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 86%;
+    --input: 0 0% 86%;
+    --ring: 0 0% 25%;
+    --chart-1: 0 0% 25%;
+    --chart-2: 0 0% 45%;
+    --chart-3: 0 0% 60%;
+    --chart-4: 0 0% 35%;
+    --chart-5: 0 0% 70%;
+
+    --sidebar-background: 0 0% 10%;
+    --sidebar-foreground: 0 0% 82%;
+    --sidebar-primary: 0 0% 55%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 0 0% 16%;
+    --sidebar-accent-foreground: 0 0% 88%;
+    --sidebar-border: 0 0% 14%;
+    --sidebar-ring: 0 0% 25%;
+
+    --success: 152 55% 45%;
+    --warning: 35 85% 55%;
+    --info: 200 70% 50%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-body;
+  }
+}
+
+@layer utilities {
+  .font-chalk {
+    font-family: 'Caveat', cursive;
+  }
+  .font-code {
+    font-family: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  }
+  .font-hand {
+    font-family: 'Quicksand', 'Nunito', sans-serif;
+  }
+  .font-calligraphy {
+    font-family: 'Great Vibes', cursive;
+  }
+  .font-fredoka {
+    font-family: 'Fredoka', sans-serif;
+  }
+  .font-chelsea {
+    font-family: 'Chelsea Market', cursive;
+  }
+  .font-dancing {
+    font-family: 'Dancing Script', cursive;
+  }
+  .font-patrick {
+    font-family: 'Patrick Hand', cursive;
+  }
+  .font-playfair {
+    font-family: 'Playfair Display', serif;
+  }
+  .font-poppins {
+    font-family: 'Poppins', sans-serif;
+  }
+  .font-cinzel {
+    font-family: 'Cinzel', serif;
+  }
+  .font-ebgaramond {
+    font-family: 'EB Garamond', serif;
+  }
+  .font-cormorant-garamond {
+    font-family: 'Cormorant Garamond', serif;
+  }
+  .font-cormorant {
+    font-family: 'Cormorant', serif;
+  }
+  .font-courier-prime {
+    font-family: 'Courier Prime', monospace;
+  }
+  .font-bodoni {
+    font-family: 'Bodoni Moda', serif;
+  }
+  .font-merriweather {
+    font-family: 'Merriweather', serif;
+  }
+  .font-oswald {
+    font-family: 'Oswald', sans-serif;
+  }
+  .font-crimson-pro {
+    font-family: 'Crimson Pro', serif;
+  }
+  .font-inter {
+    font-family: 'Inter', sans-serif;
+  }
+  .font-pt-serif {
+    font-family: 'PT Serif', serif;
+  }
+  .font-libre-baskerville {
+    font-family: 'Libre Baskerville', serif;
+  }
+  .carnet-inline:empty::before {
+    content: attr(data-placeholder);
+    opacity: 0.3;
+    pointer-events: none;
+    font-style: italic;
+  }
+  .carnet-inline:focus {
+    background: var(--carnet-input-bg, rgba(0,0,0,0.04));
+    border-radius: 4px;
+    outline: 1px solid var(--carnet-input-border, transparent);
+    outline-offset: 1px;
+  }
+  .dyslexia-text {
+    font-family: 'Verdana', 'Arial', sans-serif;
+    font-size: 16px;
+    line-height: 1.8;
+    letter-spacing: 0.02em;
+    word-spacing: 0.08em;
+    font-weight: 400;
+  }
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+  .merci-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--muted-foreground) / 0.3) transparent;
+  }
+  .merci-scroll::-webkit-scrollbar {
+    width: 4px;
+  }
+  .merci-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .merci-scroll::-webkit-scrollbar-thumb {
+    background-color: hsl(var(--muted-foreground) / 0.2);
+    border-radius: 4px;
+  }
+  /* Bloc scientifique en version compacte (fiches de cours en colonnes) */
+  .bloc-compact {
+    font-size: 11px;
+    line-height: 1.4;
+  }
+  .bloc-compact table {
+    font-size: 11px;
+  }
+  .bloc-compact th,
+  .bloc-compact td {
+    padding: 3px 6px !important;
+    font-size: 11px !important;
+    line-height: 1.3 !important;
+  }
+}
+
+/* ── Grande Roue (Ferris Wheel) — rotation fluide + contre-rotation des nacelles ── */
+@keyframes ferris-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes ferris-counter-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(-360deg); }
+}
+.ferris-wheel {
+  animation: ferris-spin 60s linear infinite;
+  will-change: transform;
+}
+.ferris-wheel.paused,
+.ferris-wheel.paused .ferris-nacelle-inner {
+  animation-play-state: paused;
+}
+.ferris-nacelle-inner {
+  animation: ferris-counter-spin 60s linear infinite;
+  will-change: transform;
+}
+.ferris-nacelle-inner.paused {
+  animation-play-state: paused;
+}
+
+/* ── Export PDF / impression — ruptures de page propres, sans texte tronqué ── */
+@media print {
+  @page {
+    margin: 12mm;
+    size: auto;
+  }
+  html, body {
+    background: #ffffff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Évite les coupures au milieu d'une carte, d'un conteneur ou d'une section de cours */
+  .print-avoid-break,
+  section,
+  figure,
+  table,
+  tr,
+  img,
+  svg,
+  [class*="rounded-2xl"],
+  [class*="rounded-xl"],
+  [class*="rounded-3xl"],
+  [class*="shadow-md"],
+  [class*="shadow-lg"],
+  [class*="shadow-xl"] {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  /* Les titres restent solidaires de leur contenu */
+  h1, h2, h3, h4 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  /* Saut de page explicite avant les sections marquées */
+  .print-page-break-before {
+    break-before: page;
+    page-break-before: always;
+  }
+
+  /* Masque les éléments non pertinents à l'impression (barres d'outils, mascottes, boutons) */
+  .no-print {
+    display: none !important;
+  }
+}
+
+/* ── Pop-up book : flottants décoratifs (animation CSS, hors main-thread) ── */
+@keyframes pop-float {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  50% { transform: translateY(-10px) rotate(12deg); }
+}
+
+/* ── Pop-up book : pulse d'un point (marker) sur la forme 3D quand une formule est ciblée ── */
+@keyframes pop-marker-pulse {
+  0%, 100% { transform: translateZ(8px) scale(1); box-shadow: 0 0 0 0 rgba(255,255,255,0); }
+  50% { transform: translateZ(20px) scale(1.45); box-shadow: 0 0 0 10px rgba(255,255,255,0.45); }
+}
+.pop-marker-pulse {
+  animation: pop-marker-pulse 0.7s ease-in-out 2;
+  z-index: 5;
+}
+
+/* ── Lab manipulation pulse — guides the student's eye to the slider/control ── */
+@keyframes lab-manip-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(168, 85, 247, 0); }
+  50% { box-shadow: 0 0 0 4px rgba(168, 85, 247, 0.18); }
+}
+.lab-manip-pulse .lab-slider-control {
+  animation: lab-manip-pulse 1.5s ease-in-out infinite;
+}
+
+/* ── Carte mentale : halo de la voix sur l'étape en cours d'explication ── */
+@keyframes mm-voice-halo {
+  0%, 100% { opacity: 0.18; transform: scale(1); }
+  50% { opacity: 0.8; transform: scale(1.015); }
+}
+.mm-voice-halo {
+  animation: mm-voice-halo 1.7s ease-in-out infinite;
+  will-change: opacity, transform;
+}

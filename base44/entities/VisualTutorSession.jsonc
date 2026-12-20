@@ -1,0 +1,219 @@
+{
+  "name": "VisualTutorSession",
+  "type": "object",
+  "properties": {
+    "session_key": {
+      "type": "string",
+      "title": "Cl\u00e9 stable de s\u00e9ance"
+    },
+    "title": {
+      "type": "string",
+      "title": "Titre"
+    },
+    "tutor_session_id": {
+      "type": "string",
+      "title": "Session de tutorat li\u00e9e (TutorSession)"
+    },
+    "agent_conversation_id": {
+      "type": "string",
+      "title": "Conversation de l'agent Tuteur visuel"
+    },
+    "subject": {
+      "type": "string",
+      "title": "Mati\u00e8re"
+    },
+    "level": {
+      "type": "string",
+      "title": "Classe"
+    },
+    "school_year": {
+      "type": "string",
+      "title": "Ann\u00e9e scolaire"
+    },
+    "track": {
+      "type": "string",
+      "title": "Voie"
+    },
+    "specialties": {
+      "type": "array",
+      "title": "Sp\u00e9cialit\u00e9s",
+      "items": {
+        "type": "string"
+      }
+    },
+    "options": {
+      "type": "array",
+      "title": "Options",
+      "items": {
+        "type": "string"
+      }
+    },
+    "chapter": {
+      "type": "string",
+      "title": "Chapitre"
+    },
+    "objective": {
+      "type": "string",
+      "title": "Objectif annonc\u00e9 de la s\u00e9ance"
+    },
+    "step": {
+      "type": "string",
+      "title": "\u00c9tape p\u00e9dagogique",
+      "enum": [
+        "diagnostic",
+        "explication",
+        "question_attente",
+        "retour",
+        "nouvelle_etape",
+        "exercice_autonome",
+        "bilan"
+      ],
+      "enumColors": [
+        "purple",
+        "blue",
+        "yellow",
+        "pink",
+        "green",
+        "purple",
+        "green"
+      ],
+      "default": "diagnostic"
+    },
+    "pending_question": {
+      "type": "object",
+      "title": "Question en attente de r\u00e9ponse",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "skill": {
+          "type": "string"
+        },
+        "expected": {
+          "type": "string"
+        },
+        "help_level": {
+          "type": "number"
+        },
+        "asked_at": {
+          "type": "string"
+        }
+      }
+    },
+    "revision": {
+      "type": "number",
+      "title": "R\u00e9vision (verrouillage optimiste)",
+      "default": 0
+    },
+    "mindmap": {
+      "type": "object",
+      "title": "Carte mentale (source serveur)",
+      "properties": {
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "visuals": {
+      "type": "array",
+      "title": "Visuels structur\u00e9s (tableaux, courbes, sch\u00e9mas)",
+      "items": {
+        "type": "object"
+      }
+    },
+    "current_visual_id": {
+      "type": "string",
+      "title": "Visuel affich\u00e9"
+    },
+    "revealed_elements": {
+      "type": "array",
+      "title": "\u00c9l\u00e9ments d\u00e9j\u00e0 r\u00e9v\u00e9l\u00e9s",
+      "items": {
+        "type": "string"
+      }
+    },
+    "supports": {
+      "type": "array",
+      "title": "Supports de l'\u00e9l\u00e8ve (lecture stricte : verbatim, consignes, donn\u00e9es)",
+      "items": {
+        "type": "object"
+      }
+    },
+    "sources": {
+      "type": "array",
+      "title": "Sources r\u00e9ellement consult\u00e9es (cours, programme, biblioth\u00e8que)",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "course_excerpt": {
+      "type": "string",
+      "title": "Extrait du cours rattach\u00e9 \u00e0 la s\u00e9ance"
+    },
+    "key_points": {
+      "type": "array",
+      "title": "Points cl\u00e9s \u00e0 retenir",
+      "items": {
+        "type": "string"
+      }
+    },
+    "summary": {
+      "type": "string",
+      "title": "Synth\u00e8se de s\u00e9ance"
+    },
+    "next_step": {
+      "type": "string",
+      "title": "Prochaine \u00e9tape"
+    },
+    "processed_requests": {
+      "type": "array",
+      "title": "Requ\u00eates d\u00e9j\u00e0 appliqu\u00e9es (idempotence)",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "session_key"
+  ],
+  "rls": {
+    "read": {
+      "created_by_id": "{{user.id}}"
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

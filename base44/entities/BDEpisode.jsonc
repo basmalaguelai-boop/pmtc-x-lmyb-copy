@@ -1,0 +1,83 @@
+{
+  "name": "BDEpisode",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "title": "Titre"
+    },
+    "season": {
+      "type": "number",
+      "title": "Saison"
+    },
+    "episode_number": {
+      "type": "number",
+      "title": "Numero d'episode"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description"
+    },
+    "cases": {
+      "type": "array",
+      "title": "Cases (images + legendes)",
+      "items": {
+        "type": "object",
+        "properties": {
+          "image_url": {
+            "type": "string",
+            "title": "Image de la case"
+          },
+          "caption": {
+            "type": "string",
+            "title": "Legende narrative"
+          }
+        }
+      }
+    },
+    "full_sheet_url": {
+      "type": "string",
+      "title": "Planche complete (Full Sheet)"
+    },
+    "points_per_case": {
+      "type": "number",
+      "title": "Points par case",
+      "default": 50
+    },
+    "status": {
+      "type": "string",
+      "title": "Statut",
+      "enum": [
+        "pending",
+        "approved",
+        "rejected"
+      ],
+      "default": "approved"
+    }
+  },
+  "required": [
+    "title",
+    "season",
+    "episode_number",
+    "cases",
+    "full_sheet_url"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

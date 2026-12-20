@@ -1,0 +1,84 @@
+{
+  "name": "BandeDessinee",
+  "type": "object",
+  "properties": {
+    "book_id": {
+      "type": "string",
+      "title": "ID de l'\u0153uvre (slug)"
+    },
+    "title": {
+      "type": "string",
+      "title": "Titre de l'\u0153uvre"
+    },
+    "panels": {
+      "type": "array",
+      "title": "Cases BD pr\u00e9-g\u00e9n\u00e9r\u00e9es (sc\u00e9nario + illustrations)",
+      "items": {
+        "type": "object",
+        "properties": {
+          "panel_number": {
+            "type": "number"
+          },
+          "caption": {
+            "type": "string"
+          },
+          "dialogue": {
+            "type": "string"
+          },
+          "speaker": {
+            "type": "string"
+          },
+          "characters": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "scene_prompt": {
+            "type": "string"
+          },
+          "image_url": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "character_sheets": {
+      "type": "array",
+      "title": "Fiches personnages (coh\u00e9rence visuelle)",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "visual": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "book_id",
+    "panels"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

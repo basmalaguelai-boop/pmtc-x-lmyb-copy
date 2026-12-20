@@ -1,0 +1,42 @@
+{
+  "name": "BDProgress",
+  "type": "object",
+  "properties": {
+    "episode_id": {
+      "type": "string",
+      "title": "ID Episode"
+    },
+    "unlocked_cases": {
+      "type": "number",
+      "title": "Cases debloquees",
+      "default": 0
+    },
+    "completed": {
+      "type": "boolean",
+      "title": "Complete",
+      "default": false
+    },
+    "completed_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Date de completion"
+    }
+  },
+  "required": [
+    "episode_id"
+  ],
+  "rls": {
+    "read": {
+      "created_by_id": "{{user.id}}"
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

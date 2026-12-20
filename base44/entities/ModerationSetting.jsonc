@@ -1,0 +1,62 @@
+{
+  "name": "ModerationSetting",
+  "type": "object",
+  "properties": {
+    "pin_hash": {
+      "type": "string",
+      "title": "Empreinte du PIN"
+    },
+    "pin_salt": {
+      "type": "string",
+      "title": "Sel du PIN"
+    },
+    "pin_updated_at": {
+      "type": "string",
+      "title": "PIN modifi\u00e9 le"
+    },
+    "failed_attempts": {
+      "type": "number",
+      "title": "Tentatives \u00e9chou\u00e9es",
+      "default": 0
+    },
+    "locked_until": {
+      "type": "string",
+      "title": "Verrouill\u00e9 jusqu'\u00e0"
+    },
+    "session_token_hash": {
+      "type": "string",
+      "title": "Session active (empreinte)"
+    },
+    "session_expires": {
+      "type": "string",
+      "title": "Session valable jusqu'\u00e0"
+    },
+    "updated_by": {
+      "type": "string",
+      "title": "Modifi\u00e9 par"
+    }
+  },
+  "required": [],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
