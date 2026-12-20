@@ -130,6 +130,22 @@ export const CHAPTER_FILES = {
     "https://base44.app/api/apps/6ad0e3925c722f91ece547e7/files/mp/public/6ad0e3925c722f91ece547e7/b5076c6dd6a5d5524110f8eb517fb3ec_Lautobiographie.pdf",
   "Français|3ème|L'autoportrait":
     "https://base44.app/api/apps/6ad0e3925c722f91ece547e7/files/mp/public/6ad0e3925c722f91ece547e7/60d293279afaba5c170ccb1caff29bce_Lautoportrait.pdf",
+  "Histoire-Géographie|3ème|Un monde bipolaire au temps de la guerre froide": [
+    "https://base44.app/api/apps/6b27608d053c907db7dd3964/files/mp/public/6b27608d053c907db7dd3964/806eac5c6d8614c17e4211483f366b6e_Unmondebipolaireautempsdelaguerrefroide.pdf",
+    "https://base44.app/api/apps/6b27608d053c907db7dd3964/files/mp/public/6b27608d053c907db7dd3964/4286c2a7f23094b09b8e22355e1452ee_3eme_Fichederevisionhistoire_unmondebipolaire.pdf",
+  ],
+  "Histoire-Géographie|3ème|Décolonisation et nouveaux États (Fin des empires coloniaux en Asie et en Afrique)":
+    "https://base44.app/api/apps/6b27608d053c907db7dd3964/files/mp/public/6b27608d053c907db7dd3964/7db80af93276f2a5d3bde3829e01548c_FicheHIST_Dcolonisationetnouveauxtats.pdf",
+  "Histoire-Géographie|3ème|Geopolitique du monde actuel (Inégalités de développement entre pays riches et pauvres, ONU, UE et grands défis (environnement, migrations))":
+    "https://base44.app/api/apps/6b27608d053c907db7dd3964/files/mp/public/6b27608d053c907db7dd3964/7825e2606c82e4f2282d3cda737cbf9e_FicheHIST_Geopolitiquedumondeactueletenjeuxetconflitsdanslemondeaprs1989.pdf",
+  "Histoire-Géographie|3ème|Enjeux et conflits mondiaux après 1989":
+    "https://base44.app/api/apps/6b27608d053c907db7dd3964/files/mp/public/6b27608d053c907db7dd3964/7825e2606c82e4f2282d3cda737cbf9e_FicheHIST_Geopolitiquedumondeactueletenjeuxetconflitsdanslemondeaprs1989.pdf",
+  "Histoire-Géographie|3ème|Effondrement et refondation républicaine 1940-46":
+    "https://base44.app/api/apps/6b27608d053c907db7dd3964/files/mp/public/6b27608d053c907db7dd3964/7eaa4216e53b8b8c66bf2a2d8520077b_RnovationdelaRpubliqueetredfinitiondutermedmocratie1944-1947.pdf",
+  "Histoire-Géographie|3ème|La Ve République":
+    "https://base44.app/api/apps/6b27608d053c907db7dd3964/files/mp/public/6b27608d053c907db7dd3964/530f80c8b8fe5a2840db42ce5d5f1a21_FicheHIST_LaVeRepublique1.pdf",
+  "Histoire-Géographie|3ème|Les nouveaux enjeux politiques, culturels, et sociaux des Français et Françaises":
+    "https://base44.app/api/apps/6b27608d053c907db7dd3964/files/mp/public/6b27608d053c907db7dd3964/91d319c097aa175329441fd0786d7a89_LesnouveauxenjeuxpolitiquesculturelsetsociauxdesFranaisesetdesFranais.pdf",
   "Histoire-Géographie|3ème|Les aires urbaines, naissance d'une nouvelle France mondialisée": [
     "https://base44.app/api/apps/6b27608d053c907db7dd3964/files/mp/public/6b27608d053c907db7dd3964/0bfe6d1bd8c82ddbf20260faa7869c20_lesairesurbaines1.jpg",
     "https://base44.app/api/apps/6b27608d053c907db7dd3964/files/mp/public/6b27608d053c907db7dd3964/1510f41d71d127e37ad97c06103e7bb2_lesairesurbaines.jpg",
