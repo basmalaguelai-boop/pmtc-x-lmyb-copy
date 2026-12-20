@@ -130,8 +130,24 @@ export const CHAPTER_FILES = {
     "https://base44.app/api/apps/6ad0e3925c722f91ece547e7/files/mp/public/6ad0e3925c722f91ece547e7/b5076c6dd6a5d5524110f8eb517fb3ec_Lautobiographie.pdf",
   "Français|3ème|L'autoportrait":
     "https://base44.app/api/apps/6ad0e3925c722f91ece547e7/files/mp/public/6ad0e3925c722f91ece547e7/60d293279afaba5c170ccb1caff29bce_Lautoportrait.pdf",
-  "Histoire-Géographie|3ème|Aménagement des territoires":
-    "https://media.base44.com/files/public/69eaebdbb77c5f7857e91869/11eeecf1b_3eme_Fichedervisionhistoire-go-Amnagementsdesterritoires.pdf",
+  "Histoire-Géographie|3ème|Les aires urbaines, naissance d'une nouvelle France mondialisée": [
+    "https://base44.app/api/apps/6b27608d053c907db7dd3964/files/mp/public/6b27608d053c907db7dd3964/0bfe6d1bd8c82ddbf20260faa7869c20_lesairesurbaines1.jpg",
+    "https://base44.app/api/apps/6b27608d053c907db7dd3964/files/mp/public/6b27608d053c907db7dd3964/1510f41d71d127e37ad97c06103e7bb2_lesairesurbaines.jpg",
+  ],
+  "Histoire-Géographie|3ème|Les espaces de production et leurs évolutions":
+    "https://base44.app/api/apps/6b27608d053c907db7dd3964/files/mp/public/6b27608d053c907db7dd3964/c4a6200848bb0b36a8bf60daabf70f3b_Lesespacesdeproductionetleursvolutions.pdf",
+  "Histoire-Géographie|3ème|L'aménagement pour lutter contre les inégalités sur le territoire français":
+    "https://base44.app/api/apps/6b27608d053c907db7dd3964/files/mp/public/6b27608d053c907db7dd3964/fc2eb3808ce968c9ffb270b70f3cee19__histoire-go-Amnagementsdesterritoires.pdf",
+  "Histoire-Géographie|3ème|L'Union européenne, un secteur de référence et d'adhésion":
+    "https://base44.app/api/apps/6b27608d053c907db7dd3964/files/mp/public/6b27608d053c907db7dd3964/93ddda951478b029039212146fd6f992_FicheGEO_LUnioneuropenneunsecteurderfrenceetdadhsion.pdf",
+  "Histoire-Géographie|3ème|La France et l'Europe au niveau mondial":
+    "https://base44.app/api/apps/6b27608d053c907db7dd3964/files/mp/public/6b27608d053c907db7dd3964/30577fd2d21187a953352fe62f375e21_LaFranceetlEuropeauniveaumondial.pdf",
+  "Histoire-Géographie|3ème|Définition, valeurs et symboles de la République, citoyenneté française et européenne, le vote un droit fondamental en démocratie":
+    "https://base44.app/api/apps/6b27608d053c907db7dd3964/files/mp/public/6b27608d053c907db7dd3964/9086845896fc59a619c74b87226fd3d2_FicheEMC_DfinitionvaleursetsymbolesdelaRpubliquecitoyennetfranaiseeteuropennelevoteundroitfondamentalendmocratie.pdf",
+  "Histoire-Géographie|3ème|Vie politique et interaction sociale, rôle de l'opinion publique et des médias":
+    "https://base44.app/api/apps/6b27608d053c907db7dd3964/files/mp/public/6b27608d053c907db7dd3964/b8646a175506e043a8262c6008d87f80_FicheEMC_Viepolitiqueetinteractionsocialerledelopinionpubliqueetdesmdias.pdf",
+  "Histoire-Géographie|3ème|La défense et l'intervention à l'internationale de la France":
+    "https://base44.app/api/apps/6b27608d053c907db7dd3964/files/mp/public/6b27608d053c907db7dd3964/bd3e0d3506894602afa11c75eaf66ca2_LadfenseetlinterventionlinternationaledelaFrance.pdf",
   "Physique-Chimie|3ème|L'énergie":
     "https://base44.app/api/apps/6a379ec1a411bff27f067f2a/files/mp/public/6a379ec1a411bff27f067f2a/1417794e8_energie_mecanique_trimmed.pdf",
 };
