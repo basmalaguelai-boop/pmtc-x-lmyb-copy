@@ -105,7 +105,7 @@ export default function OnboardingExpress({ onComplete }) {
         const u = await base44.auth.me();
         if (u?.full_name) setFirstName(u.full_name.trim().split(" ")[0]);
         if (!u?.email) return;
-        const rows = await base44.entities.StudentProfile.filter({ created_by: u.email });
+        const rows = await base44.entities.StudentProfile.filter({ created_by_id: u.id });
         const savedSystem = rows?.[0]?.school_system;
         if (savedSystem) {
           // Profil existant : le système est verrouillé, on reprend directement
@@ -184,7 +184,7 @@ export default function OnboardingExpress({ onComplete }) {
         onboarding_completed: true,
       };
 
-      const existing = await base44.entities.StudentProfile.filter({ created_by: user.email });
+      const existing = await base44.entities.StudentProfile.filter({ created_by_id: user.id });
       if (existing?.length > 0) await base44.entities.StudentProfile.update(existing[0].id, payload);
       else await base44.entities.StudentProfile.create(payload);
 

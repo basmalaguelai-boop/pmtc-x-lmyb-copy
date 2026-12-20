@@ -22,7 +22,7 @@ export function useStudentProfile() {
         try {
           const user = await base44.auth.me();
           if (!user) { _cache = null; return null; }
-          const results = await base44.entities.StudentProfile.filter({ created_by: user.email });
+          const results = await base44.entities.StudentProfile.filter({ created_by_id: user.id });
           _cache = results?.[0] || null;
           return _cache;
         } catch {
