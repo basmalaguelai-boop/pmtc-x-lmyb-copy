@@ -39,11 +39,10 @@ export default function SecurityTab({ call, changePin, onLock, pinIsDefault, pin
     const d = await changePin(current, next);
     setSaving(false);
     if (d.ok) {
-      toast.success("PIN modifié. Il est actif immédiatement.");
+      toast.success("PIN modifié. Session fermée : reconnecte-toi avec le nouveau PIN.");
       setCurrent("");
       setNext("");
       setConfirm("");
-      load();
     } else {
       toast.error(d.message || "Modification impossible");
     }

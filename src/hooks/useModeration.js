@@ -81,55 +81,95 @@ export default function useModeration() {
     }
   }, []);
 
+  const closeLocalSession = useCallback(() => {
+    setToken("");
+    setUnlocked(false);
+    try {
+      sessionStorage.removeItem(TOKEN_KEY);
+    } catch {
+      /* stockage indisponible */
+    }
+  }, []);
+
   const lock = useCallback(async () => {
     try {
       await base44.functions.invoke("moderationAuth", { action: "lock", token });
     } catch {
       /* la session locale est fermée dans tous les cas */
     }
-    try {
-      sessionStorage.removeItem(TOKEN_KEY);
-    } catch {
-      /* stockage indisponible */
-    }
-    setToken("");
-    setUnlocked(false);
-  }, [token]);
+    closeLocalSession();
+  }, [token, closeLocalSession]);
 
   const changePin = useCallback(
     async (currentPin, newPin) => {
-      const res = await base44.functions.invoke("moderationAuth", {
-        action: "change_pin",
-        token,
-        current_pin: currentPin,
-        new_pin: newPin,
-      });
-      const d = res.data || {};
+      let d = {};
+      try {
+        const res = await base44.functions.invoke("moderationAuth", {
+          action: "change_pin",
+          token,
+          current_pin: currentPin,
+          new_pin: newPin,
+        });
+        d = res.data || {};
+      } catch (e) {
+        const data = e?.response?.data || {};
+        const status = e?.response?.status;
+        // Réponse perdue ou session close : le serveur a pu changer le PIN
+        // ET fermer la session. On ne garde jamais un jeton devenu invalide.
+        if (!e?.response || status === 401 || data.code === "no_session") {
+          closeLocalSession();
+        }
+        return {
+          ok: false,
+          code: data.code || (e?.response ? "http_error" : "unknown_state"),
+          message:
+            data.message ||
+            "Réponse du serveur incertaine. Reconnecte-toi pour vérifier ton PIN.",
+        };
+      }
       if (d.ok) {
         setPinIsDefault(false);
         setPinUpdatedAt(new Date().toISOString());
+        closeLocalSession();
       }
       return d;
     },
-    [token]
+    [token, closeLocalSession]
   );
 
   const call = useCallback(
     async (action, payload = {}) => {
-      const res = await base44.functions.invoke("moderationAdmin", { action, token, ...payload });
-      const d = res.data || {};
-      if (d.code === "no_session") {
-        setUnlocked(false);
-        setToken("");
-        try {
-          sessionStorage.removeItem(TOKEN_KEY);
-        } catch {
-          /* stockage indisponible */
+      let d = {};
+      try {
+        const res = await base44.functions.invoke("moderationAdmin", {
+          action,
+          token,
+          ...payload,
+        });
+        d = res.data || {};
+      } catch (e) {
+        const data = e?.response?.data || {};
+        const status = e?.response?.status;
+        // R3 : seule une session réellement close ferme la session locale.
+        // Une panne réseau ordinaire ne prouve rien sur l'état du serveur.
+        if (status === 401 || data.code === "no_session") {
+          closeLocalSession();
+          return {
+            ok: false,
+            code: "no_session",
+            message: data.message || "Session de modération expirée.",
+          };
         }
+        return {
+          ok: false,
+          code: data.code || (e?.response ? "http_error" : "unknown_state"),
+          message: data.message || "Connexion au serveur interrompue.",
+        };
       }
+      if (d.code === "no_session") closeLocalSession();
       return d;
     },
-    [token]
+    [token, closeLocalSession]
   );
 
   return {

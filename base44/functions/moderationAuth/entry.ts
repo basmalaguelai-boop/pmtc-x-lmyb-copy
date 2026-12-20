@@ -110,8 +110,10 @@ export default async function (req) {
         pin_hash: await sha256(`${body.new_pin}:${salt}`),
         pin_updated_at: new Date().toISOString(),
         updated_by: user.email,
+        session_token_hash: '',
+        session_expires: '',
       });
-      return Response.json({ ok: true });
+      return Response.json({ ok: true, session_closed: true });
     }
 
     return Response.json({ ok: false, message: 'Action inconnue.' }, { status: 400 });
