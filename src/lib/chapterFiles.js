@@ -130,6 +130,19 @@ export const CHAPTER_FILES = {
     "https://base44.app/api/apps/6ad0e3925c722f91ece547e7/files/mp/public/6ad0e3925c722f91ece547e7/b5076c6dd6a5d5524110f8eb517fb3ec_Lautobiographie.pdf",
   "Français|3ème|L'autoportrait":
     "https://base44.app/api/apps/6ad0e3925c722f91ece547e7/files/mp/public/6ad0e3925c722f91ece547e7/60d293279afaba5c170ccb1caff29bce_Lautoportrait.pdf",
+  "Histoire-Géographie|3ème|La 1ere guerre mondiale : vers une guerre totale/civil et militaires": [
+    "https://base44.app/api/apps/6b27608d053c907db7dd3964/files/mp/public/6b27608d053c907db7dd3964/7de0f322c895ced959fd4738f3d75ccb_civiletmilitairedansla1ereguerremondiale.pdf",
+    "https://base44.app/api/apps/6b27608d053c907db7dd3964/files/mp/public/6b27608d053c907db7dd3964/f4181967bed12b8c1886b864ff5e88c8_la1ereguerremondiale1.pdf",
+  ],
+  "Histoire-Géographie|3ème|Les regimes totalitaires dns les années 1930":
+    "https://base44.app/api/apps/6b27608d053c907db7dd3964/files/mp/public/6b27608d053c907db7dd3964/0e2b7955b7b297b8b0562dcb55a6907f_leuropependantlentre2guerre.pdf",
+  "Histoire-Géographie|3ème|La 2nde Guerre Mondiale, une guerre d'anéantissement (1939-1945)": [
+    "https://base44.app/api/apps/6b27608d053c907db7dd3964/files/mp/public/6b27608d053c907db7dd3964/2b798106de6eda51eb3e73c368d94984_Fichederevisionhistoire_uneguerredanantissement_.pdf",
+    "https://base44.app/api/apps/6b27608d053c907db7dd3964/files/mp/public/6b27608d053c907db7dd3964/e16d2c18723500e61131a124b3cebea2_2ndeguerremondiale.jpg",
+    "https://base44.app/api/apps/6b27608d053c907db7dd3964/files/mp/public/6b27608d053c907db7dd3964/b5a522a5ae2b5494b1db501405a2c67b_2ndeguerremondialesuite.jpg",
+  ],
+  "Histoire-Géographie|3ème|La France fragmentée et occupée. Régime de Vichy, collaboration, Résistance":
+    "https://base44.app/api/apps/6b27608d053c907db7dd3964/files/mp/public/6b27608d053c907db7dd3964/d68857e7b74c5bac52ec4d1997c349b0_LergimedeVichy.pdf",
   "Histoire-Géographie|3ème|Un monde bipolaire au temps de la guerre froide": [
     "https://base44.app/api/apps/6b27608d053c907db7dd3964/files/mp/public/6b27608d053c907db7dd3964/806eac5c6d8614c17e4211483f366b6e_Unmondebipolaireautempsdelaguerrefroide.pdf",
     "https://base44.app/api/apps/6b27608d053c907db7dd3964/files/mp/public/6b27608d053c907db7dd3964/4286c2a7f23094b09b8e22355e1452ee_3eme_Fichederevisionhistoire_unmondebipolaire.pdf",
