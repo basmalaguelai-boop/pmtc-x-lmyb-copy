@@ -6,6 +6,7 @@ import SubjectGrid from "@/components/jeuquiz/SubjectGrid";
 import SubjectExplorer from "@/components/jeuquiz/SubjectExplorer";
 import SectionView from "@/components/jeuquiz/SectionView";
 import PersonalSpaces from "@/components/jeuquiz/PersonalSpaces";
+import FerrisWheel from "@/components/gaming/FerrisWheel";
 import SearchResults from "@/components/jeuquiz/SearchResults";
 import useGameHubData from "@/hooks/useGameHubData";
 import { useStudentProfile } from "@/hooks/useStudentProfile";
@@ -136,6 +137,7 @@ export default function JeuEtQuiz() {
           />
         ) : (
           <>
+            <FerrisWheel onSelect={(id) => openSubject(id === "hg" ? "histgeo" : id)} />
             <SectionCards onSelect={openSection} />
             <SubjectGrid level={level} onSubject={openSubject} />
             <PersonalSpaces
