@@ -29,7 +29,7 @@ function fmtDuration(mins) {
   return m ? `${h}h${String(m).padStart(2, "0")}` : `${h}h`;
 }
 
-export default function TodayFocus() {
+export default function TodayFocus({ embedded = false } = {}) {
   const navigate = useNavigate();
   const { profile } = useStudentProfile();
   const [tasks, setTasks] = useState([]);
@@ -74,14 +74,17 @@ export default function TodayFocus() {
   return (
     <div className="p-6 lg:p-10 max-w-2xl mx-auto">
       {/* Back */}
-      <button
-        onClick={() => navigate("/planner")}
-        className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-bold mb-6 transition hover:scale-105 bg-pink-100 text-pink-700"
-      >
-        <ArrowLeft className="w-4 h-4" /> Planning
-      </button>
+      {!embedded && (
+        <button
+          onClick={() => navigate("/planner")}
+          className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-bold mb-6 transition hover:scale-105 bg-pink-100 text-pink-700"
+        >
+          <ArrowLeft className="w-4 h-4" /> Planning
+        </button>
+      )}
 
       {/* Hero header */}
+      {!embedded && (
       <motion.div
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
@@ -124,6 +127,7 @@ export default function TodayFocus() {
           <p className="text-lg font-body">Rien pour ce soir — profite-en pour souffler 🌙</p>
         )}
       </motion.div>
+      )}
 
       {/* Checklist */}
       {loading ? (

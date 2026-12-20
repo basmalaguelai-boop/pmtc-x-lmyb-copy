@@ -13,6 +13,9 @@ import ChapterPanel from "@/components/planner/ChapterPanel";
 import GoogleCalendarSync from "@/components/planner/GoogleCalendarSync";
 import SubjectColorPicker from "@/components/planner/SubjectColorPicker";
 import TaskList from "@/components/planner/TaskList";
+import PlannerTabs from "@/components/planner/PlannerTabs";
+import PlannerWeekProgress from "@/components/planner/PlannerWeekProgress";
+import TodayFocus from "@/pages/TodayFocus";
 import { buildPlanningContext, generatePlanWithAI } from "@/lib/plannerAI";
 import { lightenDay, redistributeMissed, validatePlacement } from "@/lib/plannerSlots";
 import { ensureSessionIds, parseHM, sessionDuration, todayStr } from "@/lib/plannerCalendar";
@@ -52,6 +55,7 @@ export default function Planner() {
   const [showSchool, setShowSchool] = useState(false);
   const [showChapters, setShowChapters] = useState(false);
   const [showTasks, setShowTasks] = useState(false);
+  const [tab, setTab] = useState("planning");
 
   const configRef = useRef({});
   const autoDayRef = useRef(false);
@@ -557,6 +561,14 @@ export default function Planner() {
         />
       </div>
 
+      <PlannerTabs value={tab} onChange={setTab} />
+
+      {tab === "today" && <TodayFocus embedded />}
+
+      {tab === "week" && <PlannerWeekProgress plan={aiPlan} />}
+
+      {tab === "planning" && (
+        <>
       <PlannerDashboard
         profile={profile}
         plan={aiPlan}
@@ -623,6 +635,8 @@ export default function Planner() {
           </div>
         )}
       </div>
+        </>
+      )}
 
       {/* Modales */}
       <SessionDetailModal
