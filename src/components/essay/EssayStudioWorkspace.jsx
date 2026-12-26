@@ -9,7 +9,6 @@ import {
 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import {
-  DISCIPLINES,
   ESSAY_SCHEMA,
   GRADE_SCHEMA,
   buildEssayPrompt,
@@ -61,19 +60,6 @@ export default function EssayStudioWorkspace({ initialDiscipline = "hisgeo" }) {
   const lang = essayLanguage(discipline, canSwitchLanguage ? language : undefined);
   const essayLabel = lang === "en" && discipline.essayLabelEn ? discipline.essayLabelEn : discipline.essayLabel;
   const sampleList = lang === "en" && discipline.samplesEn ? discipline.samplesEn : discipline.samples;
-
-  function resetForDiscipline(id) {
-    if (id === disciplineId) return;
-    setDisciplineId(id);
-    setLanguage(id === "hisgeo" ? "fr" : "en");
-    setSubject("");
-    setEssay(null);
-    setGrade(null);
-    setMessages([]);
-    setError("");
-    setView("essay");
-    setTab("essay");
-  }
 
   function changeLanguage(next) {
     if (next === language) return;
@@ -157,23 +143,9 @@ export default function EssayStudioWorkspace({ initialDiscipline = "hisgeo" }) {
     <div className="grid grid-cols-1 lg:grid-cols-[360px_1fr] gap-5">
       {/* Sujet et outils du studio */}
       <aside className="rounded-3xl bg-card border border-border shadow-sm p-5 h-fit">
-        <div className="inline-flex w-full rounded-full bg-muted p-1 mb-4">
-          {DISCIPLINES.map((d) => {
-            const active = d.id === discipline.id;
-            return (
-              <button
-                key={d.id}
-                onClick={() => resetForDiscipline(d.id)}
-                className={`flex-1 px-3 py-2 rounded-full text-[11.5px] font-bold transition ${
-                  active ? "text-white shadow-sm" : "text-muted-foreground hover:text-foreground"
-                }`}
-                style={active ? { background: d.accent } : {}}
-              >
-                {d.label}
-              </button>
-            );
-          })}
-        </div>
+        <p className="font-heading text-lg font-bold mb-3" style={{ color: accent }}>
+          {discipline.label}
+        </p>
 
         <div className="flex items-center gap-2 mb-2">
           <span className="font-body text-[9px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
