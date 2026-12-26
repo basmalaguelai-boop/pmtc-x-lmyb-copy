@@ -1,7 +1,23 @@
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
+import { toLinearMath } from "@/lib/linearMath";
 
 const MARK = "data-pdf-capture";
+
+/**
+ * KaTeX s'affiche mal dans une capture d'image (les fractions se superposent
+ * au texte). Dans le clone utilisé pour la capture, chaque formule est donc
+ * remplacée par sa version linéaire (« d[A]/dt », « 10⁻³ mol L⁻¹ »).
+ */
+function linearizeMath(doc) {
+  doc.querySelectorAll(".katex").forEach((node) => {
+    const tex = node.querySelector('annotation[encoding="application/x-tex"]');
+    const source = tex ? tex.textContent : node.textContent;
+    const span = doc.createElement("span");
+    span.textContent = toLinearMath(`$${source}$`);
+    node.replaceWith(span);
+  });
+}
 
 const nextFrame = () =>
   new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
@@ -91,6 +107,7 @@ export async function exportElementToPdf(element, filename = "fiche.pdf") {
         doc.querySelectorAll(`[${MARK}]`).forEach((el) => {
           el.style.opacity = "1";
         });
+        linearizeMath(doc);
       },
     })
   );

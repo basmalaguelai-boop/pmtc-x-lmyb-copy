@@ -1,8 +1,10 @@
 import { forwardRef } from "react";
-import MathText from "@/components/matieres/MathText";
+import { toLinearMath } from "@/lib/linearMath";
 
 // Récapitulatif de séance d'exercices : sujet, réponse de l'élève et correction
 // détaillée de chaque exercice. Rendu hors écran, puis exporté en PDF par la page.
+// Les formules sont écrites en texte linéaire (d[A]/dt, 10⁻³ mol L⁻¹) : KaTeX
+// se superposait au texte une fois la feuille capturée en image.
 const letter = (i) => String.fromCharCode(65 + i);
 
 function studentAnswerText(ex, index, answers, reasoning, subAnswers) {
@@ -48,7 +50,7 @@ const ExerciseRecapSheet = forwardRef(function ExerciseRecapSheet(
         color: "#111827",
         fontFamily: "Arial, Helvetica, sans-serif",
         fontSize: 13,
-        lineHeight: 1.55,
+        lineHeight: 1.6,
       }}
     >
       <div style={{ borderBottom: "2px solid #111827", paddingBottom: 10, marginBottom: 18 }}>
@@ -80,15 +82,15 @@ const ExerciseRecapSheet = forwardRef(function ExerciseRecapSheet(
                 </span>
               )}
             </p>
-            <div style={{ margin: "4px 0 8px" }}>
-              <MathText>{ex.question}</MathText>
-            </div>
+            <p style={{ margin: "4px 0 8px", whiteSpace: "pre-wrap" }}>
+              {toLinearMath(ex.question)}
+            </p>
 
             {type === "qcm" && (
               <ul style={{ margin: "0 0 8px 18px", padding: 0 }}>
                 {(ex.options || []).map((opt, oi) => (
                   <li key={oi} style={{ marginBottom: 2 }}>
-                    {letter(oi)}. <MathText>{opt}</MathText>
+                    {letter(oi)}. {toLinearMath(opt)}
                   </li>
                 ))}
               </ul>
@@ -96,23 +98,21 @@ const ExerciseRecapSheet = forwardRef(function ExerciseRecapSheet(
 
             <div style={{ background: "#f3f4f6", padding: "8px 10px", borderRadius: 6, marginBottom: 6 }}>
               <p style={{ margin: 0, fontSize: 11, fontWeight: 700, color: "#4b5563" }}>Ta réponse</p>
-              <div style={{ marginTop: 2 }}>
-                <MathText>{studentAnswerText(ex, i, answers, reasoning, subAnswers)}</MathText>
-              </div>
+              <p style={{ margin: "2px 0 0", whiteSpace: "pre-wrap" }}>
+                {toLinearMath(studentAnswerText(ex, i, answers, reasoning, subAnswers))}
+              </p>
             </div>
 
             <div style={{ background: "#ecfdf5", padding: "8px 10px", borderRadius: 6 }}>
               <p style={{ margin: 0, fontSize: 11, fontWeight: 700, color: "#047857" }}>Correction</p>
               {correctionText(ex, i, answers) && (
-                <div style={{ marginTop: 2 }}>
-                  <MathText>{correctionText(ex, i, answers)}</MathText>
-                </div>
+                <p style={{ margin: "2px 0 0" }}>{toLinearMath(correctionText(ex, i, answers))}</p>
               )}
               {steps.length > 0 && (
                 <ol style={{ margin: "4px 0 0 18px", padding: 0 }}>
                   {steps.map((s, si) => (
                     <li key={si} style={{ marginBottom: 2 }}>
-                      <MathText>{s}</MathText>
+                      {toLinearMath(s)}
                     </li>
                   ))}
                 </ol>
