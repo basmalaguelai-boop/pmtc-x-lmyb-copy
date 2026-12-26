@@ -16,7 +16,8 @@ const SCHEMA_KEYWORDS = [
   ["atome", ["atome", "atomes", "atomique", "molecule", "molecules", "particulaire"]],
   ["mole", ["mole", "moles", "molaire", "concentration", "dilution", "titrage", "solute", "solutes"]],
   ["circuit", ["electrique", "electriques", "circuit", "circuits", "ohm", "tension", "intensite", "pile", "dipole", "courant"]],
-  ["lumiere", ["lumiere", "couleur", "couleurs", "optique", "refraction", "lentille", "spectre", "ombres"]],
+  ["refraction", ["refraction", "lentille", "lentilles", "optique", "spectre", "dispersion", "dioptre"]],
+  ["lumiere", ["lumiere", "lumineux", "couleur", "couleurs", "ombre", "ombres", "eclairement", "vision", "oeil"]],
   ["energie", ["energie", "energies", "puissance", "cinetique", "joule", "rendement", "combustion"]],
   ["mouvement", ["mouvement", "mouvements", "vitesse", "trajectoire", "referentiel", "force", "forces", "gravitation", "poids", "chute"]],
 ];
@@ -278,12 +279,187 @@ function ADNSchema({ color }) {
   );
 }
 
-function GenericSchema({ color, description }) {
+function LumiereSchema({ color }) {
   return (
-    <svg viewBox="0 0 400 200" className="w-full h-auto">
-      <rect x="50" y="30" width="300" height="140" rx="12" fill={color} fillOpacity="0.05" stroke={color} strokeWidth="2" strokeDasharray="5 3" />
-      <text x="200" y="90" textAnchor="middle" fontSize="11" fill={color} fontWeight="bold">Schéma scientifique</text>
-      <text x="200" y="110" textAnchor="middle" fontSize="8" fill="#64748B">Consulte ton manuel pour le schéma de référence</text>
+    <svg viewBox="0 0 400 260" className="w-full h-auto">
+      {/* Écran */}
+      <rect x="336" y="40" width="12" height="178" rx="3" fill="#E2E8F0" stroke="#94A3B8" strokeWidth="1.5" />
+      <text x="342" y="234" textAnchor="middle" fontSize="7" fill="#64748B">écran</text>
+      {/* Source ponctuelle */}
+      <circle cx="44" cy="130" r="11" fill="#FBBF24" stroke="#F59E0B" strokeWidth="2" />
+      <text x="44" y="156" textAnchor="middle" fontSize="7" fill="#B45309" fontWeight="bold">source</text>
+      {/* Rayons lumineux : les deux rayons rasants délimitent l'ombre */}
+      <line x1="55" y1="124" x2="336" y2="47" stroke="#F59E0B" strokeWidth="1.5" />
+      <line x1="55" y1="136" x2="336" y2="213" stroke="#F59E0B" strokeWidth="1.5" />
+      <line x1="55" y1="130" x2="176" y2="130" stroke="#F59E0B" strokeWidth="1.5" />
+      {/* Objet opaque */}
+      <rect x="176" y="92" width="24" height="76" rx="3" fill={color} fillOpacity="0.35" stroke={color} strokeWidth="2" />
+      <text x="188" y="84" textAnchor="middle" fontSize="7" fill={color} fontWeight="bold">objet opaque</text>
+      {/* Ombre portée */}
+      <polygon points="200,92 336,49 336,211 200,168" fill="#0F172A" fillOpacity="0.16" />
+      <text x="272" y="128" textAnchor="middle" fontSize="8" fill="#0F172A" fillOpacity="0.55" fontWeight="bold">ombre</text>
+      <text x="272" y="140" textAnchor="middle" fontSize="7" fill="#0F172A" fillOpacity="0.55">portée</text>
+      <text x="200" y="250" textAnchor="middle" fontSize="8" fill="#64748B">La lumière se propage en ligne droite : l'objet opaque arrête les rayons.</text>
+    </svg>
+  );
+}
+
+function RefractionSchema({ color }) {
+  return (
+    <svg viewBox="0 0 400 260" className="w-full h-auto">
+      <defs>
+        <marker id="incArrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L6,3 L0,6 Z" fill="#F59E0B" />
+        </marker>
+        <marker id="refArrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L6,3 L0,6 Z" fill={color} />
+        </marker>
+      </defs>
+      <rect x="18" y="30" width="364" height="112" fill="#E0F2FE" fillOpacity="0.6" />
+      <rect x="18" y="142" width="364" height="86" fill="#3B82F6" fillOpacity="0.12" />
+      <line x1="18" y1="142" x2="382" y2="142" stroke="#0F172A" strokeWidth="2" />
+      <text x="30" y="46" fontSize="8" fill="#0284C7" fontWeight="bold">AIR · n₁ = 1,00</text>
+      <text x="30" y="220" fontSize="8" fill="#1D4ED8" fontWeight="bold">EAU · n₂ = 1,33</text>
+      {/* Normale au dioptre */}
+      <line x1="200" y1="40" x2="200" y2="228" stroke="#94A3B8" strokeWidth="1.5" strokeDasharray="6 4" />
+      <text x="204" y="38" fontSize="7" fill="#64748B">normale</text>
+      {/* Rayon incident */}
+      <line x1="112" y1="58" x2="196" y2="140" stroke="#F59E0B" strokeWidth="2.5" markerEnd="url(#incArrow)" />
+      <text x="106" y="54" textAnchor="end" fontSize="7" fill="#B45309" fontWeight="bold">rayon incident</text>
+      {/* Rayon réfracté : se rapproche de la normale */}
+      <line x1="204" y1="144" x2="248" y2="224" stroke={color} strokeWidth="2.5" markerEnd="url(#refArrow)" />
+      <text x="256" y="224" fontSize="7" fill={color} fontWeight="bold">rayon réfracté</text>
+      <text x="172" y="128" textAnchor="end" fontSize="8" fill="#B45309" fontWeight="bold">i₁</text>
+      <text x="210" y="178" fontSize="8" fill={color} fontWeight="bold">i₂</text>
+      <rect x="238" y="52" width="136" height="34" rx="8" fill="#fff" stroke={color} strokeWidth="1.2" />
+      <text x="306" y="74" textAnchor="middle" fontSize="11" fill="#334155" fontWeight="bold">n₁ sin i₁ = n₂ sin i₂</text>
+      <text x="200" y="248" textAnchor="middle" fontSize="8" fill="#64748B">En passant dans un milieu plus dense, le rayon se rapproche de la normale (i₂ &lt; i₁).</text>
+    </svg>
+  );
+}
+
+function EnergieSchema({ color }) {
+  const box = (x, title, sub) => (
+    <g>
+      <rect x={x} y="92" width="104" height="58" rx="10" fill={color} fillOpacity="0.08" stroke={color} strokeWidth="2" />
+      <text x={x + 52} y="116" textAnchor="middle" fontSize="9" fill={color} fontWeight="bold">{title}</text>
+      <text x={x + 52} y="132" textAnchor="middle" fontSize="7" fill="#64748B">{sub}</text>
+    </g>
+  );
+  return (
+    <svg viewBox="0 0 400 260" className="w-full h-auto">
+      <defs>
+        <marker id="enArrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L6,3 L0,6 Z" fill={color} />
+        </marker>
+        <marker id="enLoss" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L6,3 L0,6 Z" fill="#EF4444" />
+        </marker>
+      </defs>
+      {box(18, "Source", "énergie chimique")}
+      {box(148, "Convertisseur", "muscle, moteur, lampe")}
+      {box(278, "Énergie utile", "mouvement, lumière")}
+      <line x1="124" y1="121" x2="144" y2="121" stroke={color} strokeWidth="2" markerEnd="url(#enArrow)" />
+      <line x1="254" y1="121" x2="274" y2="121" stroke={color} strokeWidth="2" markerEnd="url(#enArrow)" />
+      <line x1="200" y1="152" x2="200" y2="188" stroke="#EF4444" strokeWidth="2" markerEnd="url(#enLoss)" />
+      <text x="208" y="180" fontSize="7" fill="#EF4444" fontWeight="bold">pertes (chaleur)</text>
+      <text x="200" y="216" textAnchor="middle" fontSize="8" fill="#64748B">Une partie de l'énergie est toujours dissipée : rendement η = E utile / E totale &lt; 1</text>
+      <text x="200" y="244" textAnchor="middle" fontSize="11" fill="#334155" fontWeight="bold">E = P × t</text>
+    </svg>
+  );
+}
+
+function MouvementSchema({ color }) {
+  return (
+    <svg viewBox="0 0 400 260" className="w-full h-auto">
+      <defs>
+        <marker id="mvArrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L6,3 L0,6 Z" fill={color} />
+        </marker>
+        <marker id="mvDist" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L6,3 L0,6 Z" fill="#94A3B8" />
+        </marker>
+      </defs>
+      {/* Référentiel (sol) */}
+      <line x1="20" y1="198" x2="380" y2="198" stroke="#94A3B8" strokeWidth="2" />
+      {[40, 80, 120, 160, 200, 240, 280, 320, 360].map((x) => (
+        <line key={x} x1={x} y1="198" x2={x - 8} y2="210" stroke="#CBD5E1" strokeWidth="1.5" />
+      ))}
+      <text x="24" y="228" fontSize="7" fill="#64748B">référentiel : le sol</text>
+      {/* Trajectoire */}
+      <line x1="60" y1="130" x2="330" y2="130" stroke={color} strokeWidth="1.5" strokeDasharray="6 4" opacity="0.7" />
+      <text x="334" y="133" fontSize="7" fill={color}>trajectoire</text>
+      {/* Deux positions successives */}
+      <circle cx="96" cy="130" r="11" fill={color} fillOpacity="0.25" stroke={color} strokeWidth="2" />
+      <text x="96" y="154" textAnchor="middle" fontSize="7" fill="#64748B">t</text>
+      <circle cx="288" cy="130" r="11" fill={color} fillOpacity="0.25" stroke={color} strokeWidth="2" />
+      <text x="288" y="154" textAnchor="middle" fontSize="7" fill="#64748B">t + Δt</text>
+      {/* Vecteur vitesse */}
+      <line x1="112" y1="108" x2="196" y2="108" stroke={color} strokeWidth="2.5" markerEnd="url(#mvArrow)" />
+      <text x="154" y="100" textAnchor="middle" fontSize="8" fill={color} fontWeight="bold">vecteur vitesse</text>
+      {/* Distance parcourue */}
+      <line x1="96" y1="184" x2="288" y2="184" stroke="#94A3B8" strokeWidth="1.5" markerEnd="url(#mvDist)" />
+      <text x="192" y="178" textAnchor="middle" fontSize="8" fill="#64748B" fontWeight="bold">distance d</text>
+      <text x="200" y="250" textAnchor="middle" fontSize="11" fill="#334155" fontWeight="bold">v = d / Δt</text>
+    </svg>
+  );
+}
+
+function NerveuxSchema({ color }) {
+  return (
+    <svg viewBox="0 0 400 260" className="w-full h-auto">
+      {/* Dendrites */}
+      <path d="M96,120 L60,96 M96,132 L56,132 M96,144 L62,168" stroke={color} strokeWidth="2" strokeLinecap="round" />
+      <path d="M60,96 L46,84 M56,132 L40,124 M62,168 L48,180" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
+      {/* Corps cellulaire */}
+      <circle cx="116" cy="132" r="26" fill={color} fillOpacity="0.18" stroke={color} strokeWidth="2" />
+      <circle cx="116" cy="132" r="9" fill={color} fillOpacity="0.5" />
+      {/* Axone */}
+      <line x1="142" y1="132" x2="330" y2="132" stroke={color} strokeWidth="2.5" />
+      {/* Gaine de myéline */}
+      {[156, 196, 236, 276].map((x) => (
+        <rect key={x} x={x} y="122" width="30" height="20" rx="9" fill="#fff" stroke={color} strokeWidth="1.5" />
+      ))}
+      {/* Terminaisons et synapse */}
+      <path d="M330,132 L350,116 M330,132 L350,132 M330,132 L350,148" stroke={color} strokeWidth="2" strokeLinecap="round" />
+      <line x1="362" y1="112" x2="362" y2="152" stroke="#EF4444" strokeWidth="2" strokeDasharray="3 3" />
+      <text x="366" y="102" textAnchor="middle" fontSize="7" fill="#EF4444" fontWeight="bold">synapse</text>
+      {/* Labels */}
+      <text x="56" y="198" textAnchor="middle" fontSize="7" fill={color} fontWeight="bold">dendrites</text>
+      <text x="116" y="178" textAnchor="middle" fontSize="7" fill={color} fontWeight="bold">corps cellulaire (noyau)</text>
+      <text x="196" y="106" textAnchor="middle" fontSize="7" fill={color} fontWeight="bold">axone + gaine de myéline</text>
+      <text x="326" y="180" textAnchor="middle" fontSize="7" fill={color} fontWeight="bold">terminaisons</text>
+      <text x="200" y="232" textAnchor="middle" fontSize="8" fill="#64748B">Le message nerveux circule dans un seul sens : dendrites → corps cellulaire → axone → synapse.</text>
+    </svg>
+  );
+}
+
+function DigestionSchema({ color }) {
+  const label = (y, text, fromX) => (
+    <g>
+      <line x1={fromX} y1={y} x2="196" y2={y} stroke="#CBD5E1" strokeWidth="1" />
+      <text x="200" y={y + 3} fontSize="8" fill="#475569" fontWeight="bold">{text}</text>
+    </g>
+  );
+  return (
+    <svg viewBox="0 0 400 260" className="w-full h-auto">
+      {/* Bouche */}
+      <ellipse cx="112" cy="34" rx="20" ry="8" fill={color} fillOpacity="0.25" stroke={color} strokeWidth="2" />
+      {/* Œsophage */}
+      <rect x="106" y="42" width="12" height="40" rx="5" fill={color} fillOpacity="0.12" stroke={color} strokeWidth="1.5" />
+      {/* Estomac */}
+      <path d="M112,82 Q146,84 146,112 Q146,142 118,142 Q98,142 98,116 Q98,96 112,82 Z" fill={color} fillOpacity="0.18" stroke={color} strokeWidth="2" />
+      {/* Intestin grêle */}
+      <path d="M122,142 Q122,156 104,158 Q88,160 88,172 Q88,184 104,186 Q122,188 122,198 Q122,208 138,208 Q154,208 154,196 Q154,184 140,182" fill="none" stroke="#F59E0B" strokeWidth="6" strokeLinecap="round" opacity="0.6" />
+      {/* Gros intestin */}
+      <path d="M168,100 L168,206 Q168,222 152,222 L84,222 Q68,222 68,206 L68,132" fill="none" stroke={color} strokeWidth="8" strokeLinecap="round" opacity="0.22" />
+      {/* Légendes */}
+      {label(34, "Bouche (mastication)", 134)}
+      {label(62, "Œsophage", 120)}
+      {label(112, "Estomac (brassage acide)", 148)}
+      {label(172, "Intestin grêle (absorption)", 158)}
+      {label(210, "Gros intestin (eau)", 170)}
+      <text x="200" y="246" textAnchor="middle" fontSize="8" fill="#64748B">Les nutriments passent dans le sang au niveau de l'intestin grêle.</text>
     </svg>
   );
 }
@@ -291,7 +467,7 @@ function GenericSchema({ color, description }) {
 const SCHEMAS = {
   circulation: { component: CirculationSchema, source: "D'après Éduscol — Banque de schémas de SVT" },
   respiration: { component: RespirationSchema, source: "D'après Éduscol — Banque de schémas de SVT" },
-  digestion: { component: GenericSchema, source: "D'après Éduscol — Banque de schémas de SVT" },
+  digestion: { component: DigestionSchema, source: "D'après Éduscol — Banque de schémas de SVT" },
   atome: { component: AtomeSchema, source: "D'après modèle de Bohr — Wikimedia Commons" },
   ion: { component: IonSchema, source: "D'après Éduscol — Physique-Chimie" },
   circuit: { component: CircuitSchema, source: "D'après Éduscol — Physique-Chimie" },
@@ -299,10 +475,11 @@ const SCHEMAS = {
   tectonique: { component: TectoniqueSchema, source: "D'après USGS — Wikimedia Commons" },
   adn: { component: ADNSchema, source: "D'après PDB — Wikimedia Commons" },
   mole: { component: MoleSchema, source: "D'après IUPAC — Wikimedia Commons" },
-  lumiere: { component: GenericSchema, source: "D'après Éduscol — Physique-Chimie" },
-  energie: { component: GenericSchema, source: "D'après Éduscol — Physique-Chimie" },
-  mouvement: { component: GenericSchema, source: "D'après Éduscol — Physique-Chimie" },
-  nerveux: { component: GenericSchema, source: "D'après Éduscol — SVT" },
+  refraction: { component: RefractionSchema, source: "D'après Éduscol — Physique-Chimie" },
+  lumiere: { component: LumiereSchema, source: "D'après Éduscol — Physique-Chimie" },
+  energie: { component: EnergieSchema, source: "D'après Éduscol — Physique-Chimie" },
+  mouvement: { component: MouvementSchema, source: "D'après Éduscol — Physique-Chimie" },
+  nerveux: { component: NerveuxSchema, source: "D'après Éduscol — SVT" },
 };
 
 export default function ScienceSchemas({ chapter, subject, color, description }) {
