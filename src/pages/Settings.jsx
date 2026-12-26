@@ -42,7 +42,7 @@ export default function Settings() {
     if (!profile?.id || system === profile.school_system) { setSwitching(false); return; }
     const level = system === "american" ? toAmericanLevel(profile.level) : toFrenchLevel(profile.level);
     // Les matières et spécialités absentes du nouveau système ou niveau ne sont pas conservées.
-    const next = getProfileChoices(system, level);
+    const next = getProfileChoices(system, level, profile.specialties || []);
     const patch = {
       school_system: system,
       level,

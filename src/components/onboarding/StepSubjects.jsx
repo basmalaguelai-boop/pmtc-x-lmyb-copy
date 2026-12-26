@@ -1,5 +1,6 @@
-// StepSubjects — tap to cycle: À renforcer → Maîtrisée → off.
-// System-aware: subjects come from src/lib/schoolSystems.js.
+// StepSubjects — deux boutons par matière : « À renforcer » ou « Maîtrisée ».
+// Un seul clic suffit ; un clic sur le choix actif l'efface.
+// Les matières proposées dépendent du niveau et des spécialités choisies.
 
 import { motion } from "framer-motion";
 import { SUBJECTS_BY_SYSTEM } from "@/lib/schoolSystems";
@@ -7,70 +8,67 @@ import { SUBJECTS_BY_SYSTEM } from "@/lib/schoolSystems";
 const TEXTS = {
   french: {
     title: "Tes matières",
-    hint: "1 tap = À renforcer · 2 taps = Maîtrisée · 3 taps = effacer",
-    weak: "Renforcer",
+    subtitle: "Marque les matières à renforcer et celles que tu maîtrises.",
+    weak: "À renforcer",
     strong: "Maîtrisée",
-    weakName: "À renforcer",
-    strongName: "Maîtrisée",
+    hint: "Une matière sans réponse reste neutre — tu pourras la préciser plus tard.",
   },
   american: {
     title: "Your subjects",
-    hint: "1 tap = To improve · 2 taps = Mastered · 3 taps = clear",
-    weak: "Improve",
+    subtitle: "Mark the subjects to improve and the ones you master.",
+    weak: "To improve",
     strong: "Mastered",
-    weakName: "To improve",
-    strongName: "Mastered",
+    hint: "A subject without an answer stays neutral — you can refine it later.",
   },
 };
 
-export default function StepSubjects({ value, onChange, system = "french", subjects, level }) {
+export default function StepSubjects({ value, onChange, system = "french", subjects }) {
   const sys = system || "french";
-  const SUBJECTS = subjects?.length ? subjects : SUBJECTS_BY_SYSTEM[sys];
+  const LIST = subjects?.length ? subjects : SUBJECTS_BY_SYSTEM[sys];
   const L = TEXTS[sys];
 
-  function cycle(subject) {
+  function setState(subject, next) {
     const copy = { ...value };
-    const current = copy[subject];
-    if (!current) copy[subject] = "weak";
-    else if (current === "weak") copy[subject] = "strong";
-    else delete copy[subject];
+    if (copy[subject] === next) delete copy[subject];
+    else copy[subject] = next;
     onChange(copy);
   }
 
   return (
     <div>
-      <h2 className="font-heading text-xl font-bold text-foreground mb-1">{L.title}</h2>
-      {level && (
-        <p className="text-xs font-bold text-primary mb-1">
-          {sys === "french" ? `Matières de ${level}` : `${level} subjects`}
-        </p>
-      )}
-      <p className="text-sm text-muted-foreground font-body mb-1">
-        {sys === "french" ? "Tape une matière pour la marquer : " : "Tap a subject to mark it: "}
-        <span className="text-amber-500 font-bold">{L.weakName}</span>
-        {sys === "french" ? " ou " : " or "}
-        <span className="text-green-500 font-bold">{L.strongName}</span>
-      </p>
-      <p className="text-[11px] text-muted-foreground font-body mb-4">{L.hint}</p>
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-        {SUBJECTS.map((subj, i) => {
+      <h2 className="font-heading text-lg font-bold text-foreground mb-1">{L.title}</h2>
+      <p className="text-xs text-muted-foreground font-body mb-3">{L.subtitle}</p>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        {LIST.map((subj, i) => {
           const state = value[subj];
           return (
-            <motion.button key={subj}
-              initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: i * 0.03 }}
-              whileTap={{ scale: 0.95 }} onClick={() => cycle(subj)}
-              className={`relative flex items-center justify-between px-3 py-2.5 rounded-xl border-2 text-sm font-bold transition-all ${
-                state === "weak" ? "border-amber-400 bg-amber-400/10 text-amber-600" :
-                state === "strong" ? "border-green-400 bg-green-400/10 text-green-600" :
-                "border-border bg-background text-muted-foreground hover:border-primary/40"
-              }`}>
-              <span>{subj}</span>
-              {state === "weak" && <span className="text-[9px] uppercase font-bold tracking-wide">{L.weak}</span>}
-              {state === "strong" && <span className="text-[9px] uppercase font-bold tracking-wide">{L.strong}</span>}
-            </motion.button>
+            <motion.div key={subj}
+              initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.02 }}
+              className="flex items-center justify-between gap-2 rounded-xl border-2 border-border bg-background pl-3 pr-1.5 py-1.5">
+              <span className="text-xs font-bold text-foreground truncate">{subj}</span>
+              <div className="flex gap-1 flex-shrink-0">
+                <button type="button" onClick={() => setState(subj, "weak")}
+                  className={`px-2 py-1 rounded-lg text-[10px] font-bold border-2 transition ${
+                    state === "weak"
+                      ? "bg-amber-400 border-amber-400 text-white"
+                      : "border-transparent text-muted-foreground hover:border-amber-300 hover:text-amber-600"
+                  }`}>
+                  {L.weak}
+                </button>
+                <button type="button" onClick={() => setState(subj, "strong")}
+                  className={`px-2 py-1 rounded-lg text-[10px] font-bold border-2 transition ${
+                    state === "strong"
+                      ? "bg-green-500 border-green-500 text-white"
+                      : "border-transparent text-muted-foreground hover:border-green-300 hover:text-green-600"
+                  }`}>
+                  {L.strong}
+                </button>
+              </div>
+            </motion.div>
           );
         })}
       </div>
+      <p className="text-[11px] text-muted-foreground font-body mt-3">{L.hint}</p>
     </div>
   );
 }

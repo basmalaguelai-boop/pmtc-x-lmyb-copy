@@ -1,6 +1,7 @@
-// OnboardingExpress — fast onboarding guided by the mascot.
-// Phase 0 (schoolSystem): choice of school system — VERY FIRST screen, before welcome.
-// Then: welcome → Level → Subjects → Method → Revisions → Theme → done.
+// OnboardingExpress — parcours de profil guidé par la mascotte.
+// Ordre : système scolaire (1re fois) → accueil → niveau → spécialités
+// (Première / Terminale uniquement) → matières → méthode → objectifs
+// → révisions → thème. Réutilisé pour « Modifier mon profil » dans Réglages.
 
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -9,31 +10,26 @@ import { useCelebration } from "@/lib/CelebrationContext";
 import { useLanguage } from "@/lib/LanguageContext";
 import BrainMascot from "@/components/brain/BrainMascot";
 import StepLevel from "./StepLevel";
+import StepSpecialties from "./StepSpecialties";
 import StepSubjects from "./StepSubjects";
 import StepLearningMethod from "./StepLearningMethod";
+import StepGoals from "./StepGoals";
 import StepRevisionAttitude from "./StepRevisionAttitude";
-import StepSpecialties from "./StepSpecialties";
 import StepTheme from "./StepTheme";
-import { getProfileChoices } from "@/lib/profileChoices";
+import { getProfileChoices, getGoalOptions, normalizeSpecialties } from "@/lib/profileChoices";
 import { ChevronRight, ChevronLeft, Sparkles, Check, X } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import LegalModal from "@/components/layout/LegalModal";
 
-const STEPS_BY_SYSTEM = {
-  french: [
-    { emoji: "🎓", label: "Niveau" },
-    { emoji: "📚", label: "Matières" },
-    { emoji: "🧠", label: "Méthode" },
-    { emoji: "📖", label: "Révisions" },
-    { emoji: "🎨", label: "Thème" },
-  ],
-  american: [
-    { emoji: "🎓", label: "Level" },
-    { emoji: "📚", label: "Subjects" },
-    { emoji: "🧠", label: "Method" },
-    { emoji: "📖", label: "Study" },
-    { emoji: "🎨", label: "Theme" },
-  ],
+// Une étape = une clé ; l'étape « spécialités » n'existe que si le niveau en propose.
+const STEP_META = {
+  level:       { emoji: "🎓", fr: "Niveau",     en: "Level" },
+  specialties: { emoji: "🧩", fr: "Spécialités", en: "AP courses" },
+  subjects:    { emoji: "📚", fr: "Matières",   en: "Subjects" },
+  method:      { emoji: "🧠", fr: "Méthode",    en: "Method" },
+  goals:       { emoji: "🎯", fr: "Objectifs",  en: "Goals" },
+  revision:    { emoji: "📖", fr: "Révisions",  en: "Study" },
+  theme:       { emoji: "🎨", fr: "Thème",      en: "Theme" },
 };
 
 const TEXTS = {
@@ -41,7 +37,7 @@ const TEXTS = {
     schoolSystemQuestion: "Dans quel système scolaire es-tu ?",
     welcomeTitle: (name) => `Bienvenue${name ? `, ${name}` : ""} ! 👋`,
     welcomeBodyPre: "Je suis ton tuteur IA. En ",
-    welcomeBodyBold: "3 étapes rapides",
+    welcomeBodyBold: "quelques étapes rapides",
     welcomeBodyPost: ", je personnalise ton espace. Moins d'une minute ! ✨",
     letsGo: "C'est parti !",
     back: "Retour",
@@ -63,7 +59,7 @@ const TEXTS = {
     schoolSystemQuestion: "Which school system are you in?",
     welcomeTitle: (name) => `Welcome${name ? `, ${name}` : ""}! 👋`,
     welcomeBodyPre: "I'm your AI tutor. In ",
-    welcomeBodyBold: "3 quick steps",
+    welcomeBodyBold: "a few quick steps",
     welcomeBodyPost: ", I'll personalize your space. Less than a minute! ✨",
     letsGo: "Let's go!",
     back: "Back",
@@ -88,26 +84,38 @@ export default function OnboardingExpress({ onComplete, existingProfile }) {
   const { setLang, setScope } = useLanguage();
   const isEdit = !!existingProfile;
   const initialSystem = existingProfile?.school_system || "french";
+
   const [schoolSystem, setSchoolSystem] = useState(existingProfile?.school_system || "");
   // Système déjà enregistré dans le profil → verrouillé (jamais redemandé, jamais modifié).
   const [lockedSystem, setLockedSystem] = useState(existingProfile?.school_system || null);
-  const [phase, setPhase] = useState(isEdit ? "step1" : "schoolSystem");
+  const [phase, setPhase] = useState(isEdit ? "level" : "schoolSystem");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [firstName, setFirstName] = useState("");
   const [level, setLevel] = useState(existingProfile?.level || "");
+  const [specialties, setSpecialties] = useState(() => normalizeSpecialties(existingProfile?.specialties || []));
   const [subjects, setSubjects] = useState(() => {
     const init = {};
     (existingProfile?.strong_subjects || []).forEach((s) => { init[s] = "strong"; });
     (existingProfile?.weak_subjects || []).forEach((s) => { init[s] = "weak"; });
     return init;
   });
-  const [specialties, setSpecialties] = useState(existingProfile?.specialties || []);
-  const [learningMethod, setLearningMethod] = useState(
-    () => Object.keys(TEXTS[initialSystem].learningLabels).find(
-      (k) => TEXTS[initialSystem].learningLabels[k] === existingProfile?.learning_style
-    ) || ""
-  );
+  const [learningMethods, setLearningMethods] = useState(() => {
+    const labels = TEXTS[initialSystem].learningLabels;
+    return (existingProfile?.learning_style || "")
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .map((label) => Object.keys(labels).find((k) => labels[k] === label))
+      .filter(Boolean);
+  });
+  const [goals, setGoals] = useState(() => {
+    const allowed = getGoalOptions(initialSystem, existingProfile?.level);
+    return (existingProfile?.academic_goals || "")
+      .split(",")
+      .map((s) => s.trim())
+      .filter((g) => allowed.includes(g));
+  });
   const [revisionAttitude, setRevisionAttitude] = useState(
     () => Object.keys(TEXTS[initialSystem].revisionLabels).find(
       (k) => TEXTS[initialSystem].revisionLabels[k] === existingProfile?.session_preference
@@ -139,20 +147,70 @@ export default function OnboardingExpress({ onComplete, existingProfile }) {
 
   const sys = schoolSystem || "french";
   const L = TEXTS[sys];
-  const STEPS = STEPS_BY_SYSTEM[sys];
-  const choices = getProfileChoices(sys, level);
+  const baseChoices = getProfileChoices(sys, level);
+  const choices = getProfileChoices(sys, level, specialties);
+  const goalOptions = getGoalOptions(sys, level);
 
-  // Les matières et spécialités proposées dépendent du niveau : on retire celles
-  // qui ne correspondent plus dès que l'élève change de classe.
-  function chooseLevel(nextLevel) {
-    setLevel(nextLevel);
-    const next = getProfileChoices(sys, nextLevel);
-    setSubjects((prev) => Object.fromEntries(Object.entries(prev).filter(([k]) => next.subjects.includes(k))));
-    setSpecialties((prev) => prev.filter((s) => next.specialties.includes(s)));
+  // L'étape spécialités n'apparaît que pour les niveaux qui en ont.
+  const stepKeys = [
+    "level",
+    ...(baseChoices.specialties.length ? ["specialties"] : []),
+    "subjects",
+    "method",
+    "goals",
+    "revision",
+    "theme",
+  ];
+  const stepIndex = stepKeys.indexOf(phase);
+  const progress = phase === "done" ? 100 : stepIndex >= 0 ? ((stepIndex + 1) / stepKeys.length) * 100 : 0;
+
+  function pruneSubjects(allowed) {
+    setSubjects((prev) => Object.fromEntries(Object.entries(prev).filter(([k]) => allowed.includes(k))));
   }
 
-  const stepIndex = phase === "step1" ? 0 : phase === "step2" ? 1 : phase === "step3" ? 2 : phase === "step4" ? 3 : phase === "step5" ? 4 : -1;
-  const progress = phase === "done" ? 100 : stepIndex >= 0 ? ((stepIndex + 1) / 5) * 100 : 0;
+  // Le niveau change les spécialités possibles et donc les matières proposées.
+  function chooseLevel(nextLevel) {
+    setLevel(nextLevel);
+    const nextBase = getProfileChoices(sys, nextLevel);
+    const keptSpecialties = normalizeSpecialties(specialties)
+      .filter((s) => nextBase.specialties.includes(s))
+      .slice(0, nextBase.maxSpecialties || undefined);
+    setSpecialties(keptSpecialties);
+    pruneSubjects(getProfileChoices(sys, nextLevel, keptSpecialties).subjects);
+  }
+
+  // Les spécialités choisies filtrent les matières proposées.
+  function chooseSpecialties(nextList) {
+    setSpecialties(nextList);
+    pruneSubjects(getProfileChoices(sys, level, nextList).subjects);
+  }
+
+  function canProceed() {
+    if (phase === "schoolSystem") return !!schoolSystem;
+    if (phase === "level") return !!level;
+    if (phase === "specialties") return specialties.length > 0;
+    if (phase === "subjects") return Object.keys(subjects).length > 0;
+    if (phase === "method") return learningMethods.length > 0;
+    if (phase === "goals") return goals.length > 0;
+    if (phase === "revision") return !!revisionAttitude;
+    if (phase === "theme") return !!theme && (isEdit || legalConsent);
+    return true;
+  }
+
+  function next() {
+    if (phase === "schoolSystem") { setPhase("welcome"); return; }
+    if (phase === "welcome") { setPhase(stepKeys[0]); return; }
+    const i = stepKeys.indexOf(phase);
+    if (i >= 0 && i < stepKeys.length - 1) setPhase(stepKeys[i + 1]);
+    else if (i === stepKeys.length - 1) handleSave();
+  }
+
+  function back() {
+    if (phase === "welcome") { if (!lockedSystem) setPhase("schoolSystem"); return; }
+    const i = stepKeys.indexOf(phase);
+    if (i > 0) setPhase(stepKeys[i - 1]);
+    else if (i === 0) setPhase("welcome");
+  }
 
   function chooseSchoolSystem(newSystem) {
     if (newSystem === schoolSystem) return;
@@ -163,36 +221,8 @@ export default function OnboardingExpress({ onComplete, existingProfile }) {
     // Reset system-dependent fields.
     setLevel("");
     setSubjects({});
+    setSpecialties([]);
     setError("");
-  }
-
-  function canProceed() {
-    if (phase === "schoolSystem") return !!schoolSystem;
-    if (phase === "step1") return !!level;
-    if (phase === "step2") return Object.keys(subjects).length > 0;
-    if (phase === "step3") return !!learningMethod;
-    if (phase === "step4") return !!revisionAttitude;
-    if (phase === "step5") return !!theme && (isEdit || legalConsent);
-    return true;
-  }
-
-  function next() {
-    if (phase === "schoolSystem") setPhase("welcome");
-    else if (phase === "welcome") setPhase("step1");
-    else if (phase === "step1") setPhase("step2");
-    else if (phase === "step2") setPhase("step3");
-    else if (phase === "step3") setPhase("step4");
-    else if (phase === "step4") setPhase("step5");
-    else if (phase === "step5") handleSave();
-  }
-
-  function back() {
-    if (phase === "welcome") { if (!lockedSystem) setPhase("schoolSystem"); }
-    else if (phase === "step1") setPhase("welcome");
-    else if (phase === "step2") setPhase("step1");
-    else if (phase === "step3") setPhase("step2");
-    else if (phase === "step4") setPhase("step3");
-    else if (phase === "step5") setPhase("step4");
   }
 
   async function handleSave() {
@@ -211,7 +241,8 @@ export default function OnboardingExpress({ onComplete, existingProfile }) {
         school_system: lockedSystem || schoolSystem || "french",
         first_name, last_name, level, strong_subjects, weak_subjects,
         specialties,
-        learning_style: L.learningLabels[learningMethod] || learningMethod,
+        learning_style: learningMethods.map((id) => L.learningLabels[id]).filter(Boolean).join(", "),
+        academic_goals: goals.join(", "),
         session_preference: L.revisionLabels[revisionAttitude] || revisionAttitude,
         onboarding_completed: true,
       };
@@ -248,18 +279,20 @@ export default function OnboardingExpress({ onComplete, existingProfile }) {
             <X className="w-4 h-4" strokeWidth={2.5} />
           </button>
         )}
-        {/* Stepper — visible during steps */}
+        {/* Stepper — visible pendant les étapes */}
         {stepIndex >= 0 && (
           <div className="mb-4">
-            <div className="flex items-center justify-between mb-2 px-1">
-              {STEPS.map((s, i) => (
-                <div key={i} className="flex items-center gap-1.5">
-                  <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition ${
+            <div className="flex items-center justify-between mb-2 px-1 gap-1">
+              {stepKeys.map((key, i) => (
+                <div key={key} className="flex items-center gap-1">
+                  <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold transition ${
                     i <= stepIndex ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
                   }`}>
-                    {i < stepIndex ? <Check className="w-3.5 h-3.5" strokeWidth={3} /> : i + 1}
+                    {i < stepIndex ? <Check className="w-3 h-3" strokeWidth={3} /> : i + 1}
                   </div>
-                  <span className={`text-xs font-bold hidden sm:block ${i === stepIndex ? "text-foreground" : "text-muted-foreground"}`}>{s.label}</span>
+                  <span className={`text-[11px] font-bold hidden lg:block ${i === stepIndex ? "text-foreground" : "text-muted-foreground"}`}>
+                    {STEP_META[key][sys === "french" ? "fr" : "en"]}
+                  </span>
                 </div>
               ))}
             </div>
@@ -309,9 +342,11 @@ export default function OnboardingExpress({ onComplete, existingProfile }) {
               <p className="text-sm text-muted-foreground font-body mb-6">
                 {L.welcomeBodyPre}<strong className="text-foreground">{L.welcomeBodyBold}</strong>{L.welcomeBodyPost}
               </p>
-              <div className="flex justify-center gap-2 mb-6">
-                {STEPS.map(s => (
-                  <span key={s.label} className="text-xs bg-primary/10 text-primary px-3 py-1.5 rounded-full font-bold">{s.emoji} {s.label}</span>
+              <div className="flex flex-wrap justify-center gap-2 mb-6">
+                {stepKeys.map((key) => (
+                  <span key={key} className="text-xs bg-primary/10 text-primary px-3 py-1.5 rounded-full font-bold">
+                    {STEP_META[key].emoji} {STEP_META[key][sys === "french" ? "fr" : "en"]}
+                  </span>
                 ))}
               </div>
               <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.97 }} onClick={next}
@@ -321,41 +356,56 @@ export default function OnboardingExpress({ onComplete, existingProfile }) {
             </motion.div>
           )}
 
-          {phase === "step1" && (
-            <motion.div key="step1" initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }}
+          {phase === "level" && (
+            <motion.div key="level" initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }}
               className="bg-card rounded-3xl shadow-2xl border border-border p-6">
               <StepLevel value={level} onChange={chooseLevel} system={sys} />
             </motion.div>
           )}
 
-          {phase === "step2" && (
-            <motion.div key="step2" initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }}
+          {phase === "specialties" && (
+            <motion.div key="specialties" initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }}
               className="bg-card rounded-3xl shadow-2xl border border-border p-6">
-              <StepSubjects value={subjects} onChange={setSubjects} system={sys} subjects={choices.subjects} level={level} />
-              {choices.specialties.length > 0 && (
-                <div className="mt-6">
-                  <StepSpecialties options={choices.specialties} value={specialties} onChange={setSpecialties} system={sys} />
-                </div>
-              )}
+              <StepSpecialties
+                options={baseChoices.specialties}
+                value={specialties}
+                onChange={chooseSpecialties}
+                system={sys}
+                max={baseChoices.maxSpecialties}
+              />
             </motion.div>
           )}
 
-          {phase === "step3" && (
-            <motion.div key="step3" initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }}
+          {phase === "subjects" && (
+            <motion.div key="subjects" initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }}
               className="bg-card rounded-3xl shadow-2xl border border-border p-6">
-              <StepLearningMethod value={learningMethod} onChange={setLearningMethod} system={sys} />
+              <StepSubjects value={subjects} onChange={setSubjects} system={sys} subjects={choices.subjects} />
             </motion.div>
           )}
 
-          {phase === "step4" && (
-            <motion.div key="step4" initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }}
+          {phase === "method" && (
+            <motion.div key="method" initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }}
+              className="bg-card rounded-3xl shadow-2xl border border-border p-6">
+              <StepLearningMethod value={learningMethods} onChange={setLearningMethods} system={sys} />
+            </motion.div>
+          )}
+
+          {phase === "goals" && (
+            <motion.div key="goals" initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }}
+              className="bg-card rounded-3xl shadow-2xl border border-border p-6">
+              <StepGoals options={goalOptions} value={goals} onChange={setGoals} system={sys} />
+            </motion.div>
+          )}
+
+          {phase === "revision" && (
+            <motion.div key="revision" initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }}
               className="bg-card rounded-3xl shadow-2xl border border-border p-6">
               <StepRevisionAttitude value={revisionAttitude} onChange={setRevisionAttitude} system={sys} />
             </motion.div>
           )}
 
-          {phase === "step5" && (
-            <motion.div key="step5" initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }}
+          {phase === "theme" && (
+            <motion.div key="theme" initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }}
               className="bg-card rounded-3xl shadow-2xl border border-border p-6">
               <StepTheme value={theme} onChange={setTheme} system={sys} />
               <div className={isEdit ? "hidden" : "mt-5 pt-4 border-t border-border"}>
@@ -392,12 +442,12 @@ export default function OnboardingExpress({ onComplete, existingProfile }) {
         {/* Navigation */}
         {stepIndex >= 0 && phase !== "done" && (
           <div className="flex items-center justify-between gap-3 mt-4">
-            {!(isEdit && phase === "step1") ? (
+            {!(isEdit && stepIndex === 0) ? (
               <button onClick={back} className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl border-2 border-border text-muted-foreground hover:bg-muted text-sm font-bold transition">
                 <ChevronLeft className="w-4 h-4" /> {L.back}
               </button>
             ) : <span />}
-            {phase === "step5" ? (
+            {phase === "theme" ? (
               <button onClick={next} disabled={saving || !canProceed()}
                 className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-primary text-primary-foreground font-heading font-bold text-sm shadow-lg disabled:opacity-50 transition">
                 {saving ? L.saving : <><Sparkles className="w-4 h-4" /> {L.finish}</>}

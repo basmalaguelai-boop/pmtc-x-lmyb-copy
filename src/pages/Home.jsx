@@ -179,14 +179,14 @@ export default function Home() {
         </div>
 
         {/* Quick access — big playful gradient buttons */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-4" data-tour="quickaccess">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 mb-4" data-tour="quickaccess">
           {NAV_ITEMS.map((item, i) => (
             <motion.div key={item.path} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.3 + i * 0.05 }} className="h-full">
               <Link to={item.path} aria-label={t(item.key)} className="block h-full">
-                <motion.div whileHover={{ y: -4, scale: 1.04 }} whileTap={{ scale: 0.96 }}
-                  className={`flex flex-col items-center justify-center gap-1.5 px-2 py-3 rounded-2xl bg-gradient-to-br ${item.gradient} text-white text-center shadow-lg border-2 border-white/40 h-full min-h-[92px]`}>
-                  <item.icon className="w-5 h-5 flex-shrink-0" strokeWidth={2.5} aria-hidden="true" />
-                  <span className="text-xs font-heading font-bold leading-tight">{t(item.key)}</span>
+                <motion.div whileHover={{ y: -3, scale: 1.03 }} whileTap={{ scale: 0.96 }}
+                  className={`flex flex-col items-center justify-center gap-1 px-2 py-2 rounded-xl bg-gradient-to-br ${item.gradient} text-white text-center shadow-md border-2 border-white/40 h-full min-h-[60px]`}>
+                  <item.icon className="w-4 h-4 flex-shrink-0" strokeWidth={2.5} aria-hidden="true" />
+                  <span className="text-[11px] font-heading font-bold leading-tight">{t(item.key)}</span>
                 </motion.div>
               </Link>
             </motion.div>
