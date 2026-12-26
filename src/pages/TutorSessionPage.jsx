@@ -356,7 +356,7 @@ function useSpeech(onReveal, onEnd) {
     try {
       await unlockAudio();
       const res = await Promise.race([
-        base44.functions.invoke("elevenLabsTTS", { text: clean, voice: "lea" }),
+        base44.functions.invoke("elevenLabsTTS", { text: clean, voice: "aurelie" }),
         new Promise((_, reject) => setTimeout(() => reject(new Error("TTS timeout")), 15000)),
       ]);
       const b64 = res?.audio_base64 || res?.data?.audio_base64;

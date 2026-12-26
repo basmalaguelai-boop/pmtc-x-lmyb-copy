@@ -108,7 +108,7 @@ export function currentSpeechLanguage() {
   }
 }
 
-export async function speakTTS(text, { voice = "lea", language, onStart, onEnd, onError } = {}) {
+export async function speakTTS(text, { voice = "aurelie", language, onStart, onEnd, onError } = {}) {
   stopTTS();
   ttsAbort = false;
   const clean = cleanTextForTTS(text);

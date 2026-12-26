@@ -5,7 +5,7 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import { speakTTS, stopTTS, unlockAudio } from "@/lib/audioService";
 
-export function useAudio({ voice = "lea", defaultEnabled = true } = {}) {
+export function useAudio({ voice = "aurelie", defaultEnabled = true } = {}) {
   const [speaking, setSpeaking] = useState(false);
   const [loading, setLoading] = useState(false);
   const [voiceEnabled, setVoiceEnabled] = useState(defaultEnabled);

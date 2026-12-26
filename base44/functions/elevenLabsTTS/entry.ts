@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
 
 const VOICES = {
+  aurelie: "qaBJ6hBx6hjpiLFDX16U",
   anatole: "Jrq4GqCKqYpigdQsZRkP",
   yann:    "nr2EGJNe96rzn9FRlTId",
   lea:     "KSyQzmsYhFbuOhqj1Xxv",
@@ -17,7 +18,7 @@ Deno.serve(async (req) => {
 
     // `language` vient du réglage de traduction de l'application : quand l'élève
     // traduit tout (interface + explications) en anglais, la voix parle anglais.
-    const { text, voice = "lea", language = "fr" } = await req.json();
+    const { text, voice = "aurelie", language = "fr" } = await req.json();
     if (!text) {
       return Response.json({ error: 'Missing text' }, { status: 400 });
     }
@@ -27,7 +28,7 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Missing ELEVENLABS_API_KEY' }, { status: 500 });
     }
 
-    const voiceId = VOICES[voice] || VOICES.lea;
+    const voiceId = VOICES[voice] || VOICES.aurelie;
     // eleven_multilingual_v2 prononce aussi bien le français que l'anglais :
     // c'est le texte (traduit ou non) qui décide de la langue parlée.
     const isEnglish = String(language || "").toLowerCase().startsWith("en");
