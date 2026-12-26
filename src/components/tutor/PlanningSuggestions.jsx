@@ -102,7 +102,7 @@ export default function PlanningSuggestions() {
     <motion.div
       initial={{ opacity: 0, y: -10 }}
       animate={{ opacity: 1, y: 0 }}
-      className="absolute top-[58px] left-3 z-30 max-w-[260px] dyslexia-hide"
+      className="absolute bottom-3 left-3 z-30 max-w-[260px] dyslexia-hide"
     >
       <div className="bg-white rounded-2xl shadow-lg border border-violet-100 p-3">
         <div className="flex items-center justify-between mb-2">

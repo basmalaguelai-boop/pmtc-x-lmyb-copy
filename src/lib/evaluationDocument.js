@@ -30,15 +30,22 @@ function mathToHtml(segment) {
     body = segment.slice(1, -1);
   }
   try {
-    return katex.renderToString(body.trim(), {
+    const html = katex.renderToString(body.trim(), {
       displayMode: display,
       throwOnError: false,
       strict: false,
     });
+    // KaTeX signale une formule invalide en rouge : on préfère le texte brut.
+    if (html.includes("#cc0000")) return esc(segment.replace(/^\$+|\$+$/g, ""));
+    return html;
   } catch {
     return esc(body);
   }
 }
+
+// Un modèle renvoie parfois « \n » déjà échappé dans le JSON : sans ce
+// nettoyage, « \n1. » s'affiche littéralement (et rouge dans KaTeX).
+const literalBreaks = (text) => String(text ?? "").replace(/\\n(?![A-Za-z])/g, "\n");
 
 // Du LaTeX arrive parfois SANS les $ (u_{k+1}, 3^n, \frac{a}{b}) : affiché tel
 // quel, il donne l'impression d'une écriture fausse. On encadre ces fragments
@@ -53,13 +60,15 @@ const BARE_RUN = new RegExp(`${BARE_STRONG}(?:\\s*(?:${BARE_STRONG}|${BARE_OP}|$
 
 // Texte → HTML : math LaTeX rendue, **gras** conservé, paragraphes respectés.
 function inline(text) {
-  return String(text ?? "")
+  return literalBreaks(text)
     .split(MATH_SPLIT)
     .map((part) => {
       if (!part) return "";
       if (MATH_FULL.test(part)) return mathToHtml(part);
       return part
-        .replace(BARE_RUN, (m) => `$${m}$`)
+        // On n'encadre que les fragments que KaTeX sait réellement rendre :
+        // sinon on garde le texte tel quel plutôt qu'un rouge d'erreur.
+        .replace(BARE_RUN, (m) => (katex.renderToString(m, { throwOnError: false, strict: false }).includes("#cc0000") ? m : `$${m}$`))
         .split(MATH_SPLIT)
         .map((seg) => {
           if (!seg) return "";
@@ -74,8 +83,8 @@ function inline(text) {
 }
 
 function block(text) {
-  return String(text ?? "")
-    .split(/\n{2,}/)
+  return literalBreaks(text)
+    .split(/\n+/)
     .map((p) => p.trim())
     .filter(Boolean)
     .map((p) => `<p>${inline(p)}</p>`)
