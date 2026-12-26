@@ -87,8 +87,9 @@ export default function OnboardingExpress({ onComplete, existingProfile }) {
   const initialSystem = existingProfile?.school_system || "french";
 
   const [schoolSystem, setSchoolSystem] = useState(existingProfile?.school_system || "");
-  // Système déjà enregistré dans le profil → verrouillé (jamais redemandé, jamais modifié).
-  const [lockedSystem, setLockedSystem] = useState(existingProfile?.school_system || null);
+  // Première inscription uniquement : un système déjà enregistré n'est pas redemandé.
+  // En modification du profil, la question reste posée et modifiable.
+  const [lockedSystem, setLockedSystem] = useState(isEdit ? null : (existingProfile?.school_system || null));
   // Le système scolaire fait partie du questionnaire, y compris pour « Modifier mon profil ».
   const [phase, setPhase] = useState("schoolSystem");
   const [saving, setSaving] = useState(false);
