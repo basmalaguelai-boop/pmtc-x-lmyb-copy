@@ -107,7 +107,7 @@ export default function PlanningSuggestions() {
         initial={{ opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
         onClick={() => setOpen(true)}
-        className="absolute bottom-3 left-3 z-30 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 border border-violet-200 shadow-md text-[10px] font-bold uppercase tracking-wide text-violet-500 hover:bg-violet-50 transition dyslexia-hide"
+        className="absolute top-[52px] left-3 z-30 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 border border-violet-200 shadow-md text-[10px] font-bold uppercase tracking-wide text-violet-500 hover:bg-violet-50 transition dyslexia-hide"
       >
         <CalendarClock className="w-3 h-3" /> Suggestions
       </motion.button>
@@ -118,7 +118,7 @@ export default function PlanningSuggestions() {
     <motion.div
       initial={{ opacity: 0, y: -10 }}
       animate={{ opacity: 1, y: 0 }}
-      className="absolute bottom-3 left-3 z-30 max-w-[260px] dyslexia-hide"
+      className="absolute top-[52px] left-3 z-30 max-w-[260px] dyslexia-hide"
     >
       <div className="bg-white rounded-2xl shadow-lg border border-violet-100 p-3">
         <div className="flex items-center justify-between mb-2">
