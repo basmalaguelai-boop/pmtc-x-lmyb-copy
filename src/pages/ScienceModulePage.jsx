@@ -509,6 +509,23 @@ Réponds en JSON:`;
           </div>
         )
       )}
+
+      {/* Récapitulatif de séance — rendu hors écran, exporté en PDF à la demande */}
+      {exercises?.length > 0 && (
+        <div style={{ position: "fixed", left: -10000, top: 0 }} aria-hidden="true">
+          <ExerciseRecapSheet
+            ref={recapRef}
+            subject={subject}
+            chapter={chapter}
+            level={level}
+            exercises={exercises}
+            answers={answers}
+            validated={validatedQuestions}
+            reasoning={reasoning}
+            subAnswers={subAnswers}
+          />
+        </div>
+      )}
     </div>
   );
 }

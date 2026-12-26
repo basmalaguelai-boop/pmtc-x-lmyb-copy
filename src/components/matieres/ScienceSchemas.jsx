@@ -1,21 +1,35 @@
 import { motion } from "framer-motion";
 
-function matchSchema(chapter) {
-  const c = (chapter || "").toLowerCase();
-  if (c.includes("circulation") || c.includes("sang")) return "circulation";
-  if (c.includes("respiration") || c.includes("échange") || c.includes("gazeux")) return "respiration";
-  if (c.includes("digestion")) return "digestion";
-  if (c.includes("atome") || c.includes("molécule") || c.includes("constitution")) return "atome";
-  if (c.includes("ion") || c.includes("ph") || c.includes("acide") || c.includes("basique")) return "ion";
-  if (c.includes("électri") || c.includes("circuit") || c.includes("ohm") || c.includes("loi d'ohm")) return "circuit";
-  if (c.includes("cellule")) return "cellule";
-  if (c.includes("séisme") || c.includes("volcan") || c.includes("tectonique") || c.includes("plaques")) return "tectonique";
-  if (c.includes("nerveux")) return "nerveux";
-  if (c.includes("adn") || c.includes("génétique") || c.includes("génome") || c.includes("hérédit")) return "adn";
-  if (c.includes("mole") || c.includes("concentration")) return "mole";
-  if (c.includes("lumière") || c.includes("couleur")) return "lumiere";
-  if (c.includes("énergie")) return "energie";
-  if (c.includes("mouvement") || c.includes("vitesse")) return "mouvement";
+// Un schéma n'est affiché que si le chapitre parle VRAIMENT de la notion.
+// On compare des MOTS ENTIERS (et non des bouts de lettres) : « action »,
+// « tension », « information » ou « lithosphérique » ne déclenchent plus le
+// schéma de l'ion, qui affichait un atome hors sujet.
+const SCHEMA_KEYWORDS = [
+  ["tectonique", ["seisme", "seismes", "volcan", "volcanisme", "tectonique", "plaques", "lithosphere", "dorsale", "faille"]],
+  ["adn", ["adn", "genetique", "genome", "heredite", "chromosome", "chromosomes", "gene", "genes", "mutation"]],
+  ["cellule", ["cellule", "cellules", "cellulaire", "mitose", "meiose"]],
+  ["nerveux", ["nerveux", "nerveuse", "neurone", "neurones", "cerveau", "reflexe", "synapse"]],
+  ["digestion", ["digestion", "digestif", "nutriments", "intestin", "estomac"]],
+  ["respiration", ["respiration", "respiratoire", "gazeux", "poumon", "poumons", "alveole", "alveoles", "dioxygene"]],
+  ["circulation", ["circulation", "sang", "sanguin", "coeur", "artere", "arteres", "veine", "veines"]],
+  ["ion", ["ion", "ions", "ionique", "ph", "acide", "acides", "basique", "basiques"]],
+  ["atome", ["atome", "atomes", "atomique", "molecule", "molecules", "particulaire"]],
+  ["mole", ["mole", "moles", "molaire", "concentration", "dilution", "titrage", "solute", "solutes"]],
+  ["circuit", ["electrique", "electriques", "circuit", "circuits", "ohm", "tension", "intensite", "pile", "dipole", "courant"]],
+  ["lumiere", ["lumiere", "couleur", "couleurs", "optique", "refraction", "lentille", "spectre", "ombres"]],
+  ["energie", ["energie", "energies", "puissance", "cinetique", "joule", "rendement", "combustion"]],
+  ["mouvement", ["mouvement", "mouvements", "vitesse", "trajectoire", "referentiel", "force", "forces", "gravitation", "poids", "chute"]],
+];
+
+function normalize(text) {
+  return (text || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+
+function matchSchema(chapter, description) {
+  const text = normalize(`${chapter || ""} ${description || ""}`);
+  for (const [key, words] of SCHEMA_KEYWORDS) {
+    if (words.some((word) => new RegExp(`\\b${word}\\b`).test(text))) return key;
+  }
   return null;
 }
 
@@ -94,6 +108,75 @@ function AtomeSchema({ color }) {
       <text x="260" y="120" fontSize="8" fill="#F59E0B" fontWeight="bold">e⁻</text>
       <text x="150" y="250" textAnchor="middle" fontSize="9" fill={color} fontWeight="bold">Structure de l'atome</text>
       <text x="150" y="240" textAnchor="middle" fontSize="7" fill="#64748B">protons (rouge) + neutrons (bleu) | électrons (jaune) sur orbites</text>
+    </svg>
+  );
+}
+
+function IonSchema({ color }) {
+  return (
+    <svg viewBox="0 0 400 260" className="w-full h-auto">
+      {/* Bécher */}
+      <line x1="86" y1="55" x2="214" y2="55" stroke={color} strokeWidth="2" />
+      <path d="M86,55 L86,180 Q86,200 106,200 L194,200 Q214,200 214,180 L214,55" fill={color} fillOpacity="0.05" stroke={color} strokeWidth="2" />
+      {/* Solution */}
+      <path d="M88,112 L88,180 Q88,198 106,198 L194,198 Q212,198 212,180 L212,112 Z" fill="#3B82F6" fillOpacity="0.12" />
+      {/* Ions mobiles */}
+      <circle cx="122" cy="136" r="12" fill="#EF4444" fillOpacity="0.9" />
+      <text x="122" y="140" textAnchor="middle" fontSize="9" fill="#fff" fontWeight="bold">Na⁺</text>
+      <circle cx="168" cy="158" r="12" fill="#3B82F6" fillOpacity="0.9" />
+      <text x="168" y="162" textAnchor="middle" fontSize="9" fill="#fff" fontWeight="bold">Cl⁻</text>
+      <circle cx="126" cy="180" r="12" fill="#F59E0B" fillOpacity="0.9" />
+      <text x="126" y="184" textAnchor="middle" fontSize="9" fill="#fff" fontWeight="bold">H⁺</text>
+      <circle cx="186" cy="122" r="12" fill="#10B981" fillOpacity="0.9" />
+      <text x="186" y="126" textAnchor="middle" fontSize="8" fill="#fff" fontWeight="bold">OH⁻</text>
+      <text x="150" y="224" textAnchor="middle" fontSize="9" fill={color} fontWeight="bold">Solution ionique : ions libres dans l'eau</text>
+
+      {/* Échelle de pH */}
+      <defs>
+        <linearGradient id="phScale" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#EF4444" />
+          <stop offset="50%" stopColor="#22C55E" />
+          <stop offset="100%" stopColor="#3B82F6" />
+        </linearGradient>
+      </defs>
+      <rect x="262" y="55" width="16" height="145" rx="4" fill="url(#phScale)" />
+      <text x="256" y="60" textAnchor="end" fontSize="8" fill="#EF4444" fontWeight="bold">0</text>
+      <text x="256" y="131" textAnchor="end" fontSize="8" fill="#22C55E" fontWeight="bold">7</text>
+      <text x="256" y="203" textAnchor="end" fontSize="8" fill="#3B82F6" fontWeight="bold">14</text>
+      <text x="288" y="70" fontSize="8" fill="#EF4444" fontWeight="bold">acide</text>
+      <text x="288" y="133" fontSize="8" fill="#22C55E" fontWeight="bold">neutre</text>
+      <text x="288" y="196" fontSize="8" fill="#3B82F6" fontWeight="bold">basique</text>
+      <text x="330" y="224" textAnchor="middle" fontSize="8" fill="#64748B">pH = −log[H₃O⁺]</text>
+    </svg>
+  );
+}
+
+function MoleSchema({ color }) {
+  // Positions fixes de particules : une mole, c'est un très grand nombre
+  // d'entités identiques, pas quelques points au hasard.
+  const particles = [
+    [62, 78], [88, 70], [114, 82], [140, 72], [164, 84],
+    [70, 104], [98, 100], [126, 108], [154, 100], [168, 116],
+    [64, 132], [92, 128], [120, 136], [148, 128], [166, 144],
+    [76, 160], [104, 156], [132, 164], [158, 158],
+  ];
+  return (
+    <svg viewBox="0 0 400 260" className="w-full h-auto">
+      {/* Récipient */}
+      <rect x="44" y="52" width="142" height="136" rx="10" fill={color} fillOpacity="0.05" stroke={color} strokeWidth="2" />
+      {particles.map(([cx, cy], i) => (
+        <circle key={i} cx={cx} cy={cy} r="6" fill={color} fillOpacity="0.45" stroke={color} strokeWidth="1" />
+      ))}
+      <text x="115" y="208" textAnchor="middle" fontSize="9" fill={color} fontWeight="bold">1 mol = 6,02 × 10²³ entités</text>
+
+      {/* Formules */}
+      <rect x="212" y="52" width="164" height="136" rx="10" fill="#fff" stroke={color} strokeWidth="1.5" strokeDasharray="4 3" />
+      <text x="294" y="80" textAnchor="middle" fontSize="9" fill={color} fontWeight="bold">Quantité de matière</text>
+      <text x="294" y="108" textAnchor="middle" fontSize="13" fill="#334155" fontWeight="bold">n = N / N_A</text>
+      <text x="294" y="132" textAnchor="middle" fontSize="8" fill="#64748B">n en mol · N_A = 6,02 × 10²³ mol⁻¹</text>
+      <text x="294" y="160" textAnchor="middle" fontSize="13" fill="#334155" fontWeight="bold">c = n / V</text>
+      <text x="294" y="180" textAnchor="middle" fontSize="8" fill="#64748B">c en mol·L⁻¹ · V en L</text>
+      <text x="200" y="224" textAnchor="middle" fontSize="8" fill="#64748B">Masse molaire : M = m / n (en g·mol⁻¹)</text>
     </svg>
   );
 }
@@ -210,12 +293,12 @@ const SCHEMAS = {
   respiration: { component: RespirationSchema, source: "D'après Éduscol — Banque de schémas de SVT" },
   digestion: { component: GenericSchema, source: "D'après Éduscol — Banque de schémas de SVT" },
   atome: { component: AtomeSchema, source: "D'après modèle de Bohr — Wikimedia Commons" },
-  ion: { component: AtomeSchema, source: "D'après modèle de Bohr — Wikimedia Commons" },
+  ion: { component: IonSchema, source: "D'après Éduscol — Physique-Chimie" },
   circuit: { component: CircuitSchema, source: "D'après Éduscol — Physique-Chimie" },
   cellule: { component: CelluleSchema, source: "D'après Éduscol — SVT / Biologie cellulaire" },
   tectonique: { component: TectoniqueSchema, source: "D'après USGS — Wikimedia Commons" },
   adn: { component: ADNSchema, source: "D'après PDB — Wikimedia Commons" },
-  mole: { component: AtomeSchema, source: "D'après IUPAC — Wikimedia Commons" },
+  mole: { component: MoleSchema, source: "D'après IUPAC — Wikimedia Commons" },
   lumiere: { component: GenericSchema, source: "D'après Éduscol — Physique-Chimie" },
   energie: { component: GenericSchema, source: "D'après Éduscol — Physique-Chimie" },
   mouvement: { component: GenericSchema, source: "D'après Éduscol — Physique-Chimie" },
@@ -223,7 +306,7 @@ const SCHEMAS = {
 };
 
 export default function ScienceSchemas({ chapter, subject, color, description }) {
-  const schemaKey = matchSchema(chapter);
+  const schemaKey = matchSchema(chapter, description);
   if (!schemaKey) return null;
 
   const schema = SCHEMAS[schemaKey];
