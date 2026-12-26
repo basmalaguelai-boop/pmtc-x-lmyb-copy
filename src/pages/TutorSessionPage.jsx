@@ -2045,7 +2045,7 @@ export default function TutorSessionPage() {
         >
           <ArrowLeft className="w-4 h-4" /> Retour
         </Link>
-        <div className="flex-1 min-w-0 flex flex-wrap items-center gap-2">
+        <div className="flex-1 min-w-fit flex flex-wrap items-center gap-2">
           <p className="font-heading font-bold text-slate-700 text-sm truncate min-w-0 max-w-full">
             🧠 {session?.title || "Nouvelle session"}
           </p>
@@ -2075,13 +2075,13 @@ export default function TutorSessionPage() {
           <motion.div
             animate={{ opacity: [1, 0.4, 1] }}
             transition={{ repeat: Infinity, duration: 1 }}
-            className="flex items-center gap-1 text-xs text-[#A685E2] font-body"
+            className="flex-shrink-0 whitespace-nowrap flex items-center gap-1 text-xs text-[#A685E2] font-body"
           >
             <Save className="w-3 h-3" /> Sauvegarde…
           </motion.div>
         )}
         {!saving && session?.id && (
-          <span className="text-xs text-green-600 font-body flex items-center gap-1">
+          <span className="flex-shrink-0 whitespace-nowrap text-xs text-green-600 font-body flex items-center gap-1">
             ✅ Sauvegardé
           </span>
         )}

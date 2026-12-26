@@ -11,6 +11,8 @@ export default function PlanningSuggestions() {
   const [suggestions, setSuggestions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [dismissed, setDismissed] = useState(false);
+  // Replié par défaut : le panneau ne recouvre plus la carte mentale.
+  const [open, setOpen] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -98,6 +100,20 @@ export default function PlanningSuggestions() {
 
   if (dismissed || loading || suggestions.length === 0) return null;
 
+  // Replié : une simple pastille discrète, qui ne masque aucun nœud.
+  if (!open) {
+    return (
+      <motion.button
+        initial={{ opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        onClick={() => setOpen(true)}
+        className="absolute bottom-3 left-3 z-30 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 border border-violet-200 shadow-md text-[10px] font-bold uppercase tracking-wide text-violet-500 hover:bg-violet-50 transition dyslexia-hide"
+      >
+        <CalendarClock className="w-3 h-3" /> Suggestions
+      </motion.button>
+    );
+  }
+
   return (
     <motion.div
       initial={{ opacity: 0, y: -10 }}
@@ -109,7 +125,7 @@ export default function PlanningSuggestions() {
           <p className="text-[10px] font-bold uppercase tracking-wide text-violet-500 flex items-center gap-1">
             <CalendarClock className="w-3 h-3" /> Suggestions Planning
           </p>
-          <button onClick={() => setDismissed(true)} className="text-slate-300 hover:text-slate-500 transition">
+          <button onClick={() => setOpen(false)} className="text-slate-300 hover:text-slate-500 transition">
             <X className="w-3 h-3" />
           </button>
         </div>
