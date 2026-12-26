@@ -112,7 +112,7 @@ export default function MatieresPage() {
           {/* HUB */}
           {view === "hub" &&
           <SchoolBinder
-            subjects={getVisibleMatieres(displayLevel, profile?.school_system)}
+            subjects={getVisibleMatieres(displayLevel, profile?.school_system, profile)}
             globalLevel={displayLevel}
             onLevelChange={setGlobalLevel}
             onOpenSubject={handleSubjectClick}

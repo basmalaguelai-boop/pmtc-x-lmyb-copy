@@ -163,56 +163,123 @@ export const STUDIOS = {
           sources: [SOURCES.programmes, SOURCES.techniques, SOURCES.cnrs],
         },
       ],
+      // ── Terminale — programme de spécialité SI : analyse fonctionnelle,
+      // mécanique, énergie, information, automatique, ingénierie et société.
       "Terminale": [
         {
-          id: "si-term-asservissement",
-          title: "Systèmes asservis",
+          id: "si-term-exigences",
+          title: "Analyse fonctionnelle et exigences (SysML)",
           essentiel:
-            "Un asservissement compare en permanence la consigne et la mesure pour corriger l'écart. Cette boucle fermée rend le système insensible aux perturbations, mais peut aussi le rendre instable.",
+            "En Terminale, l'analyse fonctionnelle se mène avec SysML : on identifie les acteurs et les cas d'utilisation, on formalise les exigences avec des valeurs cibles vérifiables, puis on relie chaque exigence à un bloc de la solution et à un essai de validation.",
           notions: [
-            { title: "Boucle ouverte, boucle fermée", text: "En boucle ouverte, la sortie ne sert pas à la commande ; en boucle fermée, le capteur renvoie la mesure et le correcteur agit sur l'écart." },
-            { title: "Écart et correcteur", text: "ε = consigne − mesure. Un correcteur proportionnel amplifie l'écart ; un correcteur intégral annule l'erreur statique mais ralentit la réponse." },
-            { title: "Performances", text: "Stabilité, précision (erreur statique), rapidité (temps de réponse) et dépassement : ces quatre performances se dégradent souvent les unes les autres." },
-            { title: "Stabilité", text: "Un système est stable si sa réponse revient à l'équilibre après une perturbation. Un gain trop élevé provoque des oscillations divergentes." },
+            { title: "Cas d'utilisation et périmètre", text: "Le diagramme de cas d'utilisation délimite le système : acteurs externes d'un côté, fonctions rendues au profit de ces acteurs de l'autre. Tout ce qui n'est ni acteur ni cas d'utilisation est hors périmètre." },
+            { title: "Exigences et critères", text: "Une exigence s'écrit avec un identifiant, une contrainte et une valeur cible mesurable (par exemple : autonomie ≥ 60 km, masse ≤ 22 kg). Une exigence sans valeur vérifiable ne peut pas être validée." },
+            { title: "BDD et IBD", text: "Le diagramme de définition de blocs (BDD) décrit la structure statique : composition, spécialisation, quantités. Le diagramme de blocs internes (IBD) décrit les flux de matière, d'énergie et d'information entre blocs." },
+            { title: "Traçabilité exigence → solution → essai", text: "Le dossier technique attendu au bac relie chaque exigence à la fonction technique qui la porte et au protocole d'essai qui la vérifie. Une exigence orpheline est une exigence non tenue." },
+          ],
+          sources: [SOURCES.programmes, SOURCES.education, SOURCES.techniques],
+        },
+        {
+          id: "si-term-cinematique",
+          title: "Cinématique du solide",
+          essentiel:
+            "La cinématique décrit les mouvements sans s'occuper des efforts : on choisit un référentiel, on repère les trajectoires, puis on relie vitesses et accélérations pour dimensionner une transmission ou vérifier un cahier des charges.",
+          notions: [
+            { title: "Référentiel et repère", text: "Un mouvement n'existe que par rapport à un référentiel. Le repère (origine + trois axes) permet d'exprimer le vecteur position d'un point du solide." },
+            { title: "Vitesse et accélération", text: "Le vecteur vitesse est la dérivée du vecteur position par rapport au temps ; l'accélération est la dérivée du vecteur vitesse. En mouvement circulaire, l'accélération possède une composante centripète v²/r." },
+            { title: "Mouvements usuels", text: "Translation rectiligne uniforme (vitesse constante), rotation uniforme autour d'un axe fixe (ω constante), mouvement rectiligne uniformément varié (accélération constante) : chaque cas donne une relation simple entre position, vitesse et temps." },
+            { title: "Relation entrée / sortie d'une transmission", text: "Pour un réducteur de rapport r, ωsortie = r · ωentrée et Csorite = Centrée / r (aux pertes près). Le produit couple × vitesse se conserve à rendement près." },
+          ],
+          sources: [SOURCES.programmes, SOURCES.techniques],
+        },
+        {
+          id: "si-term-statique",
+          title: "Statique et dynamique",
+          essentiel:
+            "La statique détermine les efforts dans les liaisons d'un système à l'équilibre ; la dynamique relie ces efforts au mouvement. Les deux reposent sur le même bilan des actions mécaniques, complété par l'énergie.",
+          notions: [
+            { title: "Bilan des actions mécaniques", text: "On isole un solide (ou un ensemble), on recense toutes les actions extérieures : pesanteur, contacts, pression, ressort. Chaque action est modélisée par une force ou un torseur." },
+            { title: "Principe fondamental de la statique", text: "À l'équilibre, la somme des forces est nulle et la somme des moments en un point est nulle. Ces deux équations vectorielles donnent jusqu'à six équations scalaires dans l'espace." },
+            { title: "Moment et couple", text: "Le moment d'une force vaut M = F · d, où d est la distance perpendiculaire à la direction de la force. Un couple est un torseur de résultante nulle dont le moment ne dépend pas du point." },
+            { title: "Dynamique et énergie", text: "En mouvement, la somme des efforts vaut m · a (translation) ou J · dω/dt (rotation). Le théorème de l'énergie cinétique relie le travail des efforts à la variation d'énergie cinétique." },
           ],
           sources: [SOURCES.programmes, SOURCES.techniques, SOURCES.cnrs],
         },
         {
           id: "si-term-rdm",
-          title: "Résistance des matériaux",
+          title: "Résistance des matériaux et choix de matériaux",
           essentiel:
-            "Une pièce se déforme et peut casser sous l'effort. La contrainte compare l'effort à la section, et le coefficient de sécurité compare cette contrainte à la limite du matériau.",
+            "Une pièce se déforme puis peut rompre sous l'effort. La contrainte compare l'effort à la section, la déformation caractérise l'allongement, et le coefficient de sécurité compare la contrainte réelle à la limite du matériau.",
           notions: [
-            { title: "Contrainte", text: "σ = F / S, en MPa (N/mm²). En traction, la contrainte est uniforme si la pièce est droite et de section constante." },
-            { title: "Essai de traction", text: "La courbe contrainte-déformation donne la limite d'élasticité, la résistance maximale et l'allongement à la rupture du matériau." },
-            { title: "Coefficient de sécurité", text: "s = limite du matériau / contrainte appliquée. Il est d'autant plus élevé que les conséquences d'une rupture sont graves." },
-            { title: "Critère de dimensionnement", text: "On choisit la section pour que σ ≤ limite / s, puis on vérifie la déformation admissible." },
+            { title: "Contrainte normale", text: "σ = F / S, en MPa (N/mm²). En traction ou compression simple, la contrainte est uniforme si la pièce est droite et de section constante." },
+            { title: "Essai de traction", text: "La courbe contrainte-déformation donne la limite d'élasticité Re, la résistance maximale Rm et l'allongement à la rupture A%. Ces trois grandeurs suffisent à comparer deux matériaux." },
+            { title: "Déformation et raideur", text: "Dans le domaine élastique, σ = E · ε (loi de Hooke), où E est le module d'Young. L'allongement vaut ΔL = F · L / (E · S) : une pièce longue et fine se déforme davantage." },
+            { title: "Dimensionnement", text: "On choisit la section pour que σ ≤ Re / s (s = coefficient de sécurité), puis on vérifie que la déformation reste admissible pour l'usage." },
           ],
           sources: [SOURCES.programmes, SOURCES.techniques],
+        },
+        {
+          id: "si-term-energie",
+          title: "Chaîne d'énergie et rendement",
+          essentiel:
+            "La chaîne d'énergie décrit le trajet de la puissance, de la source jusqu'à l'actionneur : alimenter, distribuer, convertir, transmettre. Le rendement mesure ce qui est perdu à chaque étage.",
+          notions: [
+            { title: "Puissance et couple", text: "En rotation, P = C · ω (C en N·m, ω en rad/s) ; en translation, P = F · v. Une même puissance peut être obtenue avec beaucoup de couple et peu de vitesse, ou l'inverse." },
+            { title: "Rendement", text: "η = P utile / P absorbée, toujours inférieur à 1. Le rendement global d'une chaîne en série est le produit des rendements de chaque constituant." },
+            { title: "Bilan de puissance", text: "On écrit Pabsorbée = Putile + pertes. Les pertes sont thermiques (frottement, effet Joule, pertes fer) : elles expliquent l'échauffement et limitent le point de fonctionnement." },
+            { title: "Choix de l'actionneur", text: "On compare moteur à courant continu, brushless, asynchrone et vérin selon le couple, la vitesse, la précision, l'encombrement, la maintenance et l'autonomie." },
+          ],
+          sources: [SOURCES.programmes, SOURCES.cea, SOURCES.techniques],
+        },
+        {
+          id: "si-term-information",
+          title: "Chaîne d'information, capteurs et conversion",
+          essentiel:
+            "La chaîne d'information acquiert une grandeur physique, la convertit en signal numérique, la traite puis la communique. Chaque étape introduit une erreur qu'il faut savoir chiffrer.",
+          notions: [
+            { title: "Capteur et conditionneur", text: "Le capteur délivre une grandeur électrique proportionnelle à la grandeur mesurée ; le conditionneur (pont, amplificateur, filtre) l'adapte à l'entrée du convertisseur." },
+            { title: "Sensibilité, étendue, résolution", text: "La sensibilité est la variation de sortie pour une variation d'entrée ; l'étendue de mesure est l'intervalle de validité ; la résolution est le plus petit écart détectable." },
+            { title: "Conversion analogique-numérique", text: "Un CAN code la tension sur n bits : le quantum vaut Upleine échelle / 2^n. Une tension de 5 V sur 10 bits donne un quantum d'environ 4,9 mV." },
+            { title: "Traitement et erreurs", text: "Le calculateur applique une loi de conversion (linéarisation, moyenne, filtre). Erreur de justesse, de linéarité, de quantification et bruit se cumulent : on les compare à l'exigence de mesure." },
+          ],
+          sources: [SOURCES.programmes, SOURCES.techniques, SOURCES.cnrs],
         },
         {
           id: "si-term-embarque",
           title: "Numérique embarqué et objets communicants",
           essentiel:
-            "Un microcontrôleur lit des capteurs, exécute un programme et pilote des actionneurs. Les bus de communication et les protocoles sans fil relient ce système local au reste du réseau.",
+            "Un microcontrôleur acquiert, traite et commande en boucle. Autour de lui, les bus et les protocoles sans fil relient le système local au réseau, avec des contraintes fortes d'énergie et de sécurité.",
           notions: [
-            { title: "Microcontrôleur", text: "Il regroupe processeur, mémoire et entrées-sorties. Le programme est exécuté en boucle : acquisition, traitement, commande." },
-            { title: "Bus de communication", text: "I2C (deux fils, plusieurs capteurs adressés), SPI (rapide, quatre fils), UART (liaison point à point) : on choisit selon le débit, le nombre de composants et la distance." },
-            { title: "Protocoles sans fil", text: "Wi-Fi (débit élevé, consommation forte), Bluetooth Low Energy et LoRa (faible consommation, portée longue) : le choix dépend de l'autonomie et de la portée." },
-            { title: "Sécurité et fiabilité", text: "Un objet communicant doit authentifier ses messages, résister aux coupures et rester dans les limites de consommation prévues." },
+            { title: "Microcontrôleur et programme", text: "Le programme s'exécute en boucle : lire les entrées, traiter, écrire les sorties. Les entrées-sorties se configurent (numériques, analogiques, PWM) avant tout usage." },
+            { title: "Bus de terrain", text: "I2C (deux fils, composants adressés), SPI (rapide, quatre fils), UART (point à point) : on choisit selon le débit, le nombre d'esclaves et la longueur des liaisons." },
+            { title: "Communication sans fil", text: "Wi-Fi (débit élevé, consommation forte), Bluetooth Low Energy (appairé, faible consommation), LoRa (longue portée, très faible débit) : le choix découle de l'autonomie et de la portée exigées." },
+            { title: "Sûreté de fonctionnement", text: "Un objet communicant doit authentifier ses messages, résister aux coupures d'alimentation et rester dans son budget énergétique. Un défaut de sécurité est un défaut de conception." },
+          ],
+          sources: [SOURCES.programmes, SOURCES.techniques, SOURCES.cnrs],
+        },
+        {
+          id: "si-term-asservissement",
+          title: "Asservissements et stabilité",
+          essentiel:
+            "Un asservissement compare en permanence la consigne et la mesure pour corriger l'écart. Cette boucle fermée rend le système insensible aux perturbations, mais peut aussi le rendre instable.",
+          notions: [
+            { title: "Boucle ouverte et boucle fermée", text: "En boucle ouverte, la sortie ne sert pas à la commande. En boucle fermée, le capteur renvoie la mesure et le correcteur agit sur l'écart ε = consigne − mesure." },
+            { title: "Correcteurs", text: "Le correcteur proportionnel amplifie l'écart ; le correcteur intégral annule l'erreur statique mais ralentit la réponse ; le dérivé anticipe et réduit le dépassement." },
+            { title: "Performances", text: "Stabilité, précision (erreur statique), rapidité (temps de réponse à 5 %) et dépassement : ces quatre performances se dégradent souvent les unes les autres, d'où la notion de compromis réglé." },
+            { title: "Stabilité", text: "Un système est stable si sa réponse revient à l'équilibre après une perturbation. Un gain trop élevé provoque des oscillations qui divergent : on vérifie la stabilité avant d'augmenter la précision." },
           ],
           sources: [SOURCES.programmes, SOURCES.techniques, SOURCES.cnrs],
         },
         {
           id: "si-term-eco",
-          title: "Éco-conception et bilan énergétique",
+          title: "Éco-conception et analyse du cycle de vie",
           essentiel:
             "Concevoir durablement, c'est comparer les solutions sur tout leur cycle de vie : extraction des matières, fabrication, usage, fin de vie. Le bilan énergétique chiffre ce que consomme réellement le système.",
           notions: [
-            { title: "Bilan de puissance", text: "On additionne les puissances absorbées par chaque constituant, on en déduit la puissance utile et le rendement global." },
-            { title: "Analyse du cycle de vie", text: "L'ACV quantifie les impacts (énergie, gaz à effet de serre, eau, ressources) étape par étape, du berceau à la tombe." },
-            { title: "Leviers de conception", text: "Réduire la masse, choisir des matériaux recyclables, allonger la durée de vie, faciliter le démontage et la réparation." },
-            { title: "Sobriété et usage", text: "Le meilleur gain vient souvent de l'usage : dimensionner juste, éviter le mode veille inutile, informer l'utilisateur de sa consommation." },
+            { title: "Analyse du cycle de vie", text: "L'ACV quantifie les impacts (énergie, gaz à effet de serre, eau, ressources) étape par étape, du berceau à la tombe. Elle permet de repérer l'étape la plus impactante, souvent l'usage ou la fabrication." },
+            { title: "Leviers de conception", text: "Réduire la masse, choisir des matériaux recyclables, allonger la durée de vie, faciliter le démontage et la réparation, limiter le nombre de matériaux différents." },
+            { title: "Sobriété et usage", text: "Le meilleur gain vient souvent de l'usage : dimensionner juste, supprimer la veille inutile, informer l'utilisateur de sa consommation réelle." },
+            { title: "Réglementation et normes", text: "Les exigences environnementales (indice de réparabilité, éco-labels, directives) s'ajoutent au cahier des charges : elles deviennent des critères de comparaison des solutions." },
           ],
           sources: [SOURCES.programmes, SOURCES.cea, SOURCES.cnrs],
         },

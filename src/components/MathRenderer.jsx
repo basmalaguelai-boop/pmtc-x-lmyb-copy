@@ -18,7 +18,12 @@ import remarkGfm from "remark-gfm";
 import rehypeKatex from "rehype-katex";
 import "katex/dist/katex.min.css";
 import { preprocessLatex } from "@/components/matieres/MathText";
+import { repairLatex } from "@/lib/latexRepair";
 import remarkSimpleMath from "@/lib/remarkSimpleMath";
+
+// Une formule mal formée ne doit jamais apparaître en rouge : KaTeX reçoit
+// l'option throwOnError=false et une couleur d'erreur neutre, identique au texte.
+const KATEX_OPTIONS = { throwOnError: false, strict: false, errorColor: "#475569" };
 
 // ── Composants Markdown custom ── styles pastel cohérents avec l'app
 const MD_COMPONENTS = {
@@ -73,13 +78,13 @@ export default function MathRenderer({ text, children, className = "" }) {
   if (!raw) return null;
 
   // Pre-process : répare les antislashs LaTeX cassés par JSON.parse
-  const processed = preprocessLatex(raw);
+  const processed = preprocessLatex(repairLatex(raw));
 
   return (
     <div className={`math-renderer ${className}`}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm, remarkSimpleMath]}
-        rehypePlugins={[rehypeKatex]}
+        rehypePlugins={[[rehypeKatex, KATEX_OPTIONS]]}
         components={MD_COMPONENTS}
       >
         {processed}

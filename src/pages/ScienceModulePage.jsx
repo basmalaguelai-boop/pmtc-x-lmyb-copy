@@ -7,6 +7,8 @@ import ScienceSchemas from "@/components/matieres/ScienceSchemas";
 import MathText from "@/components/matieres/MathText";
 import AnimatedCorrectionViewer from "@/components/matieres/AnimatedCorrectionViewer";
 import SubQuestionInput from "@/components/matieres/SubQuestionInput";
+import ExerciseControls from "@/components/matieres/ExerciseControls";
+import ExerciseRecapSheet from "@/components/matieres/ExerciseRecapSheet";
 import { exportElementToPdf } from "@/lib/exportToPdf";
 import { useCoins } from "@/lib/CoinsContext";
 
@@ -27,11 +29,25 @@ export default function ScienceModulePage() {
   const [reasoning, setReasoning] = useState({});
   const [photoUrls, setPhotoUrls] = useState({});
   const [exportingPdf, setExportingPdf] = useState(false);
+  // Difficulté choisie, exercices supplémentaires, réponses aux sous-questions
+  // et récapitulatif de séance.
+  const [difficulty, setDifficulty] = useState("moyen");
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [subAnswers, setSubAnswers] = useState({});
+  const [exportingRecap, setExportingRecap] = useState(false);
+  const recapRef = useRef(null);
   const courseRef = useRef(null);
   const isAdvanced = ADVANCED_LEVELS.includes(level);
 
-  const subjectColor = subject === "SVT" ? "#10B981" : "#8B5CF6";
-  const subjectEmoji = subject === "SVT" ? "🌿" : "⚗️";
+  const SUBJECT_STYLES = {
+    "SVT": { color: "#10B981", emoji: "🌿" },
+    "SES": { color: "#14B8A6", emoji: "📊" },
+    "NSI": { color: "#0F766E", emoji: "💻" },
+    "Enseignement scientifique": { color: "#6366F1", emoji: "🔭" },
+  };
+  const subjectStyle = SUBJECT_STYLES[subject] || { color: "#8B5CF6", emoji: "⚗️" };
+  const subjectColor = subjectStyle.color;
+  const subjectEmoji = subjectStyle.emoji;
 
   useEffect(() => {
     if (!chapter) return;
@@ -80,13 +96,27 @@ Réponds en JSON:`,
     setLoadingCourse(false);
   }
 
-  async function generateExercises() {
-    setLoadingEx(true);
-    setValidatedQuestions({});
-    setAnswers({});
+  const DIFFICULTY_BRIEF = {
+    facile: "Niveau FACILE : application directe de la fiche de cours, données simples, calculs guidés.",
+    moyen: "Niveau MOYEN : exercices proches de ceux faits en classe, une étape de raisonnement à trouver.",
+    difficile: "Niveau DIFFICILE : exercices de type épreuve (Bac/Brevet), plusieurs étapes, justification scientifique attendue.",
+  };
+
+  async function generateExercises({ more = false } = {}) {
+    if (more) setLoadingMore(true); else setLoadingEx(true);
+    const previous = more && Array.isArray(exercises) ? exercises : [];
+    if (!more) {
+      setValidatedQuestions({});
+      setAnswers({});
+      setReasoning({});
+      setSubAnswers({});
+    }
     try {
       const isCollege = ["6ème", "5ème", "4ème", "3ème"].includes(level);
-      const prompt = `Crée 5 exercices pour le chapitre "${chapter}" en ${subject} au niveau ${level}.
+      const prompt = `Crée ${more ? "3" : "5"} exercices pour le chapitre "${chapter}" en ${subject} au niveau ${level}.
+
+${DIFFICULTY_BRIEF[difficulty] || DIFFICULTY_BRIEF.moyen}
+${more ? `Ils complètent une série déjà faite : propose des exercices DIFFÉRENTS de ceux-ci (${previous.map((e) => e.question).join(" | ")}).` : ""}
 
 Types d'exercices (VARIE LES TYPES):
 - "qcm": question à choix multiples (4 options) — inclus solutionSteps (étapes de résolution détaillées)
@@ -97,8 +127,8 @@ Règles:
 - Au moins 2 exercices doivent être de type "problem_set" ou "demonstration"
 - TOUS les exercices doivent avoir solutionSteps (étapes de résolution détaillées pour la correction animée)
 - Pour "problem_set": inclure subQuestions (array de {id, question, answer, solutionSteps})
-- Adapte la difficulté au niveau ${level}
-- Difficulté progressive
+- Adapte le contenu au niveau ${level}
+- Difficulté progressive à l'intérieur de la série
 IMPORTANT: Utilise EXCLUSIVEMENT la notation LaTeX pour TOUTES les formules:
 - Multiplication: $\\times$ (JAMAIS * pour multiplier)
 - Exposants: $x^{2}$ (JAMAIS x^2 en texte brut)
@@ -140,11 +170,25 @@ Réponds en JSON:`;
       };
 
       const result = await base44.integrations.Core.InvokeLLM({ prompt, response_json_schema: schema });
-      setExercises(result?.exercises || []);
+      const fresh = result?.exercises || [];
+      setExercises(more ? [...previous, ...fresh] : fresh);
     } catch {
-      setExercises([]);
+      if (!more) setExercises([]);
     }
-    setLoadingEx(false);
+    if (more) setLoadingMore(false); else setLoadingEx(false);
+  }
+
+  async function handleExportRecap() {
+    if (!recapRef.current) return;
+    setExportingRecap(true);
+    try {
+      await exportElementToPdf(
+        recapRef.current,
+        `Recapitulatif_${(chapter || "exercices").replace(/\s/g, "_")}.pdf`
+      );
+      awardCoins(5, "Récapitulatif d'exercices");
+    } catch (e) { console.error("Export du récapitulatif impossible", e); }
+    setExportingRecap(false);
   }
 
   function selectAnswer(qIdx, optIdx) {
@@ -336,6 +380,16 @@ Réponds en JSON:`;
           </div>
         ) : (
           <div className="max-w-3xl mx-auto space-y-5">
+            <ExerciseControls
+              difficulty={difficulty}
+              onDifficultyChange={setDifficulty}
+              onLoadMore={() => generateExercises({ more: true })}
+              loadingMore={loadingMore}
+              onExportRecap={handleExportRecap}
+              exportingRecap={exportingRecap}
+              canExport={exercises.length > 0}
+              accentColor={subjectColor}
+            />
             {exercises.map((ex, qIdx) => {
               const exType = ex.type || "qcm";
               const isQcm = exType === "qcm";
@@ -398,7 +452,15 @@ Réponds en JSON:`;
                   ) : exType === "problem_set" ? (
                     <div className="ml-10 space-y-4">
                       {ex.subQuestions?.map((sub, sIdx) => (
-                        <SubQuestionInput key={sIdx} sub={sub} subject={subject} level={level} chapter={chapter} accentColor={subjectColor} />
+                        <SubQuestionInput
+                          key={sIdx}
+                          sub={sub}
+                          subject={subject}
+                          level={level}
+                          chapter={chapter}
+                          accentColor={subjectColor}
+                          onAnswer={(text) => setSubAnswers((prev) => ({ ...prev, [`${qIdx}:${sub.id}`]: text }))}
+                        />
                       ))}
                     </div>
                   ) : (

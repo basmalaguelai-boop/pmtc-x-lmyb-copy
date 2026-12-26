@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, ChevronDown, ChevronRight, GraduationCap, FileText, Check } from "lucide-react";
-import { MATIERE_TREE, LEVELS, getItemRedirect } from "@/lib/matiereTreeData";
+import { getSubjectTree, LEVELS, getItemRedirect } from "@/lib/matiereTreeData";
 import { useStudentProfile } from "@/hooks/useStudentProfile";
 import AnnalesPdfViewer from "@/components/gaming/AnnalesPdfViewer";
 
@@ -18,7 +18,8 @@ const SUBJECT_TO_ANNales = { "hist-geo": "histgeo", "spc": "physique", "maths": 
 
 export default function MatiereTreeExplorer({ subject, onBack, highlightMethod, preselectedLevel }) {
   const navigate = useNavigate();
-  const tree = MATIERE_TREE[subject.id];
+  const { profile } = useStudentProfile();
+  const tree = getSubjectTree(subject.id, profile);
   const [selectedLevel, setSelectedLevel] = useState(preselectedLevel || null);
   const [expandedFolders, setExpandedFolders] = useState({});
   const [showAnnales, setShowAnnales] = useState(false);
@@ -26,7 +27,6 @@ export default function MatiereTreeExplorer({ subject, onBack, highlightMethod, 
     try { return JSON.parse(localStorage.getItem("matieres_done_chapters") || "{}"); }
     catch { return {}; }
   });
-  const { profile } = useStudentProfile();
 
   // Persist done chapters across sessions
   useEffect(() => {

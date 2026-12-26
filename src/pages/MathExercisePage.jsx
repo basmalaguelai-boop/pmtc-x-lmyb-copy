@@ -6,6 +6,8 @@ import { base44 } from "@/api/base44Client";
 import MathText from "@/components/matieres/MathText";
 import AnimatedCorrectionViewer from "@/components/matieres/AnimatedCorrectionViewer";
 import SubQuestionInput from "@/components/matieres/SubQuestionInput";
+import ExerciseControls from "@/components/matieres/ExerciseControls";
+import ExerciseRecapSheet from "@/components/matieres/ExerciseRecapSheet";
 import { exportElementToPdf } from "@/lib/exportToPdf";
 import { useCoins } from "@/lib/CoinsContext";
 
@@ -26,6 +28,13 @@ export default function MathExercisePage() {
   const [reasoning, setReasoning] = useState({});
   const [photoUrls, setPhotoUrls] = useState({});
   const [exportingPdf, setExportingPdf] = useState(false);
+  // Difficulté choisie par l'élève, exercices supplémentaires, réponses aux
+  // sous-questions et récapitulatif de séance.
+  const [difficulty, setDifficulty] = useState("moyen");
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [subAnswers, setSubAnswers] = useState({});
+  const [exportingRecap, setExportingRecap] = useState(false);
+  const recapRef = useRef(null);
   const courseRef = useRef(null);
   const isAdvanced = ADVANCED_LEVELS.includes(level);
 
@@ -70,13 +79,27 @@ Réponds en JSON:`,
     setLoadingCourse(false);
   }
 
-  async function generateExercises() {
-    setLoading(true);
-    setValidatedQuestions({});
-    setAnswers({});
+  const DIFFICULTY_BRIEF = {
+    facile: "Niveau FACILE : application directe du cours, valeurs simples, calculs guidés, une seule compétence par exercice.",
+    moyen: "Niveau MOYEN : exercices proches de ceux faits en classe, une étape de raisonnement à trouver, valeurs réalistes.",
+    difficile: "Niveau DIFFICILE : exercices de type épreuve (Bac/Brevet), plusieurs étapes, rédaction et justification attendues.",
+  };
+
+  async function generateExercises({ more = false } = {}) {
+    if (more) setLoadingMore(true); else setLoading(true);
+    const previous = more && Array.isArray(exercises) ? exercises : [];
+    if (!more) {
+      setValidatedQuestions({});
+      setAnswers({});
+      setReasoning({});
+      setSubAnswers({});
+    }
     try {
       const isCollege = ["6ème", "5ème", "4ème", "3ème"].includes(level);
-      const exercisePrompt = `Tu es un professeur de mathématiques. Crée 5 exercices pour le chapitre "${chapter}" au niveau ${level}.
+      const exercisePrompt = `Tu es un professeur de mathématiques. Crée ${more ? "3" : "5"} exercices pour le chapitre "${chapter}" au niveau ${level}.
+
+${DIFFICULTY_BRIEF[difficulty] || DIFFICULTY_BRIEF.moyen}
+${more ? `Ils complètent une série déjà faite : propose des exercices DIFFÉRENTS de ceux-ci (${previous.map((e) => e.question).join(" | ")}).` : ""}
 
 Types d'exercices (VARIE LES TYPES):
 - "qcm": question à choix multiples (4 options) — inclus solutionSteps (étapes de résolution détaillées)
@@ -87,8 +110,8 @@ Règles:
 - Au moins 2 exercices doivent être de type "problem_set" ou "demonstration"
 - TOUS les exercices doivent avoir solutionSteps (étapes de résolution détaillées pour la correction animée)
 - Pour "problem_set": inclure subQuestions (array de {id, question, answer, solutionSteps})
-- Adapte la difficulté au niveau ${level}
-- Difficulté progressive
+- Adapte le contenu au niveau ${level}
+- Difficulté progressive à l'intérieur de la série
 IMPORTANT: Utilise EXCLUSIVEMENT la notation LaTeX pour TOUTES les formules:
 - Multiplication: $\\times$ (JAMAIS * pour multiplier)
 - Exposants: $x^{2}$ (JAMAIS x^2 en texte brut)
@@ -130,11 +153,25 @@ Réponds en JSON:`;
       };
 
       const result = await base44.integrations.Core.InvokeLLM({ prompt: exercisePrompt, response_json_schema: schema });
-      setExercises(result?.exercises || []);
+      const fresh = result?.exercises || [];
+      setExercises(more ? [...previous, ...fresh] : fresh);
     } catch {
-      setExercises([]);
+      if (!more) setExercises([]);
     }
-    setLoading(false);
+    if (more) setLoadingMore(false); else setLoading(false);
+  }
+
+  async function handleExportRecap() {
+    if (!recapRef.current) return;
+    setExportingRecap(true);
+    try {
+      await exportElementToPdf(
+        recapRef.current,
+        `Recapitulatif_${(chapter || "exercices").replace(/\s/g, "_")}.pdf`
+      );
+      awardCoins(5, "Récapitulatif d'exercices");
+    } catch (e) { console.error("Export du récapitulatif impossible", e); }
+    setExportingRecap(false);
   }
 
   function selectAnswer(qIdx, optIdx) {
@@ -303,6 +340,16 @@ Réponds en JSON:`;
           </div>
         ) : (
           <div className="max-w-3xl mx-auto space-y-5">
+            <ExerciseControls
+              difficulty={difficulty}
+              onDifficultyChange={setDifficulty}
+              onLoadMore={() => generateExercises({ more: true })}
+              loadingMore={loadingMore}
+              onExportRecap={handleExportRecap}
+              exportingRecap={exportingRecap}
+              canExport={exercises.length > 0}
+              accentColor="#3B82F6"
+            />
             {exercises.map((ex, qIdx) => {
               const exType = ex.type || "qcm";
               const isQcm = exType === "qcm";
@@ -365,7 +412,15 @@ Réponds en JSON:`;
                   ) : exType === "problem_set" ? (
                     <div className="ml-10 space-y-4">
                       {ex.subQuestions?.map((sub, sIdx) => (
-                        <SubQuestionInput key={sIdx} sub={sub} subject="Mathématiques" level={level} chapter={chapter} accentColor="#3B82F6" />
+                        <SubQuestionInput
+                          key={sIdx}
+                          sub={sub}
+                          subject="Mathématiques"
+                          level={level}
+                          chapter={chapter}
+                          accentColor="#3B82F6"
+                          onAnswer={(text) => setSubAnswers((prev) => ({ ...prev, [`${qIdx}:${sub.id}`]: text }))}
+                        />
                       ))}
                     </div>
                   ) : (
@@ -409,13 +464,28 @@ Réponds en JSON:`;
                   <span className="font-bold text-emerald-700 text-sm">Score QCM : {score}/{Object.keys(validatedQuestions).filter(i => (exercises[i]?.type || "qcm") === "qcm").length} validée(s)</span>
                 </motion.div>
               )}
-              <button onClick={generateExercises} className="flex items-center gap-2 px-5 py-3 rounded-xl bg-slate-100 text-slate-600 text-sm font-bold hover:bg-slate-200 transition">
-                <RefreshCw className="w-4 h-4" /> Régénérer
+              <button onClick={() => generateExercises()} className="flex items-center gap-2 px-5 py-3 rounded-xl bg-slate-100 text-slate-600 text-sm font-bold hover:bg-slate-200 transition">
+                <RefreshCw className="w-4 h-4" /> Nouvelle série
               </button>
             </div>
           </div>
         )
       )}
+
+      {/* Récapitulatif de séance — rendu hors écran, exporté en PDF à la demande */}
+      <div style={{ position: "fixed", left: -10000, top: 0 }} aria-hidden="true">
+        <ExerciseRecapSheet
+          ref={recapRef}
+          subject="Mathématiques"
+          chapter={chapter}
+          level={level}
+          exercises={exercises || []}
+          answers={answers}
+          validated={validatedQuestions}
+          reasoning={reasoning}
+          subAnswers={subAnswers}
+        />
+      </div>
     </div>
   );
 }

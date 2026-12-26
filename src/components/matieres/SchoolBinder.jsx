@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { MATIERE_TREE, getItemRedirect } from "@/lib/matiereTreeData";
+import { getSubjectTree, getItemRedirect } from "@/lib/matiereTreeData";
+import { useStudentProfile } from "@/hooks/useStudentProfile";
 import { getUSSubjectChapters } from "@/lib/matieresData";
 import { DESK_SHADOW } from "@/lib/binderTextures";
 import BinderCover from "./binder/BinderCover";
@@ -12,6 +13,7 @@ import BinderRightPage from "./binder/BinderRightPage";
 
 export default function SchoolBinder({ subjects, globalLevel, onLevelChange, onOpenSubject, onOpenFrancaisSub }) {
   const navigate = useNavigate();
+  const { profile } = useStudentProfile();
   const [isOpen, setIsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -24,7 +26,7 @@ export default function SchoolBinder({ subjects, globalLevel, onLevelChange, onO
     return <p className="text-center py-16 text-slate-400 font-patrick text-lg">Aucune matière disponible pour ce niveau.</p>;
   }
 
-  const tree = MATIERE_TREE[subject.id];
+  const tree = getSubjectTree(subject.id, profile);
   const levelData = tree && globalLevel ? tree.levels?.[globalLevel] : null;
   const totalChapters = levelData
     ? levelData.subParts.reduce((acc, sp) => acc + sp.items.length, 0)

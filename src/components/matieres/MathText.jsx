@@ -1,6 +1,7 @@
 import React from "react";
-import { InlineMath, BlockMath } from "react-katex";
+import katex from "katex";
 import "katex/dist/katex.min.css";
+import { repairLatex } from "@/lib/latexRepair";
 
 /**
  * Pre-processes text to auto-wrap bare LaTeX commands in $...$ delimiters.
@@ -55,11 +56,37 @@ export function preprocessLatex(text) {
 }
 
 /**
- * Renders text containing inline LaTeX delimited by $...$ or \(...\)
- * and display LaTeX delimited by $$...$$ or \[...\].
- * Non-math segments are rendered as plain text spans.
- * Bare LaTeX commands (without $ wrapping) are auto-detected and rendered.
+ * Rendu KaTeX tolérant : une formule invalide n'affiche jamais d'erreur rouge.
+ * On tente le rendu ; s'il échoue (ou si KaTeX signale une erreur), on renvoie
+ * null et l'appelant affiche une version texte propre de la formule.
  */
+function renderKatex(math, displayMode) {
+  const source = repairLatex(math);
+  try {
+    const html = katex.renderToString(source, {
+      displayMode,
+      throwOnError: false,
+      strict: false,
+      trust: false,
+      output: "html",
+    });
+    if (html.includes("katex-error")) return null;
+    return html;
+  } catch {
+    return null;
+  }
+}
+
+// Version texte lisible d'une formule que KaTeX ne sait pas rendre :
+// on retire les commandes et les accolades pour ne pas afficher de code brut.
+function plainMath(math) {
+  return String(math || "")
+    .replace(/\\[a-zA-Z]+\s*/g, " ")
+    .replace(/[{}]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 function renderTextWithMarkdown(text) {
   const parts = [];
   const regex = /(\*\*(.+?)\*\*)/g;
@@ -90,13 +117,14 @@ export default function MathText({ children, className = "", block = false }) {
       parts.push({ type: "text", content: text.slice(lastIndex, match.index), key: key++ });
     }
     const raw = match[0];
-    if (raw.startsWith("$$") || raw.startsWith("\\[")) {
-      const inner = raw.replace(/^\$\$|\$\$$/g, "").replace(/^\\\[|\\\]$/g, "").trim();
-      parts.push({ type: "block", content: inner, key: key++ });
-    } else {
-      const inner = raw.replace(/^\$|\$$/g, "").replace(/^\\\(|\\\)$/g, "").trim();
-      parts.push({ type: "inline", content: inner, key: key++ });
-    }
+    const isBlock = raw.startsWith("$$") || raw.startsWith("\\[");
+    const inner = raw
+      .replace(/^\$\$|\$\$$/g, "")
+      .replace(/^\\\[|\\\]$/g, "")
+      .replace(/^\$|\$$/g, "")
+      .replace(/^\\\(|\\\)$/g, "")
+      .trim();
+    parts.push({ type: isBlock ? "block" : "inline", content: inner, key: key++ });
     lastIndex = regex.lastIndex;
   }
   if (lastIndex < text.length) {
@@ -106,19 +134,25 @@ export default function MathText({ children, className = "", block = false }) {
   return (
     <span className={className} style={block ? { display: "block", margin: "0.25rem 0" } : undefined}>
       {parts.map((p) => {
-        if (p.type === "block") {
-          try {
-            return <BlockMath key={p.key} math={p.content} />;
-          } catch {
-            return <React.Fragment key={p.key}>{p.content}</React.Fragment>;
+        if (p.type === "block" || p.type === "inline") {
+          const isBlock = p.type === "block";
+          const html = renderKatex(p.content, isBlock);
+          if (!html) {
+            const fallback = plainMath(p.content);
+            if (!fallback) return null;
+            return (
+              <span key={p.key} className="font-code">
+                {isBlock ? <span className="block my-1">{fallback}</span> : fallback}
+              </span>
+            );
           }
-        }
-        if (p.type === "inline") {
-          try {
-            return <InlineMath key={p.key} math={p.content} />;
-          } catch {
-            return <React.Fragment key={p.key}>{p.content}</React.Fragment>;
-          }
+          return (
+            <span
+              key={p.key}
+              className={isBlock ? "block my-1 overflow-x-auto" : "inline-block align-middle"}
+              dangerouslySetInnerHTML={{ __html: html }}
+            />
+          );
         }
         return <React.Fragment key={p.key}>{renderTextWithMarkdown(p.content)}</React.Fragment>;
       })}

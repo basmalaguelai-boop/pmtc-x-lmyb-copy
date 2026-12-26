@@ -7,7 +7,7 @@ import { Check, Lock, PenLine } from "lucide-react";
 import AnimatedCorrectionViewer from "@/components/matieres/AnimatedCorrectionViewer";
 import MathText from "@/components/matieres/MathText";
 
-export default function SubQuestionInput({ sub, subject, level, chapter, accentColor }) {
+export default function SubQuestionInput({ sub, subject, level, chapter, accentColor, onAnswer }) {
   const [answer, setAnswer] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [showCorrection, setShowCorrection] = useState(false);
@@ -29,7 +29,7 @@ export default function SubQuestionInput({ sub, subject, level, chapter, accentC
           />
           <div className="flex items-center gap-2 mt-2 flex-wrap">
             <button
-              onClick={() => setSubmitted(true)}
+              onClick={() => { setSubmitted(true); onAnswer?.(answer); }}
               disabled={!answer.trim() || submitted}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-white text-xs font-bold transition hover:scale-105 disabled:opacity-40"
               style={{ background: accentColor }}
@@ -37,7 +37,7 @@ export default function SubQuestionInput({ sub, subject, level, chapter, accentC
               <Check className="w-3.5 h-3.5" /> Valider ma réponse
             </button>
             <button
-              onClick={() => setShowCorrection(true)}
+              onClick={() => { setShowCorrection(true); onAnswer?.(answer); }}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition hover:scale-105"
               style={{ background: `${accentColor}10`, color: accentColor, border: `1px solid ${accentColor}30` }}
             >
