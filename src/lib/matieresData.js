@@ -17,7 +17,9 @@ export const MATIERES = [
   { id: "ens-sci", name: "Enseignement scientifique", emoji: "🔭", color: "#6366F1", gradient: "from-indigo-400 to-blue-500", description: "Climat, vivant & numérique", levels: ["1ère", "Terminale"] },
   { id: "philo", name: "Philosophie", emoji: "🧠", color: "#D946EF", gradient: "from-fuchsia-400 to-pink-500", description: "17 notions & dissertation", levels: ["Terminale"] },
   { id: "techno", name: "Technologie", emoji: "⚙️", color: "#F97316", gradient: "from-orange-400 to-red-500", description: "Sciences de l'ingénieur & projets", placeholder: true, levels: ["5ème", "4ème", "3ème"] },
-  { id: "si", name: "Sciences de l'ingénieur", emoji: "🛠️", color: "#6366F1", gradient: "from-indigo-400 to-violet-500", description: "Cours, atelier technique & méthode", levels: ["2nde", "1ère", "Terminale"], specialty: "Sciences de l'ingénieur" },
+  { id: "sciences-ingenieur", name: "Sciences de l'ingénieur", emoji: "🛠️", color: "#6366F1", gradient: "from-indigo-400 to-violet-500", description: "Cours, atelier technique & méthode", levels: ["2nde", "1ère", "Terminale"], specialty: "Sciences de l'ingénieur" },
+  // SI = Section Internationale : une OPTION linguistique, jamais une spécialité.
+  { id: "si", name: "Section Internationale", emoji: "🌍", color: "#0EA5E9", gradient: "from-sky-400 to-blue-500", description: "Option linguistique — anglais renforcé ou français renforcé", option: true, levels: ["6ème", "5ème", "4ème", "3ème", "2nde", "1ère", "Terminale"] },
   { id: "nsi", name: "NSI", emoji: "💻", color: "#0F766E", gradient: "from-teal-500 to-emerald-500", description: "Programmation, données & réseaux", levels: ["1ère", "Terminale"], specialty: "NSI" },
   { id: "langues", name: "Langues Vivantes", emoji: "🌐", color: "#0EA5E9", gradient: "from-sky-400 to-blue-500", description: "Anglais, Espagnol, Allemand" },
   { id: "anglais-lit", name: "Anglais — Literature", emoji: "📚", color: "#0EA5E9", gradient: "from-sky-400 to-blue-500", description: "Œuvres, essay & méthode", levels: ["2nde", "1ère", "Terminale"], specialty: "LLCER" },

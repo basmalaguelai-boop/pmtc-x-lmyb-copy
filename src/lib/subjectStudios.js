@@ -57,8 +57,8 @@ const HG_LEVELS = Object.keys(HIST_GEO_CURRICULUM);
 
 export const STUDIOS = {
   // ═══════════════════════════ SCIENCES DE L'INGÉNIEUR ═════════════════════
-  si: {
-    id: "si",
+  "sciences-ingenieur": {
+    id: "sciences-ingenieur",
     name: "Sciences de l'ingénieur",
     short: "SI",
     emoji: "🛠️",

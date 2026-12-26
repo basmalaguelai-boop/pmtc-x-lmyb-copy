@@ -12,6 +12,7 @@ import { MATIERE_TREE } from "@/lib/matiereTreeData";
 import SchoolBinder from "@/components/matieres/SchoolBinder";
 import USSubjectChapters from "@/components/matieres/USSubjectChapters";
 import SubjectStudio from "@/components/matieres/SubjectStudio";
+import SectionInternationaleHub from "@/components/matieres/SectionInternationaleHub";
 import { STUDIOS } from "@/lib/subjectStudios";
 import { LEVELS_BY_SYSTEM } from "@/lib/schoolSystems";
 import { useLanguage } from "@/lib/LanguageContext";
@@ -68,8 +69,13 @@ export default function MatieresPage() {
       setView("francais");
       return;
     }
-    // Matières avec atelier (SI, Histoire-Géo, Anglais — Literature) : cours,
-    // entraînement et méthode dans un même espace.
+    // SI = Section Internationale : une option linguistique, pas une matière à chapitres.
+    if (subject.id === "si") {
+      setView("si");
+      return;
+    }
+    // Matières avec atelier (Sciences de l'ingénieur, Histoire-Géo, Anglais — Literature) :
+    // cours, entraînement et méthode dans un même espace.
     if (STUDIOS[subject.id]) {
       setStudioSubject(subject);
       setStudioSection(section || "cours");
@@ -200,6 +206,14 @@ export default function MatieresPage() {
               </button>
               <LangueHub onBack={() => setView("francais")} level={globalLevel} />
             </motion.div>
+          }
+
+          {/* SECTION INTERNATIONALE (SI) — option linguistique */}
+          {view === "si" &&
+          <SectionInternationaleHub
+            onBack={() => setView("hub")}
+            onOpen={(target) => handleSubjectClick(target)} />
+
           }
 
           {/* TREE EXPLORER — multi-level subjects (Block 1) */}

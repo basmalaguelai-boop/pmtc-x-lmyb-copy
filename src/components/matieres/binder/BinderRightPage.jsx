@@ -41,7 +41,21 @@ export default function BinderRightPage({ subject, tree, levelData, globalLevel,
               </div>
             )}
 
-            {/* Matière avec atelier (SI, Anglais — Literature) : les trois entrées */}
+            {/* Option linguistique (Section Internationale) */}
+            {subject.option && (
+              <div className="pt-10 text-center">
+                <p className="font-patrick text-lg text-slate-500 mb-4 px-4">{subject.description}</p>
+                <button
+                  onClick={() => onOpenSubject(subject)}
+                  className="px-6 py-3 rounded-full font-patrick text-lg text-white"
+                  style={{ background: subject.color, boxShadow: `0 6px 14px ${subject.color}40` }}
+                >
+                  Découvrir la Section Internationale →
+                </button>
+              </div>
+            )}
+
+            {/* Matière avec atelier (Sciences de l'ingénieur, Anglais — Literature) : les trois entrées */}
             {STUDIOS[subject.id] && (
               <div className="mb-6 space-y-1.5">
                 <h3 className="font-patrick text-2xl text-slate-700 mb-2">Mon atelier</h3>
