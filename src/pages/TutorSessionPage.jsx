@@ -31,9 +31,10 @@ import { cleanTextForTTS } from "@/lib/ttsTextCleaner";
 import { computeRevealOrder, computeNodeLevels, repairParents, chunkTextWithOffsets } from "@/lib/mindmapReveal";
 import { computeHighlightRanges, getActiveAtPosition, formatRangesForDebug } from "@/lib/mindmapHighlight";
 import { getAudioContext, unlockAudio } from "@/lib/audioService";
+import { createTutorVoice } from "@/lib/tutorVoice";
 
-// ── TTS provider — 'browser' (gratuit, immédiat) ou 'elevenlabs' (payant) ──
-const VOICE_PROVIDER = 'browser';
+// ── TTS provider — 'elevenlabs' (voix Aurélie) ou 'browser' (voix du système) ──
+const VOICE_PROVIDER = 'elevenlabs';
 
 // ── ElevenLabs TTS hook (voix Gorgey) ────────────────────────────────────────────
 function useSpeech(onReveal, onEnd) {
@@ -65,6 +66,8 @@ function useSpeech(onReveal, onEnd) {
   const gapTimerRef = useRef(null); // respiration entre deux phrases
   const timerT0Ref = useRef(0);
   const [voiceUnavailable] = useState(() => typeof window === "undefined" || !window.speechSynthesis);
+  const elevenRef = useRef(null);
+  const elevenTextRef = useRef("");
 
   function ensureAudioCtx() {
     const ctx = getAudioContext();
@@ -78,6 +81,42 @@ function useSpeech(onReveal, onEnd) {
     }
     if (ctx.state === "suspended") ctx.resume().catch(() => {});
     return ctx;
+  }
+
+  // ── Voix ElevenLabs (Aurélie) ── une seule instance : la pause mémorise la
+  // position exacte dans l'audio et la reprise repart de là.
+  function getEleven() {
+    if (!elevenRef.current) elevenRef.current = createTutorVoice();
+    return elevenRef.current;
+  }
+
+  function playElevenVoice(text, fromSec) {
+    return getEleven().play({
+      text,
+      triggers: triggersRef.current,
+      fromSec,
+      connect: () => {
+        ensureAudioCtx();
+        return analyserRef.current || audioCtxRef.current?.destination;
+      },
+      onReveal: (nodeId) => {
+        if (revealedInSpeechRef.current.has(nodeId)) return;
+        revealedInSpeechRef.current.add(nodeId);
+        onReveal?.(nodeId, "timer");
+      },
+      onPosition: (pos) => { lastPosRef.current = pos; onPositionRef.current?.(pos); },
+      onProgress: (p) => onProgressRef.current?.(p),
+      onEnd: () => {
+        // Filet de sécurité : tout nœud non encore révélé l'est à la fin.
+        triggersRef.current.forEach((t) => {
+          if (revealedInSpeechRef.current.has(t.node_id)) return;
+          revealedInSpeechRef.current.add(t.node_id);
+          onReveal?.(t.node_id, "timer");
+        });
+        setSpeaking(false);
+        onEnd?.();
+      },
+    });
   }
 
   // ── Browser TTS helpers ──
@@ -352,51 +391,13 @@ function useSpeech(onReveal, onEnd) {
       }
     }
 
-    // ElevenLabs path (secondary)
+    // ── Voix ElevenLabs (Aurélie) ──
     try {
-      await unlockAudio();
-      const res = await Promise.race([
-        base44.functions.invoke("elevenLabsTTS", { text: clean, voice: "aurelie" }),
-        new Promise((_, reject) => setTimeout(() => reject(new Error("TTS timeout")), 15000)),
-      ]);
-      const b64 = res?.audio_base64 || res?.data?.audio_base64;
-      if (b64) {
-        const binary = atob(b64);
-        const bytes = new Uint8Array(binary.length);
-        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-        const ctx = ensureAudioCtx();
-        if (!ctx) throw new Error("AudioContext unavailable");
-        const decoded = await ctx.decodeAudioData(bytes.buffer);
-        const src = ctx.createBufferSource();
-        srcRef.current = src;
-        src.buffer = decoded;
-        src.connect(analyserRef.current || ctx.destination);
-        const startTime = ctx.currentTime;
-        src.onended = () => {
-          if (rafRef.current) { cancelAnimationFrame(rafRef.current); rafRef.current = null; }
-          if (timerRafRef.current) { cancelAnimationFrame(timerRafRef.current); timerRafRef.current = null; }
-          clearAllTimers();
-          srcRef.current = null;
-          onProgress?.(1);
-          setSpeaking(false);
-          onEnd?.();
-        };
-        const duration = decoded.duration * 1000;
-        triggersRef.current.forEach(t => {
-          const charRatio = t.charIndex / Math.max(1, clean.length);
-          const delay = charRatio * duration;
-          const timer = setTimeout(() => {
-            if (!revealedInSpeechRef.current.has(t.node_id)) {
-              revealedInSpeechRef.current.add(t.node_id);
-              onReveal?.(t.node_id, "timer");
-            }
-          }, delay);
-          silentTimersRef.current.push(timer);
-        });
-        runProgress(() => Math.min(1, (ctx.currentTime - startTime) / decoded.duration));
-        src.start(0);
-        return;
-      }
+      elevenTextRef.current = clean;
+      onProgressRef.current = onProgress;
+      onPositionRef.current = onPosition;
+      await playElevenVoice(clean, 0);
+      return;
     } catch (err) {
       console.warn("[TTS] ElevenLabs failed:", err);
     }
@@ -424,6 +425,8 @@ function useSpeech(onReveal, onEnd) {
     if (timerRafRef.current) { cancelAnimationFrame(timerRafRef.current); timerRafRef.current = null; }
     if (boundaryTimeoutRef.current) { clearTimeout(boundaryTimeoutRef.current); boundaryTimeoutRef.current = null; }
     clearAllTimers();
+    elevenTextRef.current = "";
+    try { elevenRef.current?.stop(); } catch (e) { console.error("[TTS] stop ElevenLabs failed", e); }
     try { window.speechSynthesis?.cancel(); } catch (e) { console.error("[TTS] stop cancel failed", e); }
     resumeTokenRef.current += 1;
     pausedRef.current = false;
@@ -448,6 +451,7 @@ function useSpeech(onReveal, onEnd) {
     const nextChunk = chunkQueueRef.current[chunkIdxRef.current];
     if (nextChunk) lastPosRef.current = nextChunk.offset;
     try { window.speechSynthesis?.cancel(); } catch (e) { console.error("[TTS] pause failed", e); }
+    try { elevenRef.current?.pause(); } catch (e) { console.error("[TTS] pause ElevenLabs failed", e); }
     setSpeaking(false);
   }
 
@@ -455,6 +459,16 @@ function useSpeech(onReveal, onEnd) {
   // lecture repart au caractère exact où l'élève avait mis pause.
   function resume(cue) {
     const token = ++resumeTokenRef.current;
+    // Reprise de la voix ElevenLabs : on repart de la position mémorisée.
+    if (VOICE_PROVIDER === 'elevenlabs' && elevenTextRef.current && elevenRef.current) {
+      pausedRef.current = false;
+      setSpeaking(true);
+      playElevenVoice(elevenTextRef.current, elevenRef.current.fromSec).catch((e) => {
+        console.error("[TTS] resume ElevenLabs failed", e);
+        setSpeaking(false);
+      });
+      return;
+    }
     const chunks = chunkQueueRef.current;
     if (chunks.length) {
       const at = lastPosRef.current || 0;

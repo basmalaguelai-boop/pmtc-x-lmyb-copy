@@ -137,7 +137,7 @@ function cleanText(text) {
 }
 
 // Voix verrouillée sur Yann (pédagogique, chaleureuse)
-const FIXED_VOICE = "yann";
+const FIXED_VOICE = "aurelie";
 
 // ─── TTS Hook ─────────────────────────────────────────────────────────────────
 function useTTS() {
