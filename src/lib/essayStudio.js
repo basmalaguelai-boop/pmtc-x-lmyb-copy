@@ -9,9 +9,14 @@ export const DISCIPLINES = [
     subtitle: "Repères chronologiques, jeux d'échelles et acteurs nommés.",
     accent: "#2563EB",
     language: "fr",
+    // HisGeo se travaille en français ou en anglais selon la section de l'élève.
+    languages: ["fr", "en"],
     essayLabel: "Composition",
+    essayLabelEn: "Essay",
     placeholder:
       "Dans quelle mesure l'occupation nazie de l'Europe (1939-1945) avait-elle pour but d'approvisionner l'Allemagne ?",
+    placeholderEn:
+      "To what extent was the Nazi occupation of Europe (1939-1945) aimed at supplying Germany with resources?",
     dossier: {
       label: "HisGeo Dossier",
       text: "Repères chronologiques, jeux d'échelles et acteurs géopolitiques.",
@@ -21,10 +26,15 @@ export const DISCIPLINES = [
       "La mondialisation réduit-elle les inégalités de développement ?",
       "1945, un tournant dans l'histoire du monde ?",
     ],
+    samplesEn: [
+      "To what extent was the Nazi occupation of Europe (1939-1945) aimed at supplying Germany with resources?",
+      "Does globalisation reduce development inequalities?",
+      "1945: a turning point in world history?",
+    ],
   },
   {
     id: "english",
-    label: "English ACL",
+    label: "English Literature",
     title: "English Literature Essay Studio",
     subtitle: "Close reading, clear thesis, textual evidence.",
     accent: "#0EA5E9",
@@ -99,10 +109,27 @@ Expected content: an introduction that sets the context, states the thesis and a
 
 Also provide: a short title, the thesis in one sentence, and the detailed plan (2 or 3 parts, each with 2 or 3 arguments, each argument followed by its quotation or evidence).${strict ? "\n\nWARNING: the previous answer was too short. Actually develop every paragraph." : ""}`;
 
-export function buildEssayPrompt(discipline, subject, strict = false) {
-  return discipline.language === "en"
-    ? ENGLISH_PROMPT(subject, strict)
-    : FRENCH_PROMPT(subject, strict);
+const HISGEO_EN_PROMPT = (subject, strict) => `You are a history-geography teacher in the international section of a French lycée. A student gives you this essay question:
+
+"${subject}"
+
+Write a complete, rigorous essay of 700 to 900 words, in English.
+
+MANDATORY FORMAT: the "paragraphs" array holds 5 to 7 DISTINCT paragraphs, each 90 to 150 words (introduction, two or three body parts of one or two paragraphs, conclusion). Never write the whole answer as a single paragraph. No markdown, no headings, no bullet lists, no emoji.
+
+Expected content: an introduction that sets the context, states the question and announces the plan; body parts supported by precise dated landmarks, named actors and concrete examples; a conclusion that clearly answers the question.
+
+Also provide: a short title, the question in one sentence, and the detailed plan (2 or 3 parts, each with 2 or 3 arguments, each argument followed by its evidence or dated example).${strict ? "\n\nWARNING: the previous answer was too short. Actually develop every paragraph." : ""}`;
+
+// Langue de la copie : celle de la discipline, sauf choix explicite (HisGeo FR/EN).
+export function essayLanguage(discipline, language) {
+  return language || discipline.language;
+}
+
+export function buildEssayPrompt(discipline, subject, strict = false, language) {
+  const lang = essayLanguage(discipline, language);
+  if (lang === "fr") return FRENCH_PROMPT(subject, strict);
+  return discipline.id === "hisgeo" ? HISGEO_EN_PROMPT(subject, strict) : ENGLISH_PROMPT(subject, strict);
 }
 
 export function essayWordCount(essay) {
@@ -140,9 +167,17 @@ export const GRADE_SCHEMA = {
   },
 };
 
-export function buildGradePrompt(discipline, subject, essay) {
-  const isEnglish = discipline.language === "en";
-  return isEnglish
+export function buildGradePrompt(discipline, subject, essay, language) {
+  const lang = essayLanguage(discipline, language);
+  if (lang === "en" && discipline.id === "hisgeo") {
+    return `You are a history-geography examiner in the international section of a French lycée. Question: "${subject}".
+
+Essay to mark:
+${essayToText(essay)}
+
+Mark it out of 20. Assess five criteria (4 points each): thesis and introduction, structure and progression, precision of dates and examples, argumentation, expression. For each criterion give a mark out of 20 and one precise comment. Then give the overall mark out of 20, a one-sentence verdict, two strengths and two concrete improvements. Be specific and quote the essay. Answer in English.`;
+  }
+  return lang === "en"
     ? `You are an examiner marking a student's literature essay. Question: "${subject}".
 
 Essay to mark:
@@ -157,8 +192,8 @@ ${essayToText(essay)}
 Note la copie sur 20. Évalue cinq critères (4 points chacun) : problématique et introduction, structure et progression du plan, précision des repères et exemples, argumentation, expression. Pour chaque critère, donne une note sur 20 et un commentaire précis. Donne ensuite la note globale sur 20, un verdict en une phrase, deux points forts et deux axes d'amélioration concrets. Sois précis et appuie-toi sur la copie. Réponds en français.`;
 }
 
-export function buildTutorPrompt(discipline, subject, essay, question) {
-  const isEnglish = discipline.language === "en";
+export function buildTutorPrompt(discipline, subject, essay, question, language) {
+  const isEnglish = essayLanguage(discipline, language) === "en";
   return isEnglish
     ? `You are the essay tutor of the studio. The student works on: "${subject}".
 Here is their essay:

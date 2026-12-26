@@ -17,6 +17,7 @@ import {
   buildEssayPrompt,
   buildGradePrompt,
   buildTutorPrompt,
+  essayLanguage,
   getDiscipline,
   isEssayTooShort,
 } from "@/lib/essayStudio";
@@ -41,6 +42,7 @@ const TITLES = {
 
 export default function EssayStudioBinder({ onClose }) {
   const [disciplineId, setDisciplineId] = useState("hisgeo");
+  const [language, setLanguage] = useState("fr");
   const [subject, setSubject] = useState("");
   const [essay, setEssay] = useState(null);
   const [view, setView] = useState("essay");
@@ -56,11 +58,28 @@ export default function EssayStudioBinder({ onClose }) {
 
   const discipline = getDiscipline(disciplineId);
   const accent = discipline.accent;
+  // HisGeo se travaille en français ou en anglais ; English Literature toujours en anglais.
+  const canSwitchLanguage = discipline.id === "hisgeo";
+  const lang = essayLanguage(discipline, canSwitchLanguage ? language : undefined);
+  const essayLabel = lang === "en" && discipline.essayLabelEn ? discipline.essayLabelEn : discipline.essayLabel;
+  const sampleList = lang === "en" && discipline.samplesEn ? discipline.samplesEn : discipline.samples;
 
   function resetForDiscipline(id) {
     if (id === disciplineId) return;
     setDisciplineId(id);
+    setLanguage(id === "hisgeo" ? "fr" : "en");
     setSubject("");
+    setEssay(null);
+    setGrade(null);
+    setMessages([]);
+    setError("");
+    setView("essay");
+    setTab("essay");
+  }
+
+  function changeLanguage(next) {
+    if (next === language) return;
+    setLanguage(next);
     setEssay(null);
     setGrade(null);
     setMessages([]);
@@ -78,12 +97,12 @@ export default function EssayStudioBinder({ onClose }) {
     setMessages([]);
     try {
       let response = await base44.integrations.Core.InvokeLLM({
-        prompt: buildEssayPrompt(discipline, question),
+        prompt: buildEssayPrompt(discipline, question, false, lang),
         response_json_schema: ESSAY_SCHEMA,
       });
       if (isEssayTooShort(response)) {
         const longer = await base44.integrations.Core.InvokeLLM({
-          prompt: buildEssayPrompt(discipline, question, true),
+          prompt: buildEssayPrompt(discipline, question, true, lang),
           response_json_schema: ESSAY_SCHEMA,
         });
         if (!isEssayTooShort(longer) || (longer?.paragraphs || []).length > (response?.paragraphs || []).length) {
@@ -104,7 +123,7 @@ export default function EssayStudioBinder({ onClose }) {
     setGrading(true);
     try {
       const response = await base44.integrations.Core.InvokeLLM({
-        prompt: buildGradePrompt(discipline, subject, essay),
+        prompt: buildGradePrompt(discipline, subject, essay, lang),
         response_json_schema: GRADE_SCHEMA,
       });
       setGrade(response);
@@ -120,7 +139,7 @@ export default function EssayStudioBinder({ onClose }) {
     setTutorLoading(true);
     try {
       const answer = await base44.integrations.Core.InvokeLLM({
-        prompt: buildTutorPrompt(discipline, subject, essay, question),
+        prompt: buildTutorPrompt(discipline, subject, essay, question, lang),
       });
       setMessages((prev) => [...prev, { role: "assistant", content: String(answer || "").trim() }]);
     } catch {
@@ -148,7 +167,7 @@ export default function EssayStudioBinder({ onClose }) {
         <div className="flex items-start justify-between mb-3">
           <div>
             <p className="font-patrick text-2xl text-slate-700 leading-none">Essay Studio</p>
-            <p className="font-body text-[10px] text-slate-400 mt-1">HisGeo · English ACL</p>
+            <p className="font-body text-[10px] text-slate-400 mt-1">HisGeo · English Literature</p>
           </div>
           <button onClick={onClose} className="p-1.5 rounded-full hover:bg-white/70 transition" title="Refermer">
             <X className="w-4 h-4 text-slate-500" />
@@ -173,11 +192,35 @@ export default function EssayStudioBinder({ onClose }) {
           })}
         </div>
 
+        <div className="flex items-center gap-2 mb-2">
+          <span className="font-body text-[9px] font-bold uppercase tracking-[0.14em] text-slate-400">
+            {canSwitchLanguage ? "Langue de la copie" : "Copie en anglais"}
+          </span>
+          {canSwitchLanguage && (
+            <div className="inline-flex rounded-full bg-white/70 p-0.5">
+              {[
+                { id: "fr", label: "Français" },
+                { id: "en", label: "English" },
+              ].map((l) => (
+                <button
+                  key={l.id}
+                  onClick={() => changeLanguage(l.id)}
+                  className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold transition ${
+                    lang === l.id ? "bg-white text-slate-700 shadow-sm" : "text-slate-400 hover:text-slate-600"
+                  }`}
+                >
+                  {l.label}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
         <textarea
           value={subject}
           onChange={(e) => setSubject(e.target.value)}
           rows={3}
-          placeholder={discipline.placeholder}
+          placeholder={lang === "en" && discipline.placeholderEn ? discipline.placeholderEn : discipline.placeholder}
           className="w-full p-2.5 rounded-xl bg-white/85 border border-slate-200 font-body text-[11.5px] leading-snug text-slate-700 resize-none focus:outline-none focus:ring-2"
         />
 
@@ -193,7 +236,7 @@ export default function EssayStudioBinder({ onClose }) {
               <>
                 <div className="fixed inset-0 z-20" onClick={() => setSamplesOpen(false)} />
                 <div className="absolute left-0 bottom-11 z-30 w-64 rounded-xl border border-slate-200 bg-white shadow-xl p-1.5">
-                  {discipline.samples.map((sample) => (
+                  {sampleList.map((sample) => (
                     <button
                       key={sample}
                       onClick={() => {
@@ -269,7 +312,7 @@ export default function EssayStudioBinder({ onClose }) {
             <div className="flex items-center justify-between gap-2 mb-3 flex-wrap">
               <div className="inline-flex rounded-full bg-white/70 p-1">
                 {[
-                  { id: "essay", label: discipline.essayLabel },
+                  { id: "essay", label: essayLabel },
                   { id: "plan", label: "Plan & Arguments" },
                 ].map((t) => (
                   <button
