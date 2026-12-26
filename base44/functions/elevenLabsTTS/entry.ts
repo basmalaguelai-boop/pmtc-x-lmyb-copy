@@ -3,7 +3,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
 const VOICES = {
   // Voix du tuteur (choisie par l'élève) — clé "aurelie" conservée pour ne pas
   // casser les appels existants, l'ID pointe désormais vers la voix demandée.
-  aurelie: "gB0Duqd3Vbi345DAfyN9",
+  aurelie: "ma0VAF0g0SUBIfA6Hu3t",
   anatole: "Jrq4GqCKqYpigdQsZRkP",
   yann:    "nr2EGJNe96rzn9FRlTId",
   lea:     "KSyQzmsYhFbuOhqj1Xxv",
