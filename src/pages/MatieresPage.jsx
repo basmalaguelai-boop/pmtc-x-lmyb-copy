@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, BookOpen, PenLine, BookMarked } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, PenLine, BookMarked } from "lucide-react";
 import { MATIERES, getVisibleMatieres } from "@/lib/matieresData";
 import { useStudentProfile } from "@/hooks/useStudentProfile";
 import FrenchSequenceShelf from "@/components/matieres/FrenchSequenceShelf";
@@ -275,6 +275,28 @@ export default function MatieresPage() {
             </motion.div>
           }
         </AnimatePresence>
+
+        {/* ESSAY STUDIO — espace dissertation (HisGeo / English ACL) */}
+        {view === "hub" && (
+          <button
+            onClick={() => navigate("/essay-studio")}
+            className="mt-8 w-full rounded-3xl p-6 text-left text-white shadow-xl transition hover:scale-[1.01]"
+            style={{ background: "linear-gradient(135deg, #2563EB, #4F46E5)" }}
+          >
+            <div className="flex items-center gap-3">
+              <span className="w-11 h-11 rounded-2xl bg-white/15 flex items-center justify-center shrink-0">
+                <PenLine className="w-5 h-5" />
+              </span>
+              <div className="flex-1 min-w-0">
+                <p className="font-heading font-bold text-lg">Essay Studio</p>
+                <p className="text-sm opacity-90 font-body">
+                  HisGeo &amp; English — dissertation générée, plan et arguments.
+                </p>
+              </div>
+              <ArrowRight className="w-5 h-5 shrink-0" />
+            </div>
+          </button>
+        )}
       </div>
     </div>);
 
