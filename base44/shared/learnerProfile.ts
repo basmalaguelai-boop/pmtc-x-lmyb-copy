@@ -207,7 +207,7 @@ export function mergeAssumptions(derived = [], stored = []) {
   list(stored)
     .filter((o) => str(o?.kind) === "assumption" && str(o?.key))
     .forEach((o) => byKey.set(str(o.key), o));
-  return list(derived).map((a) => {
+  const merged = list(derived).map((a) => {
     const saved = byKey.get(a.key);
     if (!saved) return { ...a, status: "active", student_note: "" };
     return {
@@ -216,4 +216,19 @@ export function mergeAssumptions(derived = [], stored = []) {
       student_note: str(saved.student_note),
     };
   });
+  // Les suppositions enregistrées (confirmées ou corrigées) qui ne sont plus
+  // recalculées restent attachées à l'élève : elles ne disparaissent pas d'une
+  // séance à l'autre quand une compétence sort de la fenêtre observée.
+  const known = new Set(merged.map((a) => str(a?.key)));
+  byKey.forEach((saved, key) => {
+    if (known.has(key)) return;
+    merged.push({
+      key,
+      statement: str(saved?.statement),
+      basis: str(saved?.basis),
+      status: str(saved?.status) || "active",
+      student_note: str(saved?.student_note),
+    });
+  });
+  return merged;
 }

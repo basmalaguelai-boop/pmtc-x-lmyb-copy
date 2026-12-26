@@ -346,6 +346,11 @@ export default function EvalExamPage() {
         {step === "exam" && evaluation && (
           <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
             <div className="min-w-0">
+              {evaluation.references?.length > 0 && (
+                <p className="mb-2 text-[11px] font-body leading-snug text-[#6B6480]">
+                  D'après : {evaluation.references.map((r) => r.label).join(" · ")}
+                </p>
+              )}
               <div className="mb-2 flex justify-end">
                 <button
                   onClick={download}

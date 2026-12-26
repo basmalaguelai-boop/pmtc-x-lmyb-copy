@@ -1,7 +1,8 @@
 import { Eye } from "lucide-react";
 
 const STATE = {
-  a_travailler: { label: "à retravailler", color: "#B4234A", bg: "#FDE8EE" },
+  // Volontairement doux : « à retravailler » décrit une étape, pas un échec.
+  a_travailler: { label: "à retravailler", color: "#5B4B8A", bg: "#EFEAFB" },
   en_cours: { label: "en cours", color: "#A6741A", bg: "#FEF4E0" },
   reussi_seul: { label: "réussi seul", color: "#1E7A5A", bg: "#E6F7F0" },
   confirme: { label: "confirmé", color: "#1E7A5A", bg: "#E6F7F0" },

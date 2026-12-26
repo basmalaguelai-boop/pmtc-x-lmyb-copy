@@ -753,7 +753,7 @@ export default function TutorSessionPage() {
   const urlParams = new URLSearchParams(window.location.search);
   const sessionId = urlParams.get("session");
   // Lu une seule fois : le cours déposé en session est consommé à l'ouverture.
-  const [courseTextParam] = useState(() => urlParams.get("course") || readHandoffCourseText());
+  const [courseTextParam, setCourseTextParam] = useState(() => urlParams.get("course") || readHandoffCourseText());
   const courseNameParam = urlParams.get("name");
   const subjectParam = urlParams.get("subject");
   const startModeParam = urlParams.get("mode");
@@ -2036,18 +2036,24 @@ export default function TutorSessionPage() {
             🧠 {session?.title || "Nouvelle session"}
           </p>
           {/* Mode switch */}
-          <div className="flex-shrink-0 flex items-center gap-1 p-1 rounded-2xl bg-muted border border-border shadow-sm">
-            <ModePreviewTooltip label="🧠 Carte Mentale — schématise et relie les idées entre elles. Idéal pour visualiser les liens entre concepts, synthèses, Histoire-Géo.">
+          {/* Choix d'affichage — deux boutons explicites, lisibles d'un coup d'œil */}
+          <div className="flex-shrink-0 flex items-center gap-1.5 p-1 rounded-2xl bg-card border-2 border-border shadow-sm">
+            <span className="hidden sm:block pl-1.5 pr-0.5 text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
+              Affichage
+            </span>
+            <ModePreviewTooltip label="Carte mentale — schématise et relie les idées entre elles. Idéal pour visualiser les liens entre concepts, synthèses, Histoire-Géo.">
               <button
                 onClick={() => chooseMode("mindmap")}
-                className={`whitespace-nowrap flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition border-2 ${viewMode === "whiteboard" ? "text-muted-foreground border-transparent hover:bg-card" : "bg-[#DCD6F7] text-[#2A1F45] border-[#A685E2] shadow-sm"}`}
-              ><Brain className="w-4 h-4" /> 🧠 Carte</button>
+                aria-pressed={viewMode !== "whiteboard"}
+                className={`whitespace-nowrap flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition border-2 ${viewMode === "whiteboard" ? "text-muted-foreground border-transparent hover:bg-muted" : "bg-[#7C3AED] text-white border-[#7C3AED] shadow-md"}`}
+              ><Brain className="w-4 h-4" /> Carte mentale</button>
             </ModePreviewTooltip>
-            <ModePreviewTooltip label="📊 Mode Tableau — synthétise les données, cours, formules. Écrit au fil de la voix avec surlignage, schémas et tableaux interactifs.">
+            <ModePreviewTooltip label="Tableau — synthétise les données, cours, formules. Écrit au fil de la voix avec surlignage, schémas et tableaux interactifs.">
               <button
                 onClick={() => chooseMode("whiteboard")}
-                className={`whitespace-nowrap flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition border-2 ${viewMode === "whiteboard" ? "bg-[#FFF8C9] text-[#2A1F45] border-[#FFE169] shadow-sm" : "text-muted-foreground border-transparent hover:bg-card"}`}
-              ><PenLine className="w-4 h-4" /> 📊 Tableau</button>
+                aria-pressed={viewMode === "whiteboard"}
+                className={`whitespace-nowrap flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition border-2 ${viewMode === "whiteboard" ? "bg-[#D97706] text-white border-[#D97706] shadow-md" : "text-muted-foreground border-transparent hover:bg-muted"}`}
+              ><PenLine className="w-4 h-4" /> Tableau</button>
             </ModePreviewTooltip>
           </div>
         </div>
@@ -2227,6 +2233,9 @@ export default function TutorSessionPage() {
                 profile={studentProfile}
                 initialMode={startModeParam === "cours" || startModeParam === "exam" ? startModeParam : null}
                 onStart={(payload) => {
+                  // Un document ajouté au démarrage devient le cours de la séance.
+                  const handoff = readHandoffCourseText();
+                  if (handoff) setCourseTextParam(handoff);
                   setSessionStarted(true);
                   setStartSeed({ ...payload, nonce: Date.now() });
                 }}

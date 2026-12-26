@@ -52,6 +52,14 @@ const EVAL_SCHEMA = {
         required: ["enonce", "corrige"],
       },
     },
+    references: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: { label: { type: "string" }, type: { type: "string" } },
+        required: ["label"],
+      },
+    },
   },
   required: ["questions"],
 };
@@ -443,6 +451,11 @@ ${courseExcerpt ? `- ANCRAGE SUR LE COURS : le sujet ne porte QUE sur les notion
   * methode : la règle ou l'étape clé à retenir, en une phrase ;
   * points : exactement le barème du plan.
 - Français, vocabulaire exact du cours, pas de doublon.
+SOURCES — OBLIGATOIRE :
+- Chaque exercice s'appuie sur une référence réelle et vérifiable : programme officiel de ${subject}${level ? ` (${level})` : ""}, manuel scolaire de référence, annales officielles d'examen.
+- Tu n'inventes aucune source : ni ouvrage, ni auteur, ni numéro de page, ni site. Si tu n'es pas certain d'une référence précise, tu cites seulement « Programme officiel — ${subject}${level ? ` ${level}` : ""} ».
+- "references" liste 1 à 3 sources réellement utilisées, avec "label" (nom exact de la source) et "type" (programme, manuel ou annales).
+${courseExcerpt ? `- Le cours fourni par l'élève est la source principale : tu le cites en premier (« Cours de l'élève — ${chapter || subject} »).` : ""}
 ${courseExcerpt ? `\nLE COURS DE L'ÉLÈVE — c'est le programme réel de son évaluation, tu t'y tiens strictement (mêmes définitions, mêmes notations, mêmes formules) :\n"""\n${String(courseExcerpt).slice(0, 5000)}\n"""` : ""}
 
 Réponds en JSON :`;
@@ -513,7 +526,13 @@ Réponds en JSON :`;
   if (!coherentes.length) throw new Error("Aucun exercice cohérent généré");
 
   const consignes = list(res?.consignes, 4, 160);
+  // Sources réellement citées par le sujet : affichées avec l'épreuve.
+  const references = (Array.isArray(res?.references) ? res.references : [])
+    .map((r) => ({ label: clean(r?.label, 140), type: clean(r?.type, 40) }))
+    .filter((r) => r.label)
+    .slice(0, 3);
   return {
+    references,
     titre: clean(res?.titre, 140) || `Évaluation — ${chapter || subject || "révision"}`,
     duree_minutes: bp.duree_minutes,
     bareme_total: coherentes.reduce((s, q) => s + q.points, 0) || bp.bareme,

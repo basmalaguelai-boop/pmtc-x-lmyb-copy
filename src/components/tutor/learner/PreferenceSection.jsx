@@ -1,8 +1,20 @@
 import { useState } from "react";
-import { Plus, SlidersHorizontal, Trash2 } from "lucide-react";
+import { Plus, SlidersHorizontal, Trash2, ChevronDown } from "lucide-react";
 
-// Préférences déclarées par Ikhlas : elles priment sur les habitudes du tuteur
-// et restent modifiables à tout moment.
+// Préférences déclarées par l'élève : elles priment sur les habitudes du tuteur
+// et restent modifiables à tout moment. Le menu déroulant évite de tout retaper,
+// l'écriture libre reste possible pour les demandes particulières.
+const PRESETS = [
+  "Donne-moi un exemple concret avant la règle",
+  "Explique étape par étape, sans sauter de calcul",
+  "Utilise des schémas et des couleurs",
+  "Va droit au but : l'essentiel en 3 points",
+  "Pose-moi une question à la fin pour vérifier",
+  "Écris les formules en entier, sans abréviation",
+  "Parle-moi comme à un camarade, pas comme un professeur",
+  "Reprends mes erreurs avant d'avancer",
+];
+
 export default function PreferenceSection({ preferences, onAdd, onRemove }) {
   const [draft, setDraft] = useState("");
   const list = Array.isArray(preferences) ? preferences : [];
@@ -26,19 +38,35 @@ export default function PreferenceSection({ preferences, onAdd, onRemove }) {
             <button
               onClick={() => onRemove(p.id)}
               title="Retirer cette préférence"
-              className="shrink-0 rounded-lg p-1 text-[#B4234A] hover:bg-[#FDE8EE]"
+              className="shrink-0 rounded-lg p-1 text-[#6B6480] hover:bg-[#F4F1F8]"
             >
               <Trash2 className="w-3 h-3" />
             </button>
           </div>
         ))}
       </div>
-      <div className="mt-2 flex gap-1.5">
+
+      {/* Choix rapide dans une liste, puis ajout immédiat */}
+      <div className="relative mt-2">
+        <select
+          value=""
+          onChange={(e) => { if (e.target.value) onAdd(e.target.value); }}
+          className="w-full appearance-none rounded-xl border border-[#DCD6F7] bg-[#FCFAFE] py-2 pl-2.5 pr-8 text-[11.5px] font-body text-[#2A1F45] outline-none focus:border-[#A685E2]"
+        >
+          <option value="">Choisir dans la liste…</option>
+          {PRESETS.filter((p) => !list.some((item) => item.statement === p)).map((p) => (
+            <option key={p} value={p}>{p}</option>
+          ))}
+        </select>
+        <ChevronDown className="pointer-events-none absolute right-2 top-1/2 w-3.5 h-3.5 -translate-y-1/2 text-[#8A83A0]" />
+      </div>
+
+      <div className="mt-1.5 flex gap-1.5">
         <input
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter") submit(); }}
-          placeholder="Ex. : donne-moi un exemple concret avant la règle"
+          placeholder="Ou écris ta propre consigne…"
           className="min-w-0 flex-1 rounded-xl border border-[#DCD6F7] bg-[#FCFAFE] px-2.5 py-2 text-[11.5px] font-body text-[#2A1F45] outline-none focus:border-[#A685E2]"
         />
         <button

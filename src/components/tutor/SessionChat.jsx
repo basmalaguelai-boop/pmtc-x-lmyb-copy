@@ -827,6 +827,9 @@ export default function SessionChat({ courseText, courseName, subject, onAIRespo
   // Supports lus et enregistrés pour la séance, pas encore envoyés : ils partent
   // avec le message que l'élève écrit, et seulement quand il l'envoie.
   const [attachedSupports, setAttachedSupports] = useState([]);
+  // Les fichiers collés (Ctrl+V) et déposés passent par le même lecteur que le
+  // trombone : un seul chemin de lecture, plusieurs fichiers à la fois.
+  const supportUploadRef = useRef(null);
   const [loading, setLoading] = useState(false);
   // Moteur par défaut : le Tuteur visuel pilote les séances. L'élève n'a plus
   // besoin de l'activer dans « + » ; son choix reste mémorisé s'il en change.
@@ -2032,7 +2035,15 @@ Réponds UNIQUEMENT en JSON :`;
             ))}
           </div>
         )}
-        <div className="relative flex items-center gap-2 p-1.5 rounded-[16px]" style={{ background: "rgba(255,255,255,0.85)", border: "1px solid #D3C5F3", boxShadow: "0 6px 16px rgba(91,66,145,0.08)" }}>
+        <div
+          className="relative flex items-center gap-2 p-1.5 rounded-[16px]"
+          style={{ background: "rgba(255,255,255,0.85)", border: "1px solid #D3C5F3", boxShadow: "0 6px 16px rgba(91,66,145,0.08)" }}
+          onDragOver={(e) => { e.preventDefault(); }}
+          onDrop={(e) => {
+            e.preventDefault();
+            if (e.dataTransfer?.files?.length) supportUploadRef.current?.addFiles(e.dataTransfer.files);
+          }}
+        >
           {/* (+) Action menu button */}
           <div className="relative flex-shrink-0">
             <button
@@ -2113,6 +2124,7 @@ Réponds UNIQUEMENT en JSON :`;
           </div>
 
           <SupportUpload
+            ref={supportUploadRef}
             sessionKey={visualSessionKeyRef.current}
             subject={activeSubjectRef.current || subject}
             level={studentProfile?.level}
@@ -2166,6 +2178,13 @@ Réponds UNIQUEMENT en JSON :`;
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") handleSend(); }}
+            onPaste={(e) => {
+              // Copier-coller une capture ou une photo directement dans le chat.
+              const files = Array.from(e.clipboardData?.files || []);
+              if (!files.length) return;
+              e.preventDefault();
+              supportUploadRef.current?.addFiles(files);
+            }}
             placeholder="Parle ou écris à Georgie… 💬"
             className="flex-1 min-w-0 h-[36px] rounded-[12px] text-sm font-body bg-white border-2 border-[#D3C5F3] text-[#342850] placeholder:text-[#9b8db8] focus-visible:border-[#BCA6F1] focus-visible:ring-2 focus-visible:ring-[#BCA6F1]/30"
           />

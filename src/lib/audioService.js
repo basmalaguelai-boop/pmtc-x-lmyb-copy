@@ -95,11 +95,25 @@ export function stopTTS() {
   }
 }
 
-export async function speakTTS(text, { voice = "lea", onStart, onEnd, onError } = {}) {
+// Langue réellement parlée : elle suit le réglage de traduction de l'application.
+// Tant que l'élève ne traduit que l'interface, les explications (et donc la voix)
+// restent en français ; s'il traduit tout, la voix bascule en anglais.
+export function currentSpeechLanguage() {
+  try {
+    const lang = localStorage.getItem("app_language") || "fr";
+    const scope = localStorage.getItem("app_translation_scope") || "interface";
+    return scope === "all" ? lang : "fr";
+  } catch {
+    return "fr";
+  }
+}
+
+export async function speakTTS(text, { voice = "lea", language, onStart, onEnd, onError } = {}) {
   stopTTS();
   ttsAbort = false;
   const clean = cleanTextForTTS(text);
   if (!clean) { onEnd?.(); return; }
+  const lang = language || currentSpeechLanguage();
 
   // Ensure audio context is unlocked before attempting playback
   await unlockAudio();
@@ -108,7 +122,7 @@ export async function speakTTS(text, { voice = "lea", onStart, onEnd, onError } 
   // ── Strategy 1: ElevenLabs via HTMLAudioElement (most robust on mobile) ──
   try {
     const res = await Promise.race([
-      base44.functions.invoke("elevenLabsTTS", { text: clean, voice }),
+      base44.functions.invoke("elevenLabsTTS", { text: clean, voice, language: lang }),
       new Promise((_, rej) => setTimeout(() => rej(new Error("TTS timeout")), 15000)),
     ]);
     if (ttsAbort) return;
@@ -130,7 +144,7 @@ export async function speakTTS(text, { voice = "lea", onStart, onEnd, onError } 
         URL.revokeObjectURL(url); currentAudioEl = null;
         if (ttsAbort) return;
         // Fall through to speechSynthesis if HTMLAudio fails
-        _fallbackSpeechSynthesis(clean, { onStart, onEnd, onError });
+        _fallbackSpeechSynthesis(clean, { onStart, onEnd, onError, language: lang });
       };
 
       await audio.play();
@@ -141,10 +155,10 @@ export async function speakTTS(text, { voice = "lea", onStart, onEnd, onError } 
   }
 
   if (ttsAbort) return;
-  _fallbackSpeechSynthesis(clean, { onStart, onEnd, onError });
+  _fallbackSpeechSynthesis(clean, { onStart, onEnd, onError, language: lang });
 }
 
-function _fallbackSpeechSynthesis(text, { onStart, onEnd, onError } = {}) {
+function _fallbackSpeechSynthesis(text, { onStart, onEnd, onError, language } = {}) {
   if (!window.speechSynthesis) {
     onError?.("No TTS available");
     onEnd?.();
@@ -153,13 +167,15 @@ function _fallbackSpeechSynthesis(text, { onStart, onEnd, onError } = {}) {
   try {
     window.speechSynthesis.cancel();
     const utt = new SpeechSynthesisUtterance(text);
-    utt.lang = "fr-FR";
+    const isEnglish = String(language || "fr").toLowerCase().startsWith("en");
+    utt.lang = isEnglish ? "en-US" : "fr-FR";
     utt.rate = 1.0; utt.pitch = 1.0; utt.volume = 1.0;
     const voices = window.speechSynthesis.getVoices();
-    const fr = voices.find(v => v.lang.startsWith("fr") && /google|natural|amelie|thomas|pauline/i.test(v.name))
-      || voices.find(v => v.lang.startsWith("fr") && v.localService)
-      || voices.find(v => v.lang.startsWith("fr"));
-    if (fr) utt.voice = fr;
+    const wanted = isEnglish ? "en" : "fr";
+    const match = voices.find(v => v.lang.startsWith(wanted) && /google|natural|samantha|jenny|amelie|thomas|pauline/i.test(v.name))
+      || voices.find(v => v.lang.startsWith(wanted) && v.localService)
+      || voices.find(v => v.lang.startsWith(wanted));
+    if (match) utt.voice = match;
     utt.onstart = () => onStart?.();
     utt.onend = () => { currentUtt = null; if (!ttsAbort) onEnd?.(); };
     utt.onerror = () => { currentUtt = null; if (!ttsAbort) { onError?.("speechSynthesis error"); onEnd?.(); } };

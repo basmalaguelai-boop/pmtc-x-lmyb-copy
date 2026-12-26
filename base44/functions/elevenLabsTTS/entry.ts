@@ -15,7 +15,9 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { text, voice = "anatole" } = await req.json();
+    // `language` vient du réglage de traduction de l'application : quand l'élève
+    // traduit tout (interface + explications) en anglais, la voix parle anglais.
+    const { text, voice = "lea", language = "fr" } = await req.json();
     if (!text) {
       return Response.json({ error: 'Missing text' }, { status: 400 });
     }
@@ -25,7 +27,10 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Missing ELEVENLABS_API_KEY' }, { status: 500 });
     }
 
-    const voiceId = VOICES[voice] || VOICES.anatole;
+    const voiceId = VOICES[voice] || VOICES.lea;
+    // eleven_multilingual_v2 prononce aussi bien le français que l'anglais :
+    // c'est le texte (traduit ou non) qui décide de la langue parlée.
+    const isEnglish = String(language || "").toLowerCase().startsWith("en");
 
     // Safety-net cleanup: strip any remaining LaTeX delimiters and backslash
     // commands that the frontend cleaner might have missed.
@@ -50,6 +55,7 @@ Deno.serve(async (req) => {
       body: JSON.stringify({
         text: safeText,
         model_id: "eleven_multilingual_v2",
+        ...(isEnglish ? { language_code: "en" } : {}),
         voice_settings: {
           stability: 0.50,
           similarity_boost: 0.85,
