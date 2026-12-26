@@ -2,18 +2,16 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Link, useNavigate } from "react-router-dom";
-import { ArrowLeft, User, Languages, LogOut, Palette, Mail, ChevronRight, Check, ShoppingBag, Sparkles, HelpCircle, GraduationCap, ArrowLeftRight } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ArrowLeft, User, Languages, LogOut, Palette, Mail, ChevronRight, Check, ShoppingBag, GraduationCap, ArrowLeftRight } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import { useStudentProfile } from "@/hooks/useStudentProfile";
 import { base44 } from "@/api/base44Client";
 import { toFrenchLevel, toAmericanLevel } from "@/lib/schoolSystems";
 import { useLanguage } from "@/lib/LanguageContext";
 import { LANGUAGES } from "@/lib/translations";
-import OnboardingModal from "@/components/onboarding/OnboardingModal";
 import OnboardingExpress from "@/components/onboarding/OnboardingExpress";
-import TeamSection from "@/components/settings/TeamSection";
-import SchoolProfileCard from "@/components/settings/SchoolProfileCard";
+import { getProfileChoices } from "@/lib/profileChoices";
 
 function Section({ title, icon: Icon, color, children }) {
   return (
@@ -34,10 +32,8 @@ export default function Settings() {
   const { profile, refetch, updateProfileCache } = useStudentProfile();
   const { lang, setLang, scope, setScope, t } = useLanguage();
   const [showEditProfile, setShowEditProfile] = useState(false);
-  const [showOnboardingPreview, setShowOnboardingPreview] = useState(false);
   const [switching, setSwitching] = useState(false);
   const [switchingSave, setSwitchingSave] = useState(false);
-  const navigate = useNavigate();
   // Le système scolaire vient du profil et ne dépend pas de la langue de l'interface.
   const isAmerican = profile?.school_system === "american";
 
@@ -45,9 +41,18 @@ export default function Settings() {
   async function changeSystem(system) {
     if (!profile?.id || system === profile.school_system) { setSwitching(false); return; }
     const level = system === "american" ? toAmericanLevel(profile.level) : toFrenchLevel(profile.level);
+    // Les matières et spécialités absentes du nouveau système ou niveau ne sont pas conservées.
+    const next = getProfileChoices(system, level);
+    const patch = {
+      school_system: system,
+      level,
+      strong_subjects: (profile.strong_subjects || []).filter((s) => next.subjects.includes(s)),
+      weak_subjects: (profile.weak_subjects || []).filter((s) => next.subjects.includes(s)),
+      specialties: (profile.specialties || []).filter((s) => next.specialties.includes(s)),
+    };
     setSwitchingSave(true);
-    await base44.entities.StudentProfile.update(profile.id, { school_system: system, level });
-    updateProfileCache({ school_system: system, level });
+    await base44.entities.StudentProfile.update(profile.id, patch);
+    updateProfileCache(patch);
     setSwitchingSave(false);
     setSwitching(false);
   }
@@ -129,9 +134,6 @@ export default function Settings() {
           </p>
         </Section>
 
-        {/* Scolarité — classe, année, voie, spécialités et options du tuteur */}
-        {profile && <SchoolProfileCard profile={profile} onSaved={updateProfileCache} />}
-
         {/* Language — instant i18n via context */}
         <Section title={t("settings.language")} icon={Languages} color="#3B82F6">
           <p className="text-xs text-muted-foreground font-body mb-3">{t("settings.languageHint")}</p>
@@ -203,31 +205,9 @@ export default function Settings() {
             <LogOut className="w-4 h-4" /> {t("settings.changeAccount")}
           </button>
         </Section>
-
-        {/* À Propos de l'Équipe */}
-        <TeamSection />
       </div>
 
-      {/* Help & Tutorial */}
-      <Section title={t("settings.helpTitle")} icon={HelpCircle} color="#F59E0B">
-        <p className="text-xs text-muted-foreground font-body mb-3">{t("settings.helpDesc")}</p>
-        <button onClick={() => { sessionStorage.setItem("trigger_tour", "1"); navigate("/"); }}
-          className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-amber-50 border-2 border-amber-100 text-sm font-bold text-amber-600 hover:bg-amber-100 transition">
-          <HelpCircle className="w-4 h-4" /> {t("settings.helpButton")}
-        </button>
-      </Section>
-
-      {/* Preview Onboarding Express */}
-      <Section title={t("settings.onboardingTitle")} icon={Sparkles} color="#F59E0B">
-        <p className="text-xs text-muted-foreground font-body mb-3">{t("settings.onboardingDesc")}</p>
-        <button onClick={() => setShowOnboardingPreview(true)}
-          className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-amber-50 border-2 border-amber-100 text-sm font-bold text-amber-600 hover:bg-amber-100 transition">
-          <Sparkles className="w-4 h-4" /> {t("settings.onboardingButton")}
-        </button>
-      </Section>
-
-      {showEditProfile && <OnboardingModal existingProfile={profile} onComplete={() => { setShowEditProfile(false); refetch(); }} />}
-      {showOnboardingPreview && <OnboardingExpress onComplete={() => setShowOnboardingPreview(false)} />}
+      {showEditProfile && <OnboardingExpress existingProfile={profile} onComplete={() => { setShowEditProfile(false); refetch(); }} />}
     </div>
   );
 }

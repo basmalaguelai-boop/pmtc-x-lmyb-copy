@@ -1,5 +1,6 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { X } from "lucide-react";
+import { CONTRIBUTORS } from "@/lib/contributors";
 
 // ── Équipe PMTC — les fondatrices ──
 const TEAM = [
@@ -129,6 +130,37 @@ export default function MerciModal({ open, onClose }) {
                     <p className="text-xs text-[#1A2121]/70 font-body mt-3 leading-relaxed">{m.desc}</p>
                   </motion.div>
                 ))}
+              </div>
+
+              {/* ── Contributeurs au projet ── */}
+              <div className="pt-5 mt-5 border-t border-border/50">
+                <p className="font-heading text-[11px] font-bold uppercase tracking-[0.2em] text-[#1A2121]/60 mb-3">
+                  Ils ont contribué au projet
+                </p>
+                {CONTRIBUTORS.length === 0 ? (
+                  <p className="text-xs font-body text-muted-foreground italic">
+                    La liste des contributeurs sera complétée prochainement.
+                  </p>
+                ) : (
+                  <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {CONTRIBUTORS.map((c) => (
+                      <li
+                        key={c.name}
+                        className="flex items-center gap-2 rounded-xl border px-3 py-2"
+                        style={{ background: "#FBF7F2", borderColor: "#EB517640" }}
+                      >
+                        <span
+                          className="w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold text-white flex-shrink-0"
+                          style={{ background: "linear-gradient(135deg, #EB5176, #6366F1)" }}
+                        >
+                          {initials(c.name)}
+                        </span>
+                        <span className="text-xs font-bold text-[#1A2121]">{c.name}</span>
+                        {c.role && <span className="text-[10px] text-[#1A2121]/60 font-body ml-auto">{c.role}</span>}
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
 
               {/* ── Citation finale ── */}

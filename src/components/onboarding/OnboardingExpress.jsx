@@ -12,8 +12,10 @@ import StepLevel from "./StepLevel";
 import StepSubjects from "./StepSubjects";
 import StepLearningMethod from "./StepLearningMethod";
 import StepRevisionAttitude from "./StepRevisionAttitude";
+import StepSpecialties from "./StepSpecialties";
 import StepTheme from "./StepTheme";
-import { ChevronRight, ChevronLeft, Sparkles, Check } from "lucide-react";
+import { getProfileChoices } from "@/lib/profileChoices";
+import { ChevronRight, ChevronLeft, Sparkles, Check, X } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import LegalModal from "@/components/layout/LegalModal";
 
@@ -81,25 +83,42 @@ const TEXTS = {
   },
 };
 
-export default function OnboardingExpress({ onComplete }) {
+export default function OnboardingExpress({ onComplete, existingProfile }) {
   const { celebrate } = useCelebration();
   const { setLang, setScope } = useLanguage();
-  const [schoolSystem, setSchoolSystem] = useState("");
+  const isEdit = !!existingProfile;
+  const initialSystem = existingProfile?.school_system || "french";
+  const [schoolSystem, setSchoolSystem] = useState(existingProfile?.school_system || "");
   // Système déjà enregistré dans le profil → verrouillé (jamais redemandé, jamais modifié).
-  const [lockedSystem, setLockedSystem] = useState(null);
-  const [phase, setPhase] = useState("schoolSystem");
+  const [lockedSystem, setLockedSystem] = useState(existingProfile?.school_system || null);
+  const [phase, setPhase] = useState(isEdit ? "step1" : "schoolSystem");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [firstName, setFirstName] = useState("");
-  const [level, setLevel] = useState("");
-  const [subjects, setSubjects] = useState({});
-  const [learningMethod, setLearningMethod] = useState("");
-  const [revisionAttitude, setRevisionAttitude] = useState("");
+  const [level, setLevel] = useState(existingProfile?.level || "");
+  const [subjects, setSubjects] = useState(() => {
+    const init = {};
+    (existingProfile?.strong_subjects || []).forEach((s) => { init[s] = "strong"; });
+    (existingProfile?.weak_subjects || []).forEach((s) => { init[s] = "weak"; });
+    return init;
+  });
+  const [specialties, setSpecialties] = useState(existingProfile?.specialties || []);
+  const [learningMethod, setLearningMethod] = useState(
+    () => Object.keys(TEXTS[initialSystem].learningLabels).find(
+      (k) => TEXTS[initialSystem].learningLabels[k] === existingProfile?.learning_style
+    ) || ""
+  );
+  const [revisionAttitude, setRevisionAttitude] = useState(
+    () => Object.keys(TEXTS[initialSystem].revisionLabels).find(
+      (k) => TEXTS[initialSystem].revisionLabels[k] === existingProfile?.session_preference
+    ) || ""
+  );
   const [theme, setTheme] = useState(() => localStorage.getItem("visual_theme") || "default");
   const [legalConsent, setLegalConsent] = useState(false);
   const [legalModal, setLegalModal] = useState(null);
 
   useEffect(() => {
+    if (isEdit) return;
     (async () => {
       try {
         const u = await base44.auth.me();
@@ -121,6 +140,16 @@ export default function OnboardingExpress({ onComplete }) {
   const sys = schoolSystem || "french";
   const L = TEXTS[sys];
   const STEPS = STEPS_BY_SYSTEM[sys];
+  const choices = getProfileChoices(sys, level);
+
+  // Les matières et spécialités proposées dépendent du niveau : on retire celles
+  // qui ne correspondent plus dès que l'élève change de classe.
+  function chooseLevel(nextLevel) {
+    setLevel(nextLevel);
+    const next = getProfileChoices(sys, nextLevel);
+    setSubjects((prev) => Object.fromEntries(Object.entries(prev).filter(([k]) => next.subjects.includes(k))));
+    setSpecialties((prev) => prev.filter((s) => next.specialties.includes(s)));
+  }
 
   const stepIndex = phase === "step1" ? 0 : phase === "step2" ? 1 : phase === "step3" ? 2 : phase === "step4" ? 3 : phase === "step5" ? 4 : -1;
   const progress = phase === "done" ? 100 : stepIndex >= 0 ? ((stepIndex + 1) / 5) * 100 : 0;
@@ -143,7 +172,7 @@ export default function OnboardingExpress({ onComplete }) {
     if (phase === "step2") return Object.keys(subjects).length > 0;
     if (phase === "step3") return !!learningMethod;
     if (phase === "step4") return !!revisionAttitude;
-    if (phase === "step5") return !!theme && legalConsent;
+    if (phase === "step5") return !!theme && (isEdit || legalConsent);
     return true;
   }
 
@@ -172,21 +201,28 @@ export default function OnboardingExpress({ onComplete }) {
     try {
       const user = await base44.auth.me();
       const parts = (user?.full_name || "").trim().split(" ");
-      const first_name = parts[0] || (sys === "french" ? "Élève" : "Student");
-      const last_name = parts.slice(1).join(" ") || "";
+      const first_name = isEdit
+        ? (existingProfile?.first_name || parts[0] || (sys === "french" ? "Élève" : "Student"))
+        : (parts[0] || (sys === "french" ? "Élève" : "Student"));
+      const last_name = isEdit ? (existingProfile?.last_name || "") : (parts.slice(1).join(" ") || "");
       const strong_subjects = Object.entries(subjects).filter(([, v]) => v === "strong").map(([k]) => k);
       const weak_subjects = Object.entries(subjects).filter(([, v]) => v === "weak").map(([k]) => k);
       const payload = {
-        school_system: lockedSystem || schoolSystem,
+        school_system: lockedSystem || schoolSystem || "french",
         first_name, last_name, level, strong_subjects, weak_subjects,
+        specialties,
         learning_style: L.learningLabels[learningMethod] || learningMethod,
         session_preference: L.revisionLabels[revisionAttitude] || revisionAttitude,
         onboarding_completed: true,
       };
 
-      const existing = await base44.entities.StudentProfile.filter({ created_by_id: user.id });
-      if (existing?.length > 0) await base44.entities.StudentProfile.update(existing[0].id, payload);
-      else await base44.entities.StudentProfile.create(payload);
+      if (isEdit && existingProfile?.id) {
+        await base44.entities.StudentProfile.update(existingProfile.id, payload);
+      } else {
+        const existing = await base44.entities.StudentProfile.filter({ created_by_id: user.id });
+        if (existing?.length > 0) await base44.entities.StudentProfile.update(existing[0].id, payload);
+        else await base44.entities.StudentProfile.create(payload);
+      }
 
       const root = document.documentElement;
       if (theme === "dark") root.classList.add("dark");
@@ -206,6 +242,12 @@ export default function OnboardingExpress({ onComplete }) {
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-background overflow-y-auto py-6 px-4">
       <div className="w-full max-w-lg">
+        {isEdit && (
+          <button onClick={() => onComplete()} aria-label="Fermer"
+            className="ml-auto mb-2 w-10 h-10 rounded-xl bg-card border border-border shadow-sm flex items-center justify-center text-muted-foreground hover:scale-105 transition">
+            <X className="w-4 h-4" strokeWidth={2.5} />
+          </button>
+        )}
         {/* Stepper — visible during steps */}
         {stepIndex >= 0 && (
           <div className="mb-4">
@@ -282,14 +324,19 @@ export default function OnboardingExpress({ onComplete }) {
           {phase === "step1" && (
             <motion.div key="step1" initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }}
               className="bg-card rounded-3xl shadow-2xl border border-border p-6">
-              <StepLevel value={level} onChange={setLevel} system={sys} />
+              <StepLevel value={level} onChange={chooseLevel} system={sys} />
             </motion.div>
           )}
 
           {phase === "step2" && (
             <motion.div key="step2" initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }}
               className="bg-card rounded-3xl shadow-2xl border border-border p-6">
-              <StepSubjects value={subjects} onChange={setSubjects} system={sys} />
+              <StepSubjects value={subjects} onChange={setSubjects} system={sys} subjects={choices.subjects} level={level} />
+              {choices.specialties.length > 0 && (
+                <div className="mt-6">
+                  <StepSpecialties options={choices.specialties} value={specialties} onChange={setSpecialties} system={sys} />
+                </div>
+              )}
             </motion.div>
           )}
 
@@ -311,7 +358,7 @@ export default function OnboardingExpress({ onComplete }) {
             <motion.div key="step5" initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }}
               className="bg-card rounded-3xl shadow-2xl border border-border p-6">
               <StepTheme value={theme} onChange={setTheme} system={sys} />
-              <div className="mt-5 pt-4 border-t border-border">
+              <div className={isEdit ? "hidden" : "mt-5 pt-4 border-t border-border"}>
                 <label className="flex items-start gap-3 cursor-pointer">
                   <Checkbox
                     checked={legalConsent}
@@ -345,9 +392,11 @@ export default function OnboardingExpress({ onComplete }) {
         {/* Navigation */}
         {stepIndex >= 0 && phase !== "done" && (
           <div className="flex items-center justify-between gap-3 mt-4">
-            <button onClick={back} className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl border-2 border-border text-muted-foreground hover:bg-muted text-sm font-bold transition">
-              <ChevronLeft className="w-4 h-4" /> {L.back}
-            </button>
+            {!(isEdit && phase === "step1") ? (
+              <button onClick={back} className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl border-2 border-border text-muted-foreground hover:bg-muted text-sm font-bold transition">
+                <ChevronLeft className="w-4 h-4" /> {L.back}
+              </button>
+            ) : <span />}
             {phase === "step5" ? (
               <button onClick={next} disabled={saving || !canProceed()}
                 className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-primary text-primary-foreground font-heading font-bold text-sm shadow-lg disabled:opacity-50 transition">

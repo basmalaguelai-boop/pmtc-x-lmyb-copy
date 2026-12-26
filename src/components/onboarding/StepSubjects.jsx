@@ -23,9 +23,9 @@ const TEXTS = {
   },
 };
 
-export default function StepSubjects({ value, onChange, system = "french" }) {
+export default function StepSubjects({ value, onChange, system = "french", subjects, level }) {
   const sys = system || "french";
-  const SUBJECTS = SUBJECTS_BY_SYSTEM[sys];
+  const SUBJECTS = subjects?.length ? subjects : SUBJECTS_BY_SYSTEM[sys];
   const L = TEXTS[sys];
 
   function cycle(subject) {
@@ -40,6 +40,11 @@ export default function StepSubjects({ value, onChange, system = "french" }) {
   return (
     <div>
       <h2 className="font-heading text-xl font-bold text-foreground mb-1">{L.title}</h2>
+      {level && (
+        <p className="text-xs font-bold text-primary mb-1">
+          {sys === "french" ? `Matières de ${level}` : `${level} subjects`}
+        </p>
+      )}
       <p className="text-sm text-muted-foreground font-body mb-1">
         {sys === "french" ? "Tape une matière pour la marquer : " : "Tap a subject to mark it: "}
         <span className="text-amber-500 font-bold">{L.weakName}</span>

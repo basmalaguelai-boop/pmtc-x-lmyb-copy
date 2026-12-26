@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { GraduationCap, BookOpen, Dices, CalendarDays, Library, Home as HomeIcon, FlaskConical, Calculator, Code2, Sparkles, ArrowRight, Settings as SettingsIcon, HelpCircle, MessageCircle } from "lucide-react";
+import { GraduationCap, BookOpen, Dices, CalendarDays, Library, Home as HomeIcon, FlaskConical, Calculator, Code2, Settings as SettingsIcon, HelpCircle, MessageCircle } from "lucide-react";
 import { useLanguage } from "@/lib/LanguageContext";
 import { useStudentProfile } from "@/hooks/useStudentProfile";
 import { useBrainState } from "@/hooks/useBrainState";
@@ -83,7 +83,7 @@ export default function Home() {
             className="w-11 h-11 rounded-xl bg-card border border-border shadow-sm flex items-center justify-center transition hover:scale-105 active:scale-95">
             <HelpCircle className="w-5 h-5 text-muted-foreground" strokeWidth={2.25} />
           </button>
-          <SoundToggle />
+          <SoundToggle size="lg" />
           <Link to="/settings" aria-label="Ouvrir les paramètres">
             <motion.div whileHover={{ rotate: 90, scale: 1.05 }} whileTap={{ scale: 0.95 }}
               className="w-11 h-11 rounded-xl bg-card border border-border shadow-sm flex items-center justify-center transition">
@@ -179,18 +179,14 @@ export default function Home() {
         </div>
 
         {/* Quick access — big playful gradient buttons */}
-        <div className="flex items-center gap-2 mb-3">
-          <Sparkles className="w-4 h-4 text-primary" />
-          <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{t("home.quickAccess")}</p>
-        </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-4" data-tour="quickaccess">
           {NAV_ITEMS.map((item, i) => (
-            <motion.div key={item.path} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.3 + i * 0.05 }}>
-              <Link to={item.path} aria-label={t(item.key)}>
+            <motion.div key={item.path} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.3 + i * 0.05 }} className="h-full">
+              <Link to={item.path} aria-label={t(item.key)} className="block h-full">
                 <motion.div whileHover={{ y: -4, scale: 1.04 }} whileTap={{ scale: 0.96 }}
-                  className={`flex items-center gap-2.5 p-3.5 rounded-2xl bg-gradient-to-br ${item.gradient} text-white shadow-lg border-2 border-white/40 min-h-[44px]`}>
+                  className={`flex flex-col items-center justify-center gap-1.5 px-2 py-3 rounded-2xl bg-gradient-to-br ${item.gradient} text-white text-center shadow-lg border-2 border-white/40 h-full min-h-[92px]`}>
                   <item.icon className="w-5 h-5 flex-shrink-0" strokeWidth={2.5} aria-hidden="true" />
-                  <span className="text-sm font-heading font-bold leading-tight">{t(item.key)}</span>
+                  <span className="text-xs font-heading font-bold leading-tight">{t(item.key)}</span>
                 </motion.div>
               </Link>
             </motion.div>
