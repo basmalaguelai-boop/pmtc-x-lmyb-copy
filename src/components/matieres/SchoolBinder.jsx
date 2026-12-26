@@ -10,12 +10,14 @@ import BinderRings from "./binder/BinderRings";
 import BinderTabs from "./binder/BinderTabs";
 import BinderLeftPage from "./binder/BinderLeftPage";
 import BinderRightPage from "./binder/BinderRightPage";
+import EssayStudioBinder from "./binder/EssayStudioBinder";
 
 export default function SchoolBinder({ subjects, globalLevel, onLevelChange, onOpenSubject, onOpenFrancaisSub }) {
   const navigate = useNavigate();
   const { profile } = useStudentProfile();
   const [isOpen, setIsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [essayOpen, setEssayOpen] = useState(false);
 
   useEffect(() => {
     if (activeIndex >= subjects.length) setActiveIndex(0);
@@ -36,6 +38,12 @@ export default function SchoolBinder({ subjects, globalLevel, onLevelChange, onO
 
   function selectTab(i) {
     setActiveIndex(i);
+    setEssayOpen(false);
+    setIsOpen(true);
+  }
+
+  function openEssayStudio() {
+    setEssayOpen(true);
     setIsOpen(true);
   }
 
@@ -59,13 +67,19 @@ export default function SchoolBinder({ subjects, globalLevel, onLevelChange, onO
           transition={{ duration: 0.4, delay: isOpen ? 0.2 : 0 }}
           style={{ pointerEvents: isOpen ? "auto" : "none", boxShadow: DESK_SHADOW, background: "#f3e8dc", padding: 4 }}
         >
-          <BinderLeftPage subject={subject} totalChapters={totalChapters} onClose={() => setIsOpen(false)} />
-          <div className="hidden sm:block w-px shrink-0" style={{ background: "linear-gradient(to bottom, transparent, rgba(120,80,60,0.25), transparent)" }} />
-          <BinderRightPage
-            subject={subject} tree={tree} levelData={levelData} globalLevel={globalLevel}
-            onItem={handleItem} onOpenSubject={onOpenSubject} onOpenFrancaisSub={onOpenFrancaisSub}
-            onClose={() => setIsOpen(false)}
-          />
+          {essayOpen ? (
+            <EssayStudioBinder onClose={() => setEssayOpen(false)} />
+          ) : (
+            <>
+              <BinderLeftPage subject={subject} totalChapters={totalChapters} onClose={() => setIsOpen(false)} />
+              <div className="hidden sm:block w-px shrink-0" style={{ background: "linear-gradient(to bottom, transparent, rgba(120,80,60,0.25), transparent)" }} />
+              <BinderRightPage
+                subject={subject} tree={tree} levelData={levelData} globalLevel={globalLevel}
+                onItem={handleItem} onOpenSubject={onOpenSubject} onOpenFrancaisSub={onOpenFrancaisSub}
+                onClose={() => setIsOpen(false)}
+              />
+            </>
+          )}
           <div className="hidden sm:block"><BinderRings /></div>
         </motion.div>
 
@@ -73,7 +87,10 @@ export default function SchoolBinder({ subjects, globalLevel, onLevelChange, onO
         <BinderCover isOpen={isOpen} globalLevel={globalLevel} onLevelChange={onLevelChange} onOpen={() => setIsOpen(true)} />
       </div>
 
-      <BinderTabs subjects={subjects} activeIndex={activeIndex} isOpen={isOpen} onSelect={selectTab} />
+      <BinderTabs
+        subjects={subjects} activeIndex={activeIndex} isOpen={isOpen} onSelect={selectTab}
+        essayActive={isOpen && essayOpen} onSelectEssay={openEssayStudio}
+      />
     </div>
   );
 }

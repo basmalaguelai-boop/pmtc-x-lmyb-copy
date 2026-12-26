@@ -4,6 +4,7 @@ import { NOISE, PAPER, RULED } from "@/lib/binderTextures";
 import { getUSSubjectChapters } from "@/lib/matieresData";
 import { STUDIOS } from "@/lib/subjectStudios";
 import { useLanguage } from "@/lib/LanguageContext";
+import BinderSectionInternationale from "./BinderSectionInternationale";
 
 // Page droite : papier ligné, chapitres en blocs épurés.
 export default function BinderRightPage({ subject, tree, levelData, globalLevel, onItem, onOpenSubject, onOpenFrancaisSub, onClose }) {
@@ -41,19 +42,8 @@ export default function BinderRightPage({ subject, tree, levelData, globalLevel,
               </div>
             )}
 
-            {/* Option linguistique (Section Internationale) */}
-            {subject.option && (
-              <div className="pt-10 text-center">
-                <p className="font-patrick text-lg text-slate-500 mb-4 px-4">{subject.description}</p>
-                <button
-                  onClick={() => onOpenSubject(subject)}
-                  className="px-6 py-3 rounded-full font-patrick text-lg text-white"
-                  style={{ background: subject.color, boxShadow: `0 6px 14px ${subject.color}40` }}
-                >
-                  Découvrir la Section Internationale →
-                </button>
-              </div>
-            )}
+            {/* Option linguistique (Section Internationale) — le contenu est dans le classeur */}
+            {subject.option && <BinderSectionInternationale onOpenSubject={onOpenSubject} />}
 
             {/* Matière avec atelier (Sciences de l'ingénieur, Anglais — Literature) : les trois entrées */}
             {STUDIOS[subject.id] && (

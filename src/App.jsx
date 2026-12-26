@@ -41,7 +41,6 @@ import BookStudyDashboard from './pages/BookStudyDashboard';
 import MethodoPage from './pages/MethodoPage';
 import LexiquePage from './pages/LexiquePage';
 import MatieresPage from './pages/MatieresPage';
-import EssayStudioPage from './pages/EssayStudioPage';
 import HistoireGeoPage from './pages/HistoireGeoPage';
 import OutilsPage from './pages/OutilsPage';
 import MonCerveauRoom from './pages/MonCerveauRoom';
@@ -165,7 +164,6 @@ const AuthenticatedApp = () => {
         <Route path="/bd" element={<BDPage />} />
         <Route path="/lexique" element={<LexiquePage />} />
         <Route path="/matieres" element={<MatieresPage />} />
-        <Route path="/essay-studio" element={<EssayStudioPage />} />
         <Route path="/hist-geo-emc" element={<HistoireGeoPage />} />
         <Route path="/outils" element={<OutilsPage />} />
         <Route path="/mon-cerveau" element={<MonCerveauRoom />} />
