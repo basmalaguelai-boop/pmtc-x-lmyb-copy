@@ -42,7 +42,7 @@ export default function LabRecapSheet({ title, accentColor = "#8b5cf6", objectif
             {formules.map((f, i) => (
               <div key={i} className="flex items-center gap-3 pb-2 border-b border-amber-100 last:border-0">
                 <span className="font-code text-base font-bold text-slate-800"><MathText>{f.formula}</MathText></span>
-                <span className="text-xs text-slate-500 font-body">— {f.meaning}</span>
+                <span className="text-xs text-slate-500 font-body">— <MathText>{f.meaning}</MathText></span>
               </div>
             ))}
           </div>

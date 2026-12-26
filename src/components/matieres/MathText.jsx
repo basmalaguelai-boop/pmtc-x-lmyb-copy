@@ -8,7 +8,7 @@ import { repairLatex } from "@/lib/latexRepair";
  * The LLM often returns commands like \frac{4}{32} or \sum_{i=1}^{n}
  * without surrounding $...$, so KaTeX never picks them up.
  */
-export function preprocessLatex(text) {
+export function preprocessLatex(text, { escapeMath = true } = {}) {
   // Repair JSON-escaped LaTeX commands where \t, \f, \n, \r, \b
   // were interpreted as control characters by JSON.parse.
   // e.g. LLM returns "\times" in JSON → JSON.parse turns \t → tab → "⟨tab⟩imes"
@@ -42,10 +42,11 @@ export function preprocessLatex(text) {
 
   return segments
     .map((seg, i) => {
-      // Formule déjà délimitée : on neutralise _ et * (sinon le Markdown les lit
-      // comme italique/gras, coupe la formule en morceaux et le LaTeX brut
-      // s'affiche — ex. « $$[A]_{0} … [A]_{100}$$ »).
-      if (i % 2 === 1) return seg.replace(/([_*])/g, "\\$1");
+      // Formule déjà délimitée : dans un rendu Markdown, on neutralise _ et *
+      // (sinon le Markdown les lit comme italique/gras et coupe la formule).
+      // MathText rend KaTeX directement, sans Markdown : y échapper les indices
+      // affichait un underscore littéral (« x_1 ») au lieu de x₁.
+      if (i % 2 === 1) return escapeMath ? seg.replace(/([_*])/g, "\\$1") : seg;
       // Even index: plain text — convert * to \times, then wrap bare LaTeX
       let converted = seg.replace(/(\w|\d)\s*\*\s*(\w|\d|\()/g, "$1 \\times $2");
       // Wrap math-looking atoms (subscripts, superscripts, products) so KaTeX renders them
@@ -105,7 +106,7 @@ function renderTextWithMarkdown(text) {
 export default function MathText({ children, className = "", block = false }) {
   if (typeof children !== "string") return <span className={className}>{children}</span>;
 
-  const text = preprocessLatex(children);
+  const text = preprocessLatex(children, { escapeMath: false });
   const parts = [];
   const regex = /(\$\$[\s\S]*?\$\$|\$[^$]*?\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\))/g;
   let lastIndex = 0;

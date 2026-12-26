@@ -20,10 +20,15 @@ const MATH_RE = /(\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\$[^$\n]*?\$|\\\([\s\S]*?\\\
 
 // Retire les délimiteurs d'un segment de formule ($, $$, \(, \[).
 function unwrap(raw) {
-  if (raw.startsWith("$$")) return raw.slice(2, -2).trim();
-  if (raw.startsWith("\\[")) return raw.slice(2, -2).trim();
-  if (raw.startsWith("\\(")) return raw.slice(2, -2).trim();
-  return raw.slice(1, -1).trim();
+  let s;
+  if (raw.startsWith("$$")) s = raw.slice(2, -2);
+  else if (raw.startsWith("\\[")) s = raw.slice(2, -2);
+  else if (raw.startsWith("\\(")) s = raw.slice(2, -2);
+  else s = raw.slice(1, -1);
+  // Les indices sont échappés en amont (preprocessLatex) pour que le Markdown
+  // ne les lise pas comme de l'italique : on rend à KaTeX le vrai underscore,
+  // sinon il affiche un « _ » littéral au lieu d'un indice (x_1 au lieu de x₁).
+  return s.replace(/\\_/g, "_").replace(/\\\*/g, "*").trim();
 }
 
 // Découpe le texte d'un nœud en [texte, formule, texte…]. null si aucune formule.

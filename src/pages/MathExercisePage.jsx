@@ -279,8 +279,8 @@ Réponds en JSON:`;
                 <div className="space-y-2">
                   {course.formulas.map((f, i) => (
                     <div key={i} className="p-3 rounded-xl bg-blue-50 border border-blue-100">
-                      <p className="font-code text-base font-bold text-slate-800"><MathText>{f.formula}</MathText></p>
-                      <p className="text-xs text-slate-500 font-body mt-1">{f.meaning}</p>
+                      <p className="text-base font-bold text-slate-800"><MathText>{f.formula}</MathText></p>
+                      <p className="text-xs text-slate-500 font-body mt-1"><MathText>{f.meaning}</MathText></p>
                     </div>
                   ))}
                 </div>
