@@ -3,15 +3,12 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { ArrowLeft, User, Languages, LogOut, Palette, Mail, ChevronRight, Check, ShoppingBag, GraduationCap, ArrowLeftRight } from "lucide-react";
+import { ArrowLeft, User, Languages, LogOut, Palette, Mail, ChevronRight, Check, ShoppingBag } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import { useStudentProfile } from "@/hooks/useStudentProfile";
-import { base44 } from "@/api/base44Client";
-import { toFrenchLevel, toAmericanLevel } from "@/lib/schoolSystems";
 import { useLanguage } from "@/lib/LanguageContext";
 import { LANGUAGES } from "@/lib/translations";
 import OnboardingExpress from "@/components/onboarding/OnboardingExpress";
-import { getProfileChoices } from "@/lib/profileChoices";
 
 function Section({ title, icon: Icon, color, children }) {
   return (
@@ -29,33 +26,9 @@ function Section({ title, icon: Icon, color, children }) {
 
 export default function Settings() {
   const { user, logout } = useAuth();
-  const { profile, refetch, updateProfileCache } = useStudentProfile();
+  const { profile, refetch } = useStudentProfile();
   const { lang, setLang, scope, setScope, t } = useLanguage();
   const [showEditProfile, setShowEditProfile] = useState(false);
-  const [switching, setSwitching] = useState(false);
-  const [switchingSave, setSwitchingSave] = useState(false);
-  // Le système scolaire vient du profil et ne dépend pas de la langue de l'interface.
-  const isAmerican = profile?.school_system === "american";
-
-  // Bascule de système : le niveau est converti (6ème ↔ Grade 6) pour rester valide.
-  async function changeSystem(system) {
-    if (!profile?.id || system === profile.school_system) { setSwitching(false); return; }
-    const level = system === "american" ? toAmericanLevel(profile.level) : toFrenchLevel(profile.level);
-    // Les matières et spécialités absentes du nouveau système ou niveau ne sont pas conservées.
-    const next = getProfileChoices(system, level, profile.specialties || []);
-    const patch = {
-      school_system: system,
-      level,
-      strong_subjects: (profile.strong_subjects || []).filter((s) => next.subjects.includes(s)),
-      weak_subjects: (profile.weak_subjects || []).filter((s) => next.subjects.includes(s)),
-      specialties: (profile.specialties || []).filter((s) => next.specialties.includes(s)),
-    };
-    setSwitchingSave(true);
-    await base44.entities.StudentProfile.update(profile.id, patch);
-    updateProfileCache(patch);
-    setSwitchingSave(false);
-    setSwitching(false);
-  }
 
   return (
     <div className="min-h-full p-6 lg:p-10 bg-background">
@@ -83,55 +56,6 @@ export default function Settings() {
           <button onClick={() => setShowEditProfile(true)} className="w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-violet-50 border-2 border-violet-100 text-sm font-bold text-violet-600 hover:bg-violet-100 transition">
             {t("settings.editProfile")} <ChevronRight className="w-4 h-4" />
           </button>
-        </Section>
-
-        {/* School system — locked at signup, independent from the interface language */}
-        <Section title={lang === "en" ? "School system" : "Système scolaire"} icon={GraduationCap} color="#8B5CF6">
-          <div className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-violet-50 border-2 border-violet-100 mb-3">
-            <span className="text-2xl">{isAmerican ? "🇺🇸" : "🇫🇷"}</span>
-            <div className="flex-1 min-w-0">
-              <p className="font-heading font-bold text-sm text-foreground">{isAmerican ? "American system" : "Système français"}</p>
-              {profile?.level && <p className="text-xs text-muted-foreground font-body">{profile.level}</p>}
-            </div>
-            <button
-              onClick={() => setSwitching((v) => !v)}
-              className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white border border-violet-300 text-[11px] font-bold text-violet-600 shrink-0 hover:bg-violet-100 transition"
-            >
-              <ArrowLeftRight className="w-3 h-3" /> {lang === "en" ? "Change" : "Changer"}
-            </button>
-          </div>
-
-          {switching && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3">
-              {[
-                { id: "french", flag: "🇫🇷", label: lang === "en" ? "French system" : "Système français", sub: "6ème → Terminale" },
-                { id: "american", flag: "🇺🇸", label: lang === "en" ? "American system" : "Système américain", sub: "Grade 6 → Grade 12" },
-              ].map((s) => {
-                const active = profile?.school_system === s.id;
-                return (
-                  <button
-                    key={s.id}
-                    onClick={() => changeSystem(s.id)}
-                    disabled={switchingSave || active}
-                    className={`flex items-center gap-2 px-3 py-2.5 rounded-2xl border-2 text-left transition disabled:opacity-60 ${active ? "bg-violet-500 border-violet-600 text-white" : "bg-card border-border text-foreground hover:border-violet-300"}`}
-                  >
-                    <span className="text-lg">{s.flag}</span>
-                    <span className="min-w-0">
-                      <span className="block text-xs font-bold truncate">{s.label}</span>
-                      <span className={`block text-[10px] font-body ${active ? "text-white/80" : "text-muted-foreground"}`}>{s.sub}</span>
-                    </span>
-                    {active && <Check className="w-3.5 h-3.5 ml-auto shrink-0" />}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-
-          <p className="text-[11px] text-muted-foreground font-body">
-            {lang === "en"
-              ? "Switching converts your level (6ème ↔ Grade 6). Levels, subjects and curriculum follow the new system, whatever the interface language."
-              : "Changer de système convertit ton niveau (6ème ↔ Grade 6). Les niveaux, matières et programmes suivent ensuite le nouveau système, quelle que soit la langue de l'interface."}
-          </p>
         </Section>
 
         {/* Language — instant i18n via context */}

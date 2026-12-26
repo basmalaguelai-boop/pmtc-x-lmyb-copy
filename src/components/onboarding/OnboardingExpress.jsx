@@ -17,6 +17,7 @@ import StepGoals from "./StepGoals";
 import StepRevisionAttitude from "./StepRevisionAttitude";
 import StepTheme from "./StepTheme";
 import { getProfileChoices, getGoalOptions, normalizeSpecialties } from "@/lib/profileChoices";
+import { toAmericanLevel, toFrenchLevel } from "@/lib/schoolSystems";
 import { ChevronRight, ChevronLeft, Sparkles, Check, X } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import LegalModal from "@/components/layout/LegalModal";
@@ -88,7 +89,8 @@ export default function OnboardingExpress({ onComplete, existingProfile }) {
   const [schoolSystem, setSchoolSystem] = useState(existingProfile?.school_system || "");
   // Système déjà enregistré dans le profil → verrouillé (jamais redemandé, jamais modifié).
   const [lockedSystem, setLockedSystem] = useState(existingProfile?.school_system || null);
-  const [phase, setPhase] = useState(isEdit ? "level" : "schoolSystem");
+  // Le système scolaire fait partie du questionnaire, y compris pour « Modifier mon profil ».
+  const [phase, setPhase] = useState("schoolSystem");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [firstName, setFirstName] = useState("");
@@ -198,7 +200,8 @@ export default function OnboardingExpress({ onComplete, existingProfile }) {
   }
 
   function next() {
-    if (phase === "schoolSystem") { setPhase("welcome"); return; }
+    // En modification, le système mène directement au niveau (pas d'écran de bienvenue).
+    if (phase === "schoolSystem") { setPhase(isEdit ? stepKeys[0] : "welcome"); return; }
     if (phase === "welcome") { setPhase(stepKeys[0]); return; }
     const i = stepKeys.indexOf(phase);
     if (i >= 0 && i < stepKeys.length - 1) setPhase(stepKeys[i + 1]);
@@ -209,19 +212,31 @@ export default function OnboardingExpress({ onComplete, existingProfile }) {
     if (phase === "welcome") { if (!lockedSystem) setPhase("schoolSystem"); return; }
     const i = stepKeys.indexOf(phase);
     if (i > 0) setPhase(stepKeys[i - 1]);
-    else if (i === 0) setPhase("welcome");
+    else if (i === 0) setPhase(isEdit ? "schoolSystem" : "welcome");
   }
 
   function chooseSchoolSystem(newSystem) {
     if (newSystem === schoolSystem) return;
     if (lockedSystem) return;
-    if (newSystem === "french") { setLang("fr"); setScope("interface"); }
-    else { setLang("en"); setScope("all"); }
     setSchoolSystem(newSystem);
-    // Reset system-dependent fields.
-    setLevel("");
-    setSubjects({});
-    setSpecialties([]);
+    if (!isEdit) {
+      if (newSystem === "french") { setLang("fr"); setScope("interface"); }
+      else { setLang("en"); setScope("all"); }
+    }
+    if (isEdit) {
+      // Le niveau est converti (6ème ↔ Grade 6) et les choix absents du nouveau
+      // système ou niveau ne sont pas conservés.
+      const nextLevel = newSystem === "american" ? toAmericanLevel(level) : toFrenchLevel(level);
+      const allowed = getProfileChoices(newSystem, nextLevel, specialties);
+      setLevel(nextLevel);
+      setSpecialties((specialties || []).filter((s) => allowed.specialties.includes(s)));
+      setSubjects((prev) => Object.fromEntries(Object.entries(prev).filter(([k]) => allowed.subjects.includes(k))));
+      setGoals((prev) => prev.filter((g) => getGoalOptions(newSystem, nextLevel).includes(g)));
+    } else {
+      setLevel("");
+      setSubjects({});
+      setSpecialties([]);
+    }
     setError("");
   }
 
@@ -238,7 +253,7 @@ export default function OnboardingExpress({ onComplete, existingProfile }) {
       const strong_subjects = Object.entries(subjects).filter(([, v]) => v === "strong").map(([k]) => k);
       const weak_subjects = Object.entries(subjects).filter(([, v]) => v === "weak").map(([k]) => k);
       const payload = {
-        school_system: lockedSystem || schoolSystem || "french",
+        school_system: schoolSystem || "french",
         first_name, last_name, level, strong_subjects, weak_subjects,
         specialties,
         learning_style: learningMethods.map((id) => L.learningLabels[id]).filter(Boolean).join(", "),
@@ -442,11 +457,9 @@ export default function OnboardingExpress({ onComplete, existingProfile }) {
         {/* Navigation */}
         {stepIndex >= 0 && phase !== "done" && (
           <div className="flex items-center justify-between gap-3 mt-4">
-            {!(isEdit && stepIndex === 0) ? (
-              <button onClick={back} className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl border-2 border-border text-muted-foreground hover:bg-muted text-sm font-bold transition">
-                <ChevronLeft className="w-4 h-4" /> {L.back}
-              </button>
-            ) : <span />}
+            <button onClick={back} className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl border-2 border-border text-muted-foreground hover:bg-muted text-sm font-bold transition">
+              <ChevronLeft className="w-4 h-4" /> {L.back}
+            </button>
             {phase === "theme" ? (
               <button onClick={next} disabled={saving || !canProceed()}
                 className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-primary text-primary-foreground font-heading font-bold text-sm shadow-lg disabled:opacity-50 transition">
