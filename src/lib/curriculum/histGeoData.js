@@ -1,230 +1,54 @@
 // Curriculum par niveau — Histoire-Géo & Langues
 // module: "hist-geo" | "lexique" | "methodo" | "library"
+//
+// Les chapitres d'Histoire-Géo-EMC ne sont plus recopiés ici : ils viennent des
+// programmes officiels (historyGeoCurriculumData + emcCurriculumData), pour que
+// l'arborescence des matières et l'espace Histoire-Géo-EMC affichent exactement
+// les mêmes chapitres, sans en oublier.
 
-export const HIST_GEO_CURRICULUM = {
-  "6ème": {
-    subParts: [
-      {
-        name: "Histoire", emoji: "🏛️", color: "#F59E0B",
-        items: [
-          { label: "Les débuts de l'humanité (Préhistoire)", module: "hist-geo", discipline: "histoire" },
-          { label: "La Mésopotamie et l'écriture", module: "hist-geo", discipline: "histoire" },
-          { label: "L'Égypte antique", module: "hist-geo", discipline: "histoire" },
-          { label: "La Grèce antique", module: "hist-geo", discipline: "histoire" },
-          { label: "Rome et l'Empire romain", module: "hist-geo", discipline: "histoire" },
-        ],
-      },
-      {
-        name: "Géographie", emoji: "🗺️", color: "#0EA5E9",
-        items: [
-          { label: "Habiter la ville", module: "hist-geo", discipline: "geographie" },
-          { label: "Habiter le littoral", module: "hist-geo", discipline: "geographie" },
-          { label: "Habiter le monde rural", module: "hist-geo", discipline: "geographie" },
-        ],
-      },
-      {
-        name: "EMC", emoji: "⚖️", color: "#14B8A6",
-        items: [
-          { label: "Les droits et devoirs du citoyen", module: "hist-geo", discipline: "emc" },
-          { label: "La liberté et ses limites", module: "hist-geo", discipline: "emc" },
-        ],
-      },
-      {
-        name: "Méthodologie", emoji: "📐", color: "#8B5CF6", isMethod: true,
-        items: [
-          { label: "Dissertation / Développement Construit", module: "methodo" },
-          { label: "Analyse de Document", module: "methodo" },
-        ],
-      },
-    ],
-  },
-  "5ème": {
-    subParts: [
-      {
-        name: "Histoire", emoji: "🏛️", color: "#F59E0B",
-        items: [
-          { label: "L'Islam médiéval", module: "hist-geo", discipline: "histoire" },
-          { label: "L'Occident féodal (Moyen Âge)", module: "hist-geo", discipline: "histoire" },
-          { label: "La Chrétienté médiévale", module: "hist-geo", discipline: "histoire" },
-          { label: "Les grandes découvertes", module: "hist-geo", discipline: "histoire" },
-          { label: "La Renaissance", module: "hist-geo", discipline: "histoire" },
-        ],
-      },
-      {
-        name: "Géographie", emoji: "🗺️", color: "#0EA5E9",
-        items: [
-          { label: "La question des ressources", module: "hist-geo", discipline: "geographie" },
-          { label: "Les risques (naturels et technologiques)", module: "hist-geo", discipline: "geographie" },
-          { label: "Les migrations", module: "hist-geo", discipline: "geographie" },
-        ],
-      },
-      {
-        name: "EMC", emoji: "⚖️", color: "#14B8A6",
-        items: [
-          { label: "L'égalité et la justice", module: "hist-geo", discipline: "emc" },
-          { label: "La laïcité", module: "hist-geo", discipline: "emc" },
-        ],
-      },
-      {
-        name: "Méthodologie", emoji: "📐", color: "#8B5CF6", isMethod: true,
-        items: [
-          { label: "Dissertation / Développement Construit", module: "methodo" },
-          { label: "Étude de Cas en Géographie", module: "methodo" },
-        ],
-      },
-    ],
-  },
-  "4ème": {
-    subParts: [
-      {
-        name: "Histoire", emoji: "🏛️", color: "#F59E0B",
-        items: [
-          { label: "Le siècle des Lumières", module: "hist-geo", discipline: "histoire" },
-          { label: "La Révolution française", module: "hist-geo", discipline: "histoire" },
-          { label: "L'Europe de l'industrie", module: "hist-geo", discipline: "histoire" },
-          { label: "L'âge colonial (XIXe siècle)", module: "hist-geo", discipline: "histoire" },
-          { label: "La Première Guerre mondiale", module: "hist-geo", discipline: "histoire" },
-        ],
-      },
-      {
-        name: "Géographie", emoji: "🗺️", color: "#0EA5E9",
-        items: [
-          { label: "L'urbanisation du monde", module: "hist-geo", discipline: "geographie" },
-          { label: "La mondialisation", module: "hist-geo", discipline: "geographie" },
-          { label: "L'Union européenne", module: "hist-geo", discipline: "geographie" },
-        ],
-      },
-      {
-        name: "EMC", emoji: "⚖️", color: "#14B8A6",
-        items: [
-          { label: "La démocratie et les institutions", module: "hist-geo", discipline: "emc" },
-          { label: "La sécurité et la défense", module: "hist-geo", discipline: "emc" },
-        ],
-      },
-      {
-        name: "Méthodologie", emoji: "📐", color: "#8B5CF6", isMethod: true,
-        items: [
-          { label: "Dissertation / Développement Construit", module: "methodo" },
-          { label: "Analyse de Document", module: "methodo" },
-        ],
-      },
-    ],
-  },
-  "3ème": {
-    subParts: [
-      {
-        name: "Histoire", emoji: "🏛️", color: "#F59E0B",
-        items: [
-          { label: "Régimes totalitaires (URSS, Italie, Allemagne)", module: "hist-geo", discipline: "histoire" },
-          { label: "La Seconde Guerre mondiale", module: "hist-geo", discipline: "histoire" },
-          { label: "Vichy et la Résistance", module: "hist-geo", discipline: "histoire" },
-          { label: "La guerre froide", module: "hist-geo", discipline: "histoire" },
-          { label: "La décolonisation", module: "hist-geo", discipline: "histoire" },
-          { label: "Indochine et Algérie", module: "hist-geo", discipline: "histoire" },
-          { label: "La Ve République", module: "hist-geo", discipline: "histoire" },
-          { label: "La construction européenne", module: "hist-geo", discipline: "histoire" },
-        ],
-      },
-      {
-        name: "Géographie", emoji: "🗺️", color: "#0EA5E9",
-        items: [
-          { label: "La France et ses territoires", module: "hist-geo", discipline: "geographie" },
-          { label: "L'Union européenne", module: "hist-geo", discipline: "geographie" },
-          { label: "La mondialisation", module: "hist-geo", discipline: "geographie" },
-        ],
-      },
-      {
-        name: "EMC", emoji: "⚖️", color: "#14B8A6",
-        items: [
-          { label: "La Déclaration des Droits de l'Homme et du Citoyen", module: "hist-geo", discipline: "emc" },
-          { label: "Lutte contre les discriminations et le racisme", module: "hist-geo", discipline: "emc" },
-          { label: "La laïcité", module: "hist-geo", discipline: "emc" },
-        ],
-      },
-      {
-        name: "Méthodologie", emoji: "📐", color: "#8B5CF6", isMethod: true,
-        items: [
-          { label: "Dissertation / Développement Construit", module: "methodo" },
-          { label: "Étude de Cas en Géographie", module: "methodo" },
-          { label: "Croquis et Schémas Géographiques", module: "methodo" },
-        ],
-      },
-    ],
-  },
-  "2nde": {
-    subParts: [
-      {
-        name: "Histoire", emoji: "🏛️", color: "#F59E0B",
-        items: [
-          { label: "Cités et États (Antiquité)", module: "hist-geo", discipline: "histoire" },
-          { label: "Sociétés et cultures médiévales", module: "hist-geo", discipline: "histoire" },
-          { label: "Le monde méditerranéen", module: "hist-geo", discipline: "histoire" },
-        ],
-      },
-      {
-        name: "Géographie", emoji: "🗺️", color: "#0EA5E9",
-        items: [
-          { label: "Sociétés et environnements", module: "hist-geo", discipline: "geographie" },
-          { label: "Territoires, populations et développement", module: "hist-geo", discipline: "geographie" },
-        ],
-      },
-      {
-        name: "Méthodologie", emoji: "📐", color: "#8B5CF6", isMethod: true,
-        items: [
-          { label: "Dissertation / Développement Construit", module: "methodo" },
-          { label: "Analyse de Document", module: "methodo" },
-        ],
-      },
-    ],
-  },
-  "1ère": {
-    subParts: [
-      {
-        name: "Histoire", emoji: "🏛️", color: "#F59E0B",
-        items: [
-          { label: "L'Europe et le monde (XIXe)", module: "hist-geo", discipline: "histoire" },
-          { label: "La France depuis 1945", module: "hist-geo", discipline: "histoire" },
-        ],
-      },
-      {
-        name: "Géographie", emoji: "🗺️", color: "#0EA5E9",
-        items: [
-          { label: "Enjeux contemporains", module: "hist-geo", discipline: "geographie" },
-        ],
-      },
-      {
-        name: "Méthodologie", emoji: "📐", color: "#8B5CF6", isMethod: true,
-        items: [
-          { label: "Dissertation / Développement Construit", module: "methodo" },
-          { label: "Analyse de Document", module: "methodo" },
-        ],
-      },
-    ],
-  },
-  "Terminale": {
-    subParts: [
-      {
-        name: "Histoire", emoji: "🏛️", color: "#F59E0B",
-        items: [
-          { label: "De 1945 à aujourd'hui", module: "hist-geo", discipline: "histoire" },
-        ],
-      },
-      {
-        name: "Géographie", emoji: "🗺️", color: "#0EA5E9",
-        items: [
-          { label: "Mondialisation et territoires", module: "hist-geo", discipline: "geographie" },
-        ],
-      },
-      {
-        name: "Méthodologie", emoji: "📐", color: "#8B5CF6", isMethod: true,
-        items: [
-          { label: "Dissertation / Développement Construit", module: "methodo" },
-          { label: "Analyse de Document", module: "methodo" },
-        ],
-      },
-    ],
-  },
+import { HISTORY_CURRICULUM, GEO_CURRICULUM, ALL_LEVELS } from "@/lib/historyGeoCurriculumData";
+import { EMC_CURRICULUM } from "@/lib/emcCurriculumData";
+
+const METHOD_ITEMS = {
+  "6ème": ["Dissertation / Développement Construit", "Analyse de Document"],
+  "5ème": ["Dissertation / Développement Construit", "Étude de Cas en Géographie"],
+  "4ème": ["Dissertation / Développement Construit", "Analyse de Document"],
+  "3ème": ["Dissertation / Développement Construit", "Étude de Cas en Géographie", "Croquis et Schémas Géographiques"],
+  "2nde": ["Dissertation / Développement Construit", "Analyse de Document"],
+  "1ère": ["Dissertation / Développement Construit", "Analyse de Document"],
+  "Terminale": ["Dissertation / Développement Construit", "Analyse de Document"],
 };
+
+function hgItems(list = [], discipline) {
+  return list.map((c) => ({ label: c.title, module: "hist-geo", discipline }));
+}
+
+function levelTree(level) {
+  return {
+    subParts: [
+      {
+        name: "Histoire", emoji: "🏛️", color: "#F59E0B",
+        items: hgItems(HISTORY_CURRICULUM[level], "histoire"),
+      },
+      {
+        name: "Géographie", emoji: "🗺️", color: "#0EA5E9",
+        items: hgItems(GEO_CURRICULUM[level], "geographie"),
+      },
+      {
+        name: "EMC", emoji: "⚖️", color: "#14B8A6",
+        items: hgItems(EMC_CURRICULUM[level], "emc"),
+      },
+      {
+        name: "Méthodologie", emoji: "📐", color: "#8B5CF6", isMethod: true,
+        items: (METHOD_ITEMS[level] || METHOD_ITEMS["3ème"]).map((label) => ({ label, module: "methodo" })),
+      },
+    ],
+  };
+}
+
+export const HIST_GEO_CURRICULUM = Object.fromEntries(
+  ALL_LEVELS.map((level) => [level, levelTree(level)])
+);
 
 export const LANGUES_CURRICULUM = {
   "6ème": {

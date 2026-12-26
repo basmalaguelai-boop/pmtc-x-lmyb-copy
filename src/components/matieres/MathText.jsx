@@ -27,15 +27,6 @@ export function preprocessLatex(text, { escapeMath = true } = {}) {
     .replace(/\^\(([^()]*)\)/g, "^{$1}")
     .replace(/_\(([^()]*)\)/g, "_{$1}");
 
-  // Pattern for bare LaTeX command sequences:
-  // \command optionally followed by {arg}, _{...}, ^{...} groups
-  const bareLatex = /(?:\\[a-zA-Z]+(?:[_^]?\{[^}]*\})*)+/g;
-
-  // Math atom: a run of variables/digits with subscripts (_), superscripts (^), or \times products.
-  // e.g. u_n, x^2, v_n \times u_n — wrapped in $...$ so KaTeX renders it typographically
-  // (never plain "u_n * v_n" or "x^2 / y" as raw code).
-  const mathAtom = /[A-Za-z0-9.]+(?:[_^](?:[A-Za-z0-9.]+|\{[^}]*\}))*(?:\s*\\times\s*[A-Za-z0-9.]+(?:[_^](?:[A-Za-z0-9.]+|\{[^}]*\}))*)*/g;
-
   // Split by existing math delimiters to avoid double-wrapping
   const delimiter = /(\$\$[\s\S]*?\$\$|\$[^$]*?\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\))/g;
   const segments = normalized.split(delimiter);
@@ -48,12 +39,102 @@ export function preprocessLatex(text, { escapeMath = true } = {}) {
       // affichait un underscore littéral (« x_1 ») au lieu de x₁.
       if (i % 2 === 1) return escapeMath ? seg.replace(/([_*])/g, "\\$1") : seg;
       // Even index: plain text — convert * to \times, then wrap bare LaTeX
-      let converted = seg.replace(/(\w|\d)\s*\*\s*(\w|\d|\()/g, "$1 \\times $2");
-      // Wrap math-looking atoms (subscripts, superscripts, products) so KaTeX renders them
-      converted = converted.replace(mathAtom, (m) => (/[_^]/.test(m) || /\\times/.test(m)) ? `$${m}$` : m);
-      return converted.replace(bareLatex, (match) => `$${match}$`);
+      const converted = seg.replace(/(\w|\d)\s*\*\s*(\w|\d|\()/g, "$1 \\times $2");
+      return wrapBareLatex(converted);
     })
     .join("");
+}
+
+// Fin du groupe {...} ouvert en `start` (accolades imbriquées comprises).
+function braceEnd(text, start) {
+  let depth = 0;
+  for (let i = start; i < text.length; i++) {
+    if (text[i] === "{") depth++;
+    else if (text[i] === "}" && --depth === 0) return i + 1;
+  }
+  return -1;
+}
+
+/**
+ * Entoure d'un $...$ chaque formule écrite sans délimiteur (le modèle en oublie
+ * souvent). Un environnement (\begin{pmatrix}…\end{pmatrix}) est pris d'un bloc,
+ * une commande avec ses groupes imbriqués (\frac{\overline{AB}}{14}) aussi :
+ * découper au premier « } » produisait du LaTeX invalide, affiché en texte brut
+ * dans les fiches et les récapitulatifs PDF.
+ */
+function wrapBareLatex(text) {
+  let out = "";
+  let i = 0;
+  while (i < text.length) {
+    const c = text[i];
+
+    // Formule déjà délimitée : laissée intacte.
+    if (c === "$") {
+      const close = text.indexOf("$", i + 1);
+      if (close !== -1) {
+        out += text.slice(i, close + 1);
+        i = close + 1;
+        continue;
+      }
+      out += c;
+      i++;
+      continue;
+    }
+
+    if (c === "\\") {
+      // Environnement complet : \begin{env}…\end{env}
+      const env = /^\\begin\{([a-zA-Z*]+)\}/.exec(text.slice(i));
+      if (env) {
+        const close = `\\end{${env[1]}}`;
+        const end = text.indexOf(close, i);
+        if (end !== -1) {
+          out += `$${text.slice(i, end + close.length)}$`;
+          i = end + close.length;
+          continue;
+        }
+      }
+      // Commande suivie de ses groupes {…} et de ses indices _{} ^{}
+      const cmd = /^\\([a-zA-Z]+)/.exec(text.slice(i));
+      if (cmd) {
+        let j = i + cmd[0].length;
+        for (;;) {
+          if (text[j] === "{") {
+            const end = braceEnd(text, j);
+            if (end === -1) break;
+            j = end;
+          } else if (text[j] === "_" || text[j] === "^") {
+            j++;
+            if (text[j] === "{") {
+              const end = braceEnd(text, j);
+              if (end === -1) break;
+              j = end;
+            } else {
+              while (j < text.length && /[A-Za-z0-9]/.test(text[j])) j++;
+            }
+          } else break;
+        }
+        out += `$${text.slice(i, j)}$`;
+        i = j;
+        continue;
+      }
+      // \-, \\, \{ … : conservés tels quels.
+      out += c;
+      i++;
+      continue;
+    }
+
+    // Atome indicé ou exponentiel : u_n, u_{n+1}, x^2
+    const atom = /^[A-Za-z0-9]+(?:\.[0-9]+)*(?:[_^](?:\{[^}]*\}|[A-Za-z0-9]+(?:\.[0-9]+)*))*/.exec(text.slice(i));
+    if (atom) {
+      out += /[_^]/.test(atom[0]) ? `$${atom[0]}$` : atom[0];
+      i += atom[0].length;
+      continue;
+    }
+
+    out += c;
+    i++;
+  }
+  return out;
 }
 
 /**
@@ -82,6 +163,9 @@ function renderKatex(math, displayMode) {
 // on retire les commandes et les accolades pour ne pas afficher de code brut.
 function plainMath(math) {
   return String(math || "")
+    .replace(/\\begin\{[a-zA-Z*]+\}/g, " ")
+    .replace(/\\end\{[a-zA-Z*]+\}/g, " ")
+    .replace(/\\\\/g, " ; ")
     .replace(/\\[a-zA-Z]+\s*/g, " ")
     .replace(/[{}]/g, "")
     .replace(/\s+/g, " ")

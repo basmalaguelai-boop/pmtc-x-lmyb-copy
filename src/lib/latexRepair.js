@@ -38,6 +38,11 @@ function fixSegment(body) {
   return body.replace(CMD_RE, (m, pre, cmd) => `${pre}\\${cmd}`);
 }
 
+// Environnements à lignes : dans « \begin{pmatrix}3\\-2\\1\end{pmatrix} »,
+// le JSON a mangé le double antislash des séparateurs de ligne. On le rétablit
+// quand un antislash solitaire précède un chiffre ou un signe.
+const MATRIX_ENVS = /\\begin\{(pmatrix|bmatrix|vmatrix|matrix|cases|aligned|array|smallmatrix)\}([\s\S]*?)\\end\{\1\}/g;
+
 export function repairLatex(value) {
   if (typeof value !== "string" || !value) return value;
 
@@ -45,6 +50,9 @@ export function repairLatex(value) {
   // chariot restant vient forcément d'un « \r » de commande (\right, \rho…).
   let text = value.replace(/\r\n/g, "\n").replace(/\r/g, "\\r");
   text = text.replace(/[\f\v\b\t\u0007]/g, (c) => CTRL_TO_CMD[c] || "");
+
+  text = text.replace(MATRIX_ENVS, (m, env, body) =>
+    `\\begin{${env}}${body.replace(/\\(?=[-+0-9])/g, "\\\\")}\\end{${env}}`);
 
   return text.replace(MATH_SPLIT, (segment) => {
     const open = segment.startsWith("$$") ? "$$" : segment.startsWith("\\[") ? "\\[" : segment.startsWith("\\(") ? "\\(" : "$";

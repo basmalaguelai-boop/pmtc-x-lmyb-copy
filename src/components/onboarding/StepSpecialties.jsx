@@ -9,7 +9,7 @@ const TEXTS = {
     title: "Tes spécialités",
     subtitle: "Choisis les spécialités que tu suis cette année.",
     counter: (n, max) => `${n}/${max} choisies`,
-    full: "Maximum atteint — décoche une spécialité pour en changer.",
+    full: "Maximum atteint — décoche une spécialité pour en choisir une autre (les autres restent visibles ci-dessus).",
     unlimited: (n) => `${n} choisie${n > 1 ? "s" : ""}`,
   },
   american: {
@@ -56,7 +56,7 @@ export default function StepSpecialties({ options, value = [], onChange, system 
                 active
                   ? "border-primary bg-primary/10 text-primary"
                   : disabled
-                    ? "border-border bg-background text-muted-foreground opacity-40 cursor-not-allowed"
+                    ? "border-dashed border-border bg-background text-muted-foreground opacity-75 cursor-not-allowed"
                     : "border-border bg-background text-muted-foreground hover:border-primary/40"
               }`}>
               {active && <Check className="w-3 h-3" strokeWidth={3} />}

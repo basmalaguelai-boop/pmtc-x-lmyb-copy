@@ -50,7 +50,9 @@ function mergeCurriculum(base, extra) {
 }
 
 export const MATIERE_TREE = {
-  "hist-geo": { levels: mergeCurriculum(HIST_GEO_CURRICULUM, EXTRA_CURRICULUM.histGeo) },
+  // Histoire-Géo-EMC : les chapitres viennent entièrement du programme officiel
+  // (historyGeoCurriculumData) — plus de complément, qui créait des doublons.
+  "hist-geo": { levels: HIST_GEO_CURRICULUM },
   "spc": { levels: mergeCurriculum(SPC_CURRICULUM, EXTRA_CURRICULUM.spc) },
   "maths": { levels: mergeCurriculum(MATHS_CURRICULUM, EXTRA_CURRICULUM.maths) },
   "svt": { levels: mergeCurriculum(SVT_CURRICULUM, EXTRA_CURRICULUM.svt) },
