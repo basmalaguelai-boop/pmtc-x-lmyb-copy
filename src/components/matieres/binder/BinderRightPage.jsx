@@ -43,7 +43,7 @@ export default function BinderRightPage({ subject, tree, levelData, globalLevel,
             )}
 
             {/* Option linguistique (Section Internationale) — le contenu est dans le classeur */}
-            {subject.option && <BinderSectionInternationale onOpenSubject={onOpenSubject} />}
+            {subject.option && <BinderSectionInternationale />}
 
             {/* Matière avec atelier (Sciences de l'ingénieur, Anglais — Literature) : les trois entrées */}
             {STUDIOS[subject.id] && (

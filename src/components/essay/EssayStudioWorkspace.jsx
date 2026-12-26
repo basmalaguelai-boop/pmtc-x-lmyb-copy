@@ -1,6 +1,5 @@
 import { useState } from "react";
 import {
-  X,
   Loader2,
   ChevronDown,
   PenLine,
@@ -9,7 +8,6 @@ import {
   Presentation as PresentationIcon,
 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
-import { NOISE, PAPER, RULED } from "@/lib/binderTextures";
 import {
   DISCIPLINES,
   ESSAY_SCHEMA,
@@ -40,9 +38,9 @@ const TITLES = {
   present: "Presentation",
 };
 
-export default function EssayStudioBinder({ onClose }) {
-  const [disciplineId, setDisciplineId] = useState("hisgeo");
-  const [language, setLanguage] = useState("fr");
+export default function EssayStudioWorkspace({ initialDiscipline = "hisgeo" }) {
+  const [disciplineId, setDisciplineId] = useState(initialDiscipline);
+  const [language, setLanguage] = useState(initialDiscipline === "hisgeo" ? "fr" : "en");
   const [subject, setSubject] = useState("");
   const [essay, setEssay] = useState(null);
   const [view, setView] = useState("essay");
@@ -156,33 +154,18 @@ export default function EssayStudioBinder({ onClose }) {
   const buildMode = view === "essay" || view === "plan";
 
   return (
-    <div className="flex-1 flex flex-col sm:flex-row min-w-0 overflow-y-auto sm:overflow-hidden">
-      {/* Page gauche — sujet et outils du studio */}
-      <div
-        className="sm:w-[336px] sm:shrink-0 sm:overflow-y-auto merci-scroll px-5 py-5 rounded-t-[14px] sm:rounded-t-none sm:rounded-l-[14px]"
-        style={{
-          background: `${NOISE}, linear-gradient(to left, rgba(120,80,60,0.08), transparent 40px), ${PAPER}`,
-        }}
-      >
-        <div className="flex items-start justify-between mb-3">
-          <div>
-            <p className="font-patrick text-2xl text-slate-700 leading-none">Essay Studio</p>
-            <p className="font-body text-[10px] text-slate-400 mt-1">HisGeo · English Literature</p>
-          </div>
-          <button onClick={onClose} className="p-1.5 rounded-full hover:bg-white/70 transition" title="Refermer">
-            <X className="w-4 h-4 text-slate-500" />
-          </button>
-        </div>
-
-        <div className="inline-flex w-full rounded-full bg-white/70 p-1 mb-3" style={{ boxShadow: "inset 0 1px 2px rgba(80,50,60,0.08)" }}>
+    <div className="grid grid-cols-1 lg:grid-cols-[360px_1fr] gap-5">
+      {/* Sujet et outils du studio */}
+      <aside className="rounded-3xl bg-card border border-border shadow-sm p-5 h-fit">
+        <div className="inline-flex w-full rounded-full bg-muted p-1 mb-4">
           {DISCIPLINES.map((d) => {
             const active = d.id === discipline.id;
             return (
               <button
                 key={d.id}
                 onClick={() => resetForDiscipline(d.id)}
-                className={`flex-1 px-3 py-1.5 rounded-full text-[11px] font-bold transition ${
-                  active ? "text-white shadow-sm" : "text-slate-500 hover:text-slate-700"
+                className={`flex-1 px-3 py-2 rounded-full text-[11.5px] font-bold transition ${
+                  active ? "text-white shadow-sm" : "text-muted-foreground hover:text-foreground"
                 }`}
                 style={active ? { background: d.accent } : {}}
               >
@@ -193,11 +176,11 @@ export default function EssayStudioBinder({ onClose }) {
         </div>
 
         <div className="flex items-center gap-2 mb-2">
-          <span className="font-body text-[9px] font-bold uppercase tracking-[0.14em] text-slate-400">
+          <span className="font-body text-[9px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
             {canSwitchLanguage ? "Langue de la copie" : "Copie en anglais"}
           </span>
           {canSwitchLanguage && (
-            <div className="inline-flex rounded-full bg-white/70 p-0.5">
+            <div className="inline-flex rounded-full bg-muted p-0.5">
               {[
                 { id: "fr", label: "Français" },
                 { id: "en", label: "English" },
@@ -206,7 +189,7 @@ export default function EssayStudioBinder({ onClose }) {
                   key={l.id}
                   onClick={() => changeLanguage(l.id)}
                   className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold transition ${
-                    lang === l.id ? "bg-white text-slate-700 shadow-sm" : "text-slate-400 hover:text-slate-600"
+                    lang === l.id ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   {l.label}
@@ -219,23 +202,24 @@ export default function EssayStudioBinder({ onClose }) {
         <textarea
           value={subject}
           onChange={(e) => setSubject(e.target.value)}
-          rows={3}
+          rows={4}
           placeholder={lang === "en" && discipline.placeholderEn ? discipline.placeholderEn : discipline.placeholder}
-          className="w-full p-2.5 rounded-xl bg-white/85 border border-slate-200 font-body text-[11.5px] leading-snug text-slate-700 resize-none focus:outline-none focus:ring-2"
+          className="w-full p-3 rounded-2xl bg-background border border-border font-body text-[12.5px] leading-relaxed text-foreground resize-none focus:outline-none focus:ring-2"
+          style={{ ["--tw-ring-color"]: `${accent}55` }}
         />
 
-        <div className="flex gap-1.5 mt-2">
+        <div className="flex gap-2 mt-2">
           <div className="relative flex-1">
             <button
               onClick={() => setSamplesOpen((v) => !v)}
-              className="w-full h-9 rounded-xl bg-white/85 border border-slate-200 text-[11px] font-bold text-slate-600 flex items-center justify-center gap-1 hover:bg-white transition"
+              className="w-full h-10 rounded-xl bg-background border border-border text-[11.5px] font-bold text-muted-foreground flex items-center justify-center gap-1 hover:text-foreground transition"
             >
-              Sample <ChevronDown className="w-3 h-3" />
+              Sample <ChevronDown className="w-3.5 h-3.5" />
             </button>
             {samplesOpen && (
               <>
                 <div className="fixed inset-0 z-20" onClick={() => setSamplesOpen(false)} />
-                <div className="absolute left-0 bottom-11 z-30 w-64 rounded-xl border border-slate-200 bg-white shadow-xl p-1.5">
+                <div className="absolute left-0 bottom-12 z-30 w-72 rounded-2xl border border-border bg-card shadow-xl p-1.5">
                   {sampleList.map((sample) => (
                     <button
                       key={sample}
@@ -243,7 +227,7 @@ export default function EssayStudioBinder({ onClose }) {
                         setSubject(sample);
                         setSamplesOpen(false);
                       }}
-                      className="w-full text-left font-body text-[11px] text-slate-600 p-2 rounded-lg hover:bg-slate-50 transition"
+                      className="w-full text-left font-body text-[11.5px] text-muted-foreground p-2 rounded-lg hover:bg-muted transition"
                     >
                       {sample}
                     </button>
@@ -255,16 +239,16 @@ export default function EssayStudioBinder({ onClose }) {
           <button
             onClick={generate}
             disabled={loading || !subject.trim()}
-            className="h-9 px-4 rounded-xl text-[11px] font-bold text-white flex items-center gap-1.5 disabled:opacity-50 transition"
+            className="h-10 px-5 rounded-xl text-[11.5px] font-bold text-white flex items-center gap-1.5 disabled:opacity-50 transition"
             style={{ background: accent }}
           >
             {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null} Generate
           </button>
         </div>
 
-        {error && <p className="font-body text-[10.5px] text-rose-500 mt-2">{error}</p>}
+        {error && <p className="font-body text-[11px] text-rose-500 mt-2">{error}</p>}
 
-        <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-slate-400 mt-4 mb-1.5">Workspace</p>
+        <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-muted-foreground mt-5 mb-2">Workspace</p>
         <div className="space-y-1">
           {TOOLS.map((tool) => {
             const active = tool.id === "essay" ? buildMode : view === tool.id;
@@ -273,108 +257,93 @@ export default function EssayStudioBinder({ onClose }) {
               <button
                 key={tool.id}
                 onClick={() => selectTool(tool.id)}
-                className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-left transition ${
-                  active ? "text-white" : "text-slate-600 hover:bg-white/70"
+                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition ${
+                  active ? "text-white" : "text-muted-foreground hover:bg-muted"
                 }`}
-                style={active ? { background: accent, boxShadow: `0 3px 10px ${accent}30` } : {}}
+                style={active ? { background: accent, boxShadow: `0 4px 12px ${accent}30` } : {}}
               >
                 <Icon className="w-4 h-4 shrink-0" />
-                <span className="flex-1 font-patrick text-[15px] leading-none">{tool.label}</span>
-                <span className={`font-body text-[9px] ${active ? "text-white/70" : "text-slate-400"}`}>{tool.hint}</span>
+                <span className="flex-1 font-heading font-semibold text-[13px]">{tool.label}</span>
+                <span className={`font-body text-[9.5px] ${active ? "text-white/70" : "text-muted-foreground"}`}>
+                  {tool.hint}
+                </span>
               </button>
             );
           })}
         </div>
 
-        <div className="mt-4 rounded-xl border border-slate-200/70 bg-white/60 p-2.5">
-          <p className="font-body text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">
+        <div className="mt-4 rounded-2xl border border-border bg-background p-3">
+          <p className="font-body text-[9px] font-bold uppercase tracking-wider text-muted-foreground mb-1">
             {discipline.dossier.label}
           </p>
-          <p className="font-body text-[10.5px] leading-snug text-slate-500">{discipline.dossier.text}</p>
+          <p className="font-body text-[11px] leading-relaxed text-muted-foreground">{discipline.dossier.text}</p>
         </div>
-      </div>
+      </aside>
 
-      <div
-        className="hidden sm:block w-px shrink-0"
-        style={{ background: "linear-gradient(to bottom, transparent, rgba(120,80,60,0.25), transparent)" }}
-      />
-
-      {/* Page droite — la copie */}
-      <div
-        className="flex-1 min-w-0 relative overflow-hidden rounded-b-[14px] sm:rounded-b-none"
-        style={{
-          background: `${NOISE}, linear-gradient(to right, rgba(120,80,60,0.08), transparent 40px), ${RULED}, ${PAPER}`,
-        }}
-      >
-        <span className="absolute top-0 bottom-0 left-8 w-px bg-rose-200/70" />
-        <div className="h-full overflow-y-auto merci-scroll pl-12 pr-6 py-5">
-          {buildMode ? (
-            <div className="flex items-center justify-between gap-2 mb-3 flex-wrap">
-              <div className="inline-flex rounded-full bg-white/70 p-1">
-                {[
-                  { id: "essay", label: essayLabel },
-                  { id: "plan", label: "Plan & Arguments" },
-                ].map((t) => (
-                  <button
-                    key={t.id}
-                    onClick={() => setTab(t.id)}
-                    className={`px-3 py-1 rounded-full text-[10.5px] font-bold transition ${
-                      tab === t.id ? "bg-white text-slate-700 shadow-sm" : "text-slate-400 hover:text-slate-600"
-                    }`}
-                  >
-                    {t.label}
-                  </button>
-                ))}
-              </div>
-              <button
-                onClick={() => setHighlight((v) => !v)}
-                className="flex items-center gap-1.5 font-body text-[10px] text-slate-500"
-              >
-                Highlight Dates &amp; Terms
-                <span
-                  className="relative w-8 h-4 rounded-full transition-colors"
-                  style={{ background: highlight ? accent : "rgba(15,23,42,0.15)" }}
+      {/* La copie, en grand */}
+      <section className="rounded-3xl bg-card border border-border shadow-lg p-5 lg:p-7 min-h-[72vh]">
+        {buildMode ? (
+          <div className="flex items-center justify-between gap-3 mb-4 flex-wrap">
+            <div className="inline-flex rounded-full bg-muted p-1">
+              {[
+                { id: "essay", label: essayLabel },
+                { id: "plan", label: "Plan & Arguments" },
+              ].map((t) => (
+                <button
+                  key={t.id}
+                  onClick={() => setTab(t.id)}
+                  className={`px-4 py-1.5 rounded-full text-[11.5px] font-bold transition ${
+                    tab === t.id ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+                  }`}
                 >
-                  <span
-                    className="absolute top-0.5 w-3 h-3 rounded-full bg-white shadow transition-all"
-                    style={{ left: highlight ? 17 : 2 }}
-                  />
-                </span>
-              </button>
+                  {t.label}
+                </button>
+              ))}
             </div>
-          ) : (
-            <div className="flex items-center justify-between gap-2 mb-3">
-              <p className="font-patrick text-xl text-slate-600">{TITLES[view]}</p>
-              <button
-                onClick={() => setView("essay")}
-                className="font-body text-[10.5px] font-bold px-2.5 py-1 rounded-full bg-white/70 text-slate-500 hover:text-slate-700 transition"
+            <button
+              onClick={() => setHighlight((v) => !v)}
+              className="flex items-center gap-2 font-body text-[11px] text-muted-foreground"
+            >
+              Highlight Dates &amp; Terms
+              <span
+                className="relative w-9 h-5 rounded-full transition-colors"
+                style={{ background: highlight ? accent : "hsl(var(--border))" }}
               >
-                ← Ma copie
-              </button>
-            </div>
-          )}
+                <span
+                  className="absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-all"
+                  style={{ left: highlight ? 19 : 2 }}
+                />
+              </span>
+            </button>
+          </div>
+        ) : (
+          <div className="flex items-center justify-between gap-3 mb-4">
+            <p className="font-heading text-lg font-bold text-foreground">{TITLES[view]}</p>
+            <button
+              onClick={() => setView("essay")}
+              className="font-body text-[11px] font-bold px-3 py-1.5 rounded-full bg-muted text-muted-foreground hover:text-foreground transition"
+            >
+              ← Ma copie
+            </button>
+          </div>
+        )}
 
-          {view === "essay" && tab === "essay" && (
-            <EssayCanvas essay={essay} highlight={highlight} loading={loading} discipline={discipline} />
-          )}
-          {view === "essay" && tab === "plan" && (
-            <EssayPlanView result={essay} discipline={discipline} />
-          )}
-          {view === "grade" && (
-            <EssayGradeView grade={grade} loading={grading} discipline={discipline} />
-          )}
-          {view === "tutor" && (
-            <EssayTutorView
-              messages={messages}
-              onAsk={askTutor}
-              loading={tutorLoading}
-              discipline={discipline}
-              disabled={!essay}
-            />
-          )}
-          {view === "present" && <EssayPresentation essay={essay} discipline={discipline} />}
-        </div>
-      </div>
+        {view === "essay" && tab === "essay" && (
+          <EssayCanvas essay={essay} highlight={highlight} loading={loading} discipline={discipline} />
+        )}
+        {view === "essay" && tab === "plan" && <EssayPlanView result={essay} discipline={discipline} />}
+        {view === "grade" && <EssayGradeView grade={grade} loading={grading} discipline={discipline} />}
+        {view === "tutor" && (
+          <EssayTutorView
+            messages={messages}
+            onAsk={askTutor}
+            loading={tutorLoading}
+            discipline={discipline}
+            disabled={!essay}
+          />
+        )}
+        {view === "present" && <EssayPresentation essay={essay} discipline={discipline} />}
+      </section>
     </div>
   );
 }
