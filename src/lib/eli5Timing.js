@@ -28,6 +28,15 @@ const strip = (s) =>
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]/g, "");
 
+// Position d'un mot dans le texte prononcé, à partir d'un point donné (-1 si absent).
+export function findOffset(text, needle, from = 0) {
+  const { norm, map } = buildIndex(text);
+  const target = strip(needle);
+  if (!norm.length || target.length < 2) return -1;
+  const at = norm.indexOf(target, Math.max(0, from));
+  return at < 0 ? -1 : map[at] ?? -1;
+}
+
 // Retourne, pour chaque scène, la position (en caractères) où elle commence.
 // Une scène dont la phrase est introuvable prend la place laissée entre ses voisines.
 export function sceneStarts(scenes, text) {

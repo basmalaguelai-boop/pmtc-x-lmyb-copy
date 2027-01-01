@@ -1433,9 +1433,9 @@ Réponds UNIQUEMENT en JSON :`;
         whiteboard: board,
         reply,
         oralText: reply,
-        // Le serveur ne crée que la branche expliquée : on l'affiche sans
-        // attendre que la voix prononce son libellé mot pour mot.
-        revealAll: true,
+        // Les branches apparaissent au fur et à mesure : chacune se dévoile quand
+        // le tuteur prononce son libellé, jamais toute la carte d'un coup.
+        revealAll: false,
       });
 
       if (needsFallbackMap) {

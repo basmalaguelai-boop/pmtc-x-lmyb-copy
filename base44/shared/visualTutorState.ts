@@ -30,6 +30,7 @@ export const VISUAL_TYPES = [
   "probability_tree",
   "interactive_probe",
   "eli5_animation",
+  "explainer",
 ];
 
 const isObj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
@@ -220,6 +221,16 @@ export function checkVisual(type, params) {
     const scenes = list(p.scenes).filter((s) => isObj(s) && (str(s.texte) || str(s.acteur)));
     if (!scenes.length) {
       return { ok: false, error: "Animation vide : au moins une scène (acteur ou texte) est requise." };
+    }
+    return { ok: true };
+  }
+
+  // Explication visuelle animée : un schéma qui évolue, une courbe tracée en
+  // direct, des valeurs qui changent et un sous-titre calé sur la voix.
+  if (type === "explainer") {
+    const scenes = list(p.scenes).filter((s) => isObj(s) && str(s.texte));
+    if (!scenes.length) {
+      return { ok: false, error: "Explication visuelle vide : au moins une phrase (scenes[].texte) est requise." };
     }
     return { ok: true };
   }

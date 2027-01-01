@@ -17,6 +17,8 @@ import AnatomySchema from "./AnatomySchema";
 import InteractiveProbe from "./InteractiveProbe";
 import { PROBE_MODELS } from "@/lib/sciProbe";
 import Eli5Animation from "./Eli5Animation";
+import ExplainerBlock from "./explainer/ExplainerBlock";
+import { MODEL_KEYS } from "./explainer/models.jsx";
 
 // ── Utilitaires de validation partagés ──
 const isObj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
@@ -447,6 +449,52 @@ export const BLOCK_REGISTRY = {
     compute: (p) => p,
     component: Eli5Animation,
   },
+
+  explainer: {
+    label: "Explication visuelle animée",
+    doc: `"explainer" — explication visuelle animée, style vidéo explicative : un schéma propre qui évolue, un graphique qui se trace en direct à côté, des valeurs et une formule qui se mettent à jour, et une ligne de sous-titre calée sur la voix avec les mots-clés allumés : "params": { "titre": "À quelle vitesse l'eau monte-t-elle ?", "modele": "cone_eau", "formule": "V = π r² h / 3", "courbe": { "x": "temps", "y": "hauteur" }, "valeurs": [{ "label": "hauteur h", "valeur": "30", "unite": "cm" }], "scenes": [{ "texte": "phrase prononcée mot pour mot", "mots_cles": ["hauteur"] }], "fiche": { "notions": ["volume d'un cône"], "vocabulaire": ["débit : volume par seconde"], "savants": ["Torricelli — loi d'écoulement"] } } — "modele" parmi cone_eau | camion_pont | cercle_trigo | balle | generique ; 2 à 5 scènes dont chaque texte est une phrase réellement prononcée`,
+    validate: (p) => {
+      if (!isObj(p)) return null;
+      const scenes = (Array.isArray(p.scenes) ? p.scenes : [])
+        .map((s) => {
+          if (!isObj(s)) return null;
+          const texte = txt(s.texte);
+          if (!texte) return null;
+          return { texte, mots_cles: txtList(s.mots_cles).slice(0, 5) };
+        })
+        .filter(Boolean)
+        .slice(0, 6);
+      if (!scenes.length) return null;
+      const modele = normalizeKey(p.modele);
+      const valeurs = (Array.isArray(p.valeurs) ? p.valeurs : [])
+        .map((v) => {
+          if (!isObj(v)) return null;
+          const label = txt(v.label);
+          if (!label) return null;
+          return { label, valeur: txt(v.valeur), unite: txt(v.unite) };
+        })
+        .filter(Boolean)
+        .slice(0, 4);
+      const fiche = isObj(p.fiche)
+        ? {
+            notions: txtList(p.fiche.notions).slice(0, 6),
+            vocabulaire: txtList(p.fiche.vocabulaire).slice(0, 6),
+            savants: txtList(p.fiche.savants).slice(0, 4),
+          }
+        : null;
+      return {
+        titre: txt(p.titre),
+        modele: MODEL_KEYS.includes(modele) ? modele : "generique",
+        formule: txt(p.formule),
+        courbe: isObj(p.courbe) ? { x: txt(p.courbe.x), y: txt(p.courbe.y) } : null,
+        valeurs,
+        scenes,
+        fiche,
+      };
+    },
+    compute: (p) => p,
+    component: ExplainerBlock,
+  },
 };
 
 // Valide un bloc complet { type, params } selon le registre ; null si inconnu ou invalide.
@@ -530,11 +578,16 @@ export const BLOCK_SCHEMA = {
           }),
         },
         mots_cles: strList,
+        formule: { type: "string" },
+        courbe: item({ x: { type: "string" }, y: { type: "string" } }),
+        valeurs: { type: "array", items: item({ label: { type: "string" }, valeur: { type: "string" }, unite: { type: "string" } }) },
+        fiche: item({ notions: strList, vocabulaire: strList, savants: strList }),
         scenes: {
           type: "array",
           items: item({
             acteur: { type: "string" }, action: { type: "string" },
             nombre: { type: "number" }, texte: { type: "string" }, valeur: { type: "string" },
+            mots_cles: strList,
           }),
         },
       },
