@@ -14,6 +14,7 @@ import { toChatBullets } from "@/lib/chatBullets";
 import QuickActionButtons, { ACTIONS } from "@/components/tutor/QuickActionButtons";
 import ModePreviewTooltip from "@/components/tutor/ModePreviewTooltip";
 import SupportUpload from "@/components/tutor/SupportUpload";
+import { readSupportItem } from "@/lib/supportReader";
 import SupportCard from "@/components/tutor/SupportCard";
 import ProgressiveHelpBar from "@/components/tutor/ProgressiveHelpBar";
 import BrainMascot from "@/components/tutor/BrainMascot";
@@ -1040,8 +1041,34 @@ export default function SessionChat({ courseText, courseName, subject, onAIRespo
     if (startSeed.subject) parts.push(`Je veux réviser en ${startSeed.subject}.`);
     if (startSeed.chapter) parts.push(`Chapitre : ${startSeed.chapter}.`);
     if (startSeed.objective) parts.push(`Mon objectif pour cette séance : ${startSeed.objective}.`);
-    if (!parts.length) return;
-    handleSend(parts.join(" "));
+    const pending = Array.isArray(startSeed.supports) ? startSeed.supports : [];
+    if (!parts.length && !pending.length) return;
+
+    (async () => {
+      // Les supports choisis avant la séance sont lus ici, une fois la clé de
+      // séance connue : ils sont enregistrés puis envoyés avec le 1er message.
+      let supports = [];
+      if (pending.length) {
+        setLoading(true);
+        for (const item of pending) {
+          try {
+            const read = await readSupportItem({
+              item,
+              sessionKey: visualSessionKeyRef.current,
+              subject: startSeed.subject || activeSubjectRef.current || subject,
+              level: studentProfile?.level,
+              chapter: startSeed.chapter || "",
+            });
+            supports = [...supports, ...read.filter(Boolean)];
+          } catch {
+            // Un support illisible n'empêche pas la séance de démarrer.
+          }
+        }
+        setLoading(false);
+      }
+      if (!mountedRef.current) return;
+      await handleSend(parts.join(" ") || "Aide-moi à partir de ces supports.", undefined, supports);
+    })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [startSeed?.nonce]);
 
@@ -1672,10 +1699,11 @@ Réponds UNIQUEMENT en JSON :`;
     return newMessages;
   }
 
-  async function handleSend(text, mode) {
+  async function handleSend(text, mode, extraSupports) {
     unlockSpeechSynthesis(); // déverrouille la voix AVANT tout await (politique autoplay)
     const typed = (text || input).trim();
-    const supports = attachedSupports;
+    // extraSupports : supports déjà lus au démarrage de la séance.
+    const supports = extraSupports || attachedSupports;
     if (!typed && !supports.length) return;
     setInput("");
     const displayText = typed || "Aide-moi à partir de ces supports.";

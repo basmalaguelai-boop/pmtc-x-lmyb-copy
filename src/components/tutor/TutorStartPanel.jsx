@@ -1,7 +1,7 @@
 import { useState, useMemo } from "react";
 import { motion } from "framer-motion";
-import { ArrowRight, ArrowLeft, GraduationCap, PenLine, Timer, BookOpen, Paperclip, Loader2, X } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { ArrowRight, ArrowLeft, GraduationCap, PenLine, Timer, BookOpen } from "lucide-react";
+import StartSupports from "@/components/tutor/StartSupports";
 import * as FR from "@/lib/curriculum";
 import * as US from "@/lib/curriculumUS";
 
@@ -67,10 +67,9 @@ export default function TutorStartPanel({ profile, onStart, onOpenEvaluation, in
   const [subject, setSubject] = useState("");
   const [chapter, setChapter] = useState("");
   const [objective, setObjective] = useState("");
-  // Document facultatif : l'élève peut partir de son propre cours dès le début.
-  const [docFile, setDocFile] = useState(null);
-  const [docBusy, setDocBusy] = useState(false);
-  const [docError, setDocError] = useState("");
+  // Supports facultatifs rassemblés avant la séance : plusieurs fichiers, du
+  // texte collé et des liens, envoyés au tuteur au démarrage.
+  const [supports, setSupports] = useState([]);
 
   const subjects = useMemo(() => {
     const list = level ? data.getSubjectsForLevel(level) : [];
@@ -90,43 +89,22 @@ export default function TutorStartPanel({ profile, onStart, onOpenEvaluation, in
     .filter(Boolean)
     .join(" · ");
 
-  const canStart = Boolean(subject || chapter.trim() || objective.trim());
+  const canStart = Boolean(subject || chapter.trim() || objective.trim() || supports.length);
 
   function pick(s) {
     setSubject(s);
     setChapter("");
   }
 
-  async function start() {
-    if (!canStart || docBusy) return;
+  function start() {
+    if (!canStart) return;
     if (mode === "exam") {
       onOpenEvaluation?.("exam", { subject, chapter: chapter.trim() });
       return;
     }
-    // Le document choisi au départ devient le cours de la séance : il est lu une
-    // fois ici, puis le tuteur travaille dessus comme sur un cours importé.
-    if (mode === "cours" && docFile) {
-      setDocBusy(true);
-      setDocError("");
-      try {
-        const uploaded = await base44.integrations.Core.UploadPrivateFile({ file: docFile });
-        if (uploaded?.file_uri) {
-          const text = await base44.integrations.Core.InvokeLLM({
-            prompt: `Extrais tout le contenu textuel de ce document de cours${subject ? ` de ${subject}` : ""}${level ? ` (${level})` : ""}. Retourne uniquement le texte, en conservant la structure logique, sans commentaire.`,
-            file_urls: [uploaded.file_uri],
-          });
-          if (text?.trim()) {
-            try { sessionStorage.setItem("tutor_course_text", text.trim()); } catch { /* stockage indisponible */ }
-          }
-        }
-      } catch {
-        setDocError("Je n'ai pas pu lire ce document — tu pourras le joindre dans le chat.");
-        setDocBusy(false);
-        return;
-      }
-      setDocBusy(false);
-    }
-    onStart?.({ subject, chapter: chapter.trim(), objective: objective.trim() });
+    // Les supports partent avec la séance : le tuteur les lit au démarrage et
+    // travaille à partir de l'ensemble.
+    onStart?.({ subject, chapter: chapter.trim(), objective: objective.trim(), supports });
   }
 
   return (
@@ -239,41 +217,7 @@ export default function TutorStartPanel({ profile, onStart, onOpenEvaluation, in
             </Field>
           )}
 
-          {mode === "cours" && (
-            <div>
-              <span className="mb-1.5 block text-[11px] font-semibold text-[#8B84A3] font-body">
-                Un document à étudier ? (facultatif)
-              </span>
-              {docFile ? (
-                <div className="flex items-center gap-2 rounded-xl border border-[#E6E1F5] bg-[#FCFBFF] px-3 py-2">
-                  <Paperclip className="h-3.5 w-3.5 shrink-0 text-[#7251b8]" />
-                  <span className="min-w-0 flex-1 truncate text-[11.5px] font-body text-[#2A1F45]">{docFile.name}</span>
-                  <button
-                    type="button"
-                    onClick={() => setDocFile(null)}
-                    className="shrink-0 rounded-lg p-1 text-[#8B84A3] hover:bg-white"
-                    aria-label="Retirer le document"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              ) : (
-                <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[#E6E1F5] bg-[#FCFBFF] px-3 py-2.5 text-[11.5px] font-bold text-[#7251b8] transition hover:bg-[#F7F4FE]">
-                  <Paperclip className="h-3.5 w-3.5" /> Ajouter mon cours (PDF, photo, texte…)
-                  <input
-                    type="file"
-                    className="hidden"
-                    onChange={(e) => {
-                      setDocError("");
-                      setDocFile(e.target.files?.[0] || null);
-                      e.target.value = "";
-                    }}
-                  />
-                </label>
-              )}
-              {docError && <p className="mt-1 text-[10.5px] font-body text-[#B4234A]">{docError}</p>}
-            </div>
-          )}
+          {mode === "cours" && <StartSupports items={supports} onChange={setSupports} />}
 
           <div className="flex items-center gap-2 pt-1">
             <button
@@ -289,14 +233,10 @@ export default function TutorStartPanel({ profile, onStart, onOpenEvaluation, in
             <button
               type="button"
               onClick={start}
-              disabled={!canStart || docBusy}
+              disabled={!canStart}
               className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#7C3AED] py-2.5 font-heading text-sm font-semibold text-white transition hover:bg-[#6D28D9] disabled:opacity-40"
             >
-              {docBusy ? (
-                <><Loader2 className="h-4 w-4 animate-spin" /> Je lis ton document…</>
-              ) : (
-                <>{mode === "exam" ? "Lancer l'examen" : "Démarrer la séance"} <ArrowRight className="h-4 w-4" /></>
-              )}
+              {mode === "exam" ? "Lancer l'examen" : "Démarrer la séance"} <ArrowRight className="h-4 w-4" />
             </button>
           </div>
         </motion.div>

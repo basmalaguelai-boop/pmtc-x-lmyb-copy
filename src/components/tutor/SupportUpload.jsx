@@ -4,20 +4,8 @@
 // avec le message que l'élève écrit lui-même.
 
 import { forwardRef, useImperativeHandle, useRef, useState } from "react";
-import { base44 } from "@/api/base44Client";
 import { Paperclip, Loader2, FileText, X, Upload } from "lucide-react";
-import { forEachPdfPageImage, imageFileToJpeg } from "@/lib/copyImages";
-
-const PAGES_PER_CALL = 12;
-const TEXT_MAX = 60000;
-
-const TEXT_EXT = /\.(txt|md|markdown|csv|tsv|json|xml|html?|xhtml|tex|rtf|srt|vtt|log|svg|py|js|jsx|ts|tsx|css|ya?ml)$/i;
-const PDF_EXT = /\.pdf$/i;
-const IMAGE_EXT = /\.(jpe?g|png|webp|gif|bmp|heic|heif|avif|tiff?)$/i;
-
-const isTextFile = (f) => /^text\//i.test(f.type || "") || /(json|xml|javascript|csv)/i.test(f.type || "") || TEXT_EXT.test(f.name || "");
-const isPdfFile = (f) => /pdf/i.test(f.type || "") || PDF_EXT.test(f.name || "");
-const isImageFile = (f) => /^image\//i.test(f.type || "") || IMAGE_EXT.test(f.name || "");
+import { readSupportItem } from "@/lib/supportReader";
 
 const SupportUpload = forwardRef(function SupportUpload(
   { sessionKey, subject, level, chapter, onSupportAttached, disabled },
@@ -31,77 +19,19 @@ const SupportUpload = forwardRef(function SupportUpload(
   const [excerpt, setExcerpt] = useState("");
   const fileRef = useRef(null);
 
-  async function readSupport({ kind: itemKind, label, fileUris = [], documentUris = [], text = "" }) {
-    const res = await base44.functions.invoke("tutorReadSupport", {
-      session_key: sessionKey,
-      subject: subject || "",
-      level: level || "",
-      chapter: chapter || "",
-      kind: itemKind,
-      label,
-      file_uris: fileUris,
-      document_uris: documentUris,
-      text,
-    });
-    return res?.data?.support || null;
-  }
-
   // Un fichier peut produire plusieurs lectures (document de plusieurs pages) :
   // tout le contenu est lu, rien n'est coupé à la première page.
-  async function readOne(item) {
-    const common = { kind: item.kind, label: item.label };
-
-    if (item.text) {
-      return [await readSupport({ ...common, text: item.text.slice(0, TEXT_MAX) })];
-    }
-
-    const file = item.file;
-    if (!file) return [];
-
-    if (isTextFile(file)) {
-      const raw = await file.text();
-      return [await readSupport({ ...common, text: raw.slice(0, TEXT_MAX) })];
-    }
-
-    if (isPdfFile(file)) {
-      const supports = [];
-      let batch = [];
-      let totalPages = 0;
-      const flush = async (from, to) => {
-        const pending = batch;
-        batch = [];
-        const fileUris = [];
-        for (const image of pending) {
-          const uploaded = await base44.integrations.Core.UploadPrivateFile({ file: image });
-          if (uploaded?.file_uri) fileUris.push(uploaded.file_uri);
-        }
-        if (!fileUris.length) return;
-        const suffix = totalPages > PAGES_PER_CALL ? ` (p. ${from}-${to})` : "";
-        supports.push(await readSupport({ ...common, label: `${item.label}${suffix}`, fileUris }));
-      };
-      await forEachPdfPageImage(file, async (image, page, pages) => {
-        totalPages = pages;
-        setProgress(`Lecture page ${page}/${pages}…`);
-        batch.push(image);
-        if (batch.length >= PAGES_PER_CALL || page === pages) {
-          await flush(page - batch.length + 1, page);
-        }
-      });
-      return supports.filter(Boolean);
-    }
-
-    if (isImageFile(file)) {
-      const image = await imageFileToJpeg(file);
-      const uploaded = await base44.integrations.Core.UploadPrivateFile({ file: image });
-      if (!uploaded?.file_uri) return [];
-      return [await readSupport({ ...common, fileUris: [uploaded.file_uri] })];
-    }
-
-    // Tout autre format : le fichier d'origine part tel quel et le serveur en
-    // extrait le texte intégral (Word, Excel, PowerPoint, ODT, EPUB, archive).
-    const uploaded = await base44.integrations.Core.UploadPrivateFile({ file });
-    if (!uploaded?.file_uri) return [];
-    return [await readSupport({ ...common, documentUris: [uploaded.file_uri] })];
+  function readOne(item) {
+    return readSupportItem({
+      item: item.text
+        ? { kind: "text", text: item.text, label: item.label }
+        : { kind: "file", file: item.file, label: item.label },
+      sessionKey,
+      subject,
+      level,
+      chapter,
+      onProgress: setProgress,
+    });
   }
 
   async function attach(list) {
