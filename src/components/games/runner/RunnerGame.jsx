@@ -54,43 +54,61 @@ function shuffleChoices(item) {
   return rows;
 }
 
-function drawBrain(ctx, x, y, t) {
-  const bob = Math.sin(t / 90) * 3;
+function drawBrain(ctx, x, y, t, scale = 1) {
+  const bob = Math.sin(t / 90) * 2.4;
   const swing = Math.sin(t / 70) * 7;
   ctx.save();
   ctx.translate(x, y + bob);
+  ctx.scale(scale, scale);
   ctx.lineCap = "round";
 
   // jambes qui courent
   ctx.strokeStyle = "#1A1A1A";
   ctx.lineWidth = 4;
   ctx.beginPath();
-  ctx.moveTo(-6, 16);
-  ctx.lineTo(-6 + swing, 32);
+  ctx.moveTo(-6, 15);
+  ctx.lineTo(-6 + swing, 30);
   ctx.stroke();
   ctx.beginPath();
-  ctx.moveTo(6, 16);
-  ctx.lineTo(6 - swing, 32);
+  ctx.moveTo(6, 15);
+  ctx.lineTo(6 - swing, 30);
   ctx.stroke();
 
-  // corps
+  // masse du cerveau
   ctx.fillStyle = "#FFB7C5";
   ctx.strokeStyle = "#1A1A1A";
   ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.ellipse(0, 0, 26, 21, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, 0, 25, 19, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
 
-  // circonvolutions
+  // bosses des deux hémisphères (ce qui fait « cerveau » et non « cochon »)
+  ctx.fillStyle = "#FFB7C5";
+  [[-15, -11, 7], [-5, -16, 8], [6, -16, 8], [15, -11, 7]].forEach(([lx, ly, r]) => {
+    ctx.beginPath();
+    ctx.arc(lx, ly, r, Math.PI * 1.02, Math.PI * 1.98);
+    ctx.fill();
+    ctx.stroke();
+  });
+
+  // scissure centrale et replis
+  ctx.lineWidth = 2.2;
   ctx.beginPath();
-  ctx.arc(-10, -7, 7.5, 0, Math.PI * 2);
+  ctx.moveTo(0, -22);
+  ctx.lineTo(0, -8);
   ctx.stroke();
   ctx.beginPath();
-  ctx.arc(9, -8, 6.5, 0, Math.PI * 2);
+  ctx.moveTo(-18, -1);
+  ctx.bezierCurveTo(-11, -6, -7, 3, -1, -1);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(1, -6);
+  ctx.bezierCurveTo(8, -10, 11, 1, 18, -3);
   ctx.stroke();
 
   // lunettes
+  ctx.lineWidth = 3;
   ctx.fillStyle = "#FFFFFF";
   ctx.beginPath();
   ctx.arc(-7, 4, 6.5, 0, Math.PI * 2);
@@ -119,64 +137,158 @@ function drawBrain(ctx, x, y, t) {
   ctx.restore();
 }
 
+// Vue en perspective : ciel, skyline, voie ferrée, plots et panneaux de réponses.
 function draw(ctx, s, item) {
   const { w, h } = s;
   if (!w || !h) return;
 
-  ctx.fillStyle = "#FDF2F8";
-  ctx.fillRect(0, 0, w, h);
+  const horizon = h * 0.34;
+  const topHalf = w * 0.19;
+  const botHalf = w * 0.52;
+  const halfAt = (t) => topHalf + (botHalf - topHalf) * t;
+  const yAt = (t) => horizon + (h - horizon) * t;
+  const xAt = (t, lane) => w / 2 + (lane - 1) * (halfAt(t) * 0.66);
 
-  const laneW = w / 3;
-  const playerY = h - 74;
+  // ── ciel ──
+  const sky = ctx.createLinearGradient(0, 0, 0, horizon);
+  sky.addColorStop(0, "#FBE3F1");
+  sky.addColorStop(1, "#FFF3E4");
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, w, horizon);
 
-  // couloirs + séparateurs qui défilent (impression de course)
-  ctx.fillStyle = "#F8F0FF";
-  ctx.fillRect(laneW * 0.06, 0, laneW * 2.88, h);
-  ctx.strokeStyle = "#E6D9F7";
-  ctx.lineWidth = 3;
-  ctx.setLineDash([16, 18]);
-  ctx.lineDashOffset = -((s.t / 8) % 34);
-  for (let i = 1; i < 3; i += 1) {
+  ctx.fillStyle = "#FFE7A3";
+  ctx.beginPath();
+  ctx.arc(w * 0.8, horizon * 0.42, Math.min(26, w * 0.07), 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#FFFFFF";
+  const cloudX = (base) => (((base - s.t / 110) % (w + 160)) + (w + 160)) % (w + 160) - 80;
+  [[0.25, 0.42, 10], [0.7, 0.66, 8]].forEach(([bx, by, r]) => {
+    const cx = cloudX(w * bx);
+    const cy = horizon * by;
     ctx.beginPath();
-    ctx.moveTo(laneW * i, 0);
-    ctx.lineTo(laneW * i, h);
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.arc(cx + r * 0.95, cy + 2, r * 0.72, 0, Math.PI * 2);
+    ctx.arc(cx - r * 0.95, cy + 3, r * 0.62, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // ── immeubles qui défilent (parallaxe) ──
+  const step = 26;
+  const shift = (s.t / 22) % step;
+  for (let i = -1; i * step - shift < w + step; i += 1) {
+    const seed = Math.abs((i * 7919) % 11);
+    const bh = 16 + seed * 3.4;
+    ctx.fillStyle = i % 2 ? "#D6C2EE" : "#CBB4E9";
+    ctx.fillRect(i * step - shift, horizon - bh, step - 4, bh);
+    ctx.fillStyle = "rgba(255,255,255,0.55)";
+    ctx.fillRect(i * step - shift + 4, horizon - bh + 6, 3, 3);
+  }
+
+  // ── sol puis voie ──
+  const ground = ctx.createLinearGradient(0, horizon, 0, h);
+  ground.addColorStop(0, "#EFE2FF");
+  ground.addColorStop(1, "#DFC9F8");
+  ctx.fillStyle = ground;
+  ctx.fillRect(0, horizon, w, h - horizon);
+
+  ctx.fillStyle = "#D3BCF3";
+  ctx.beginPath();
+  ctx.moveTo(w / 2 - topHalf, horizon);
+  ctx.lineTo(w / 2 + topHalf, horizon);
+  ctx.lineTo(w / 2 + botHalf, h);
+  ctx.lineTo(w / 2 - botHalf, h);
+  ctx.closePath();
+  ctx.fill();
+
+  // séparateurs de voies
+  ctx.strokeStyle = "#B99CE6";
+  ctx.lineWidth = 2;
+  [-0.33, 0.33].forEach((f) => {
+    ctx.beginPath();
+    ctx.moveTo(w / 2 + f * topHalf, horizon);
+    ctx.lineTo(w / 2 + f * botHalf, h);
+    ctx.stroke();
+  });
+
+  // traverses qui défilent vers le joueur
+  const sleepers = 9;
+  for (let i = 0; i < sleepers; i += 1) {
+    const t = ((i / sleepers) + (s.t / 1500)) % 1;
+    ctx.strokeStyle = `rgba(124, 58, 237, ${(0.05 + 0.16 * t).toFixed(3)})`;
+    ctx.lineWidth = 1 + 3 * t;
+    ctx.beginPath();
+    ctx.moveTo(w / 2 - halfAt(t), yAt(t));
+    ctx.lineTo(w / 2 + halfAt(t), yAt(t));
     ctx.stroke();
   }
-  ctx.setLineDash([]);
-  ctx.lineDashOffset = 0;
 
-  // rangée de réponses qui descend vers le cerveau
+  // plots de chantier sur les côtés (obstacles)
+  for (let i = 0; i < 4; i += 1) {
+    const t = ((i / 4) + (s.t / 1700) + 0.3) % 1;
+    const y = yAt(t);
+    const size = 0.4 + t * 1.1;
+    const half = halfAt(t);
+    [-1, 1].forEach((side) => {
+      const x = w / 2 + side * (half + 14 * size);
+      ctx.fillStyle = "#FDBA74";
+      ctx.strokeStyle = "#1A1A1A";
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(x, y - 17 * size);
+      ctx.lineTo(x - 6 * size, y);
+      ctx.lineTo(x + 6 * size, y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    });
+  }
+
+  // voie visée
+  const pT = 0.82;
+  const playerX = xAt(pT, s.lane);
+  ctx.fillStyle = "rgba(255,255,255,0.35)";
+  ctx.beginPath();
+  ctx.ellipse(playerX, yAt(pT) + 6, halfAt(pT) * 0.3, 10, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // ── panneaux de réponses en perspective ──
   if (item) {
-    const rowY = -70 + (playerY + 70) * s.rowT;
+    const t = 0.35 + 0.47 * s.rowT;
+    const y = yAt(t);
+    const gap = (2 * halfAt(t)) / 3;
+    const bw = Math.min(gap * 0.94, 175);
+    const bh = 32 + 26 * t;
+    const size = 10 + 5 * t;
+
+    ctx.globalAlpha = Math.min(1, s.rowT * 8);
     for (let i = 0; i < 3; i += 1) {
-      const cx = laneW * (i + 0.5);
-      const bw = Math.min(laneW - 12, 150);
-      const bh = 58;
+      const cx = xAt(t, i);
       const x = cx - bw / 2;
-      const y = rowY - bh / 2;
+      const by = y - bh / 2;
       const active = s.lane === i;
 
-      roundRect(ctx, x, y, bw, bh, 14);
+      roundRect(ctx, x, by, bw, bh, Math.min(14, bh / 3));
       ctx.fillStyle = active ? "#FFFFFF" : "#FBF6FF";
       ctx.fill();
       ctx.lineWidth = active ? 3 : 2;
       ctx.strokeStyle = active ? "#7C3AED" : "#E3D5F7";
       ctx.stroke();
 
-      const size = bw < 105 ? 11 : 12.5;
       ctx.font = `700 ${size}px Montserrat, system-ui, sans-serif`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillStyle = "#2A1F45";
-      const lines = wrapText(ctx, item[i]?.text, bw - 14);
+      const lines = wrapText(ctx, item[i]?.text, bw - 12);
       lines.forEach((line, k) => {
         const dy = (k - (lines.length - 1) / 2) * (size + 3);
-        ctx.fillText(line, cx, y + bh / 2 + dy);
+        ctx.fillText(line, cx, by + bh / 2 + dy);
       });
     }
+    ctx.globalAlpha = 1;
   }
 
-  drawBrain(ctx, laneW * (s.lane + 0.5), playerY, s.t);
+  drawBrain(ctx, playerX, yAt(pT), s.t, 0.9);
 }
 
 export default function RunnerGame({ challenges, onExit }) {
@@ -353,7 +465,7 @@ export default function RunnerGame({ challenges, onExit }) {
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
         className="block w-full touch-pan-y"
-        style={{ height: 330 }}
+        style={{ height: 380 }}
       />
 
       {/* Commandes tactiles */}
