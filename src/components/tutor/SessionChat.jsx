@@ -819,7 +819,7 @@ function classifyError(err) {
   return "other";
 }
 
-export default function SessionChat({ courseText, courseName, subject, onAIResponse, voiceEnabled, speaking, onToggleVoice, onStopSpeaking, sessionTitle, initialMessages, onNewChat, onShowHistory, studentProfile, existingNodes = [], existingEdges = [], injectedPrompt, injectNonce, onMoodChange, onPromptSent, onQuickActionNode, deepenRequest, debugLine, onChatModeChange, viewMode = "mindmap", startSeed, visualSessionKey, onVisualSessionKey, onOpenEvaluation }) {
+export default function SessionChat({ courseText, courseName, subject, onAIResponse, onMindmapUpdate, voiceEnabled, speaking, onToggleVoice, onStopSpeaking, sessionTitle, initialMessages, onNewChat, onShowHistory, studentProfile, existingNodes = [], existingEdges = [], injectedPrompt, injectNonce, onMoodChange, onPromptSent, onQuickActionNode, deepenRequest, debugLine, onChatModeChange, viewMode = "mindmap", startSeed, visualSessionKey, onVisualSessionKey, onOpenEvaluation }) {
   const [messages, setMessages] = useState(initialMessages || []);
   const messagesRef = useRef(initialMessages || []);
   const queueRef = useRef([]);
@@ -842,6 +842,10 @@ export default function SessionChat({ courseText, courseName, subject, onAIRespo
   const [pedagoMode, setPedagoMode] = useState(() => {
     try { return localStorage.getItem("tutor_pedago_mode") || DEFAULT_PEDAGO_MODE; } catch { return DEFAULT_PEDAGO_MODE; }
   });
+  // Reflet immédiat du mode : un mode choisi au démarrage doit s'appliquer au
+  // PREMIER tour, sans attendre le rendu suivant.
+  const pedagoModeRef = useRef(pedagoMode);
+  pedagoModeRef.current = pedagoMode;
   // Tuteur visuel : clé de séance persistée côté serveur (session de tutorat ouverte).
   const visualSessionKeyRef = useRef(null);
   if (!visualSessionKeyRef.current) visualSessionKeyRef.current = visualSessionKey || createVisualSessionKey();
@@ -1037,6 +1041,13 @@ export default function SessionChat({ courseText, courseName, subject, onAIRespo
     lastStartNonce.current = startSeed.nonce;
     if (startSeed.subject) activeSubjectRef.current = startSeed.subject;
     startFocusRef.current = { chapter: startSeed.chapter || "", objective: startSeed.objective || "" };
+    // Mode choisi au démarrage (ex. « sans questions ») : il s'applique dès le
+    // premier tour, sans repasser par le sélecteur de mode.
+    if (startSeed.pedagoMode) {
+      setPedagoMode(startSeed.pedagoMode);
+      pedagoModeRef.current = startSeed.pedagoMode;
+      try { localStorage.setItem("tutor_pedago_mode", startSeed.pedagoMode); } catch { /* stockage indisponible */ }
+    }
     const parts = [];
     if (startSeed.subject) parts.push(`Je veux réviser en ${startSeed.subject}.`);
     if (startSeed.chapter) parts.push(`Chapitre : ${startSeed.chapter}.`);
@@ -1376,7 +1387,7 @@ Réponds UNIQUEMENT en JSON :`;
         sessionKey: visualSessionKeyRef.current,
         userText,
         viewMode,
-        pedagoMode,
+        pedagoMode: pedagoModeRef.current || pedagoMode,
       });
       if (!mountedRef.current) return;
       visualContextRef.current = turn.context;
@@ -1401,18 +1412,11 @@ Réponds UNIQUEMENT en JSON :`;
       // La carte vient de l'état serveur écrit par l'agent ; s'il n'a rien écrit
       // et que le canevas est encore vide, on la construit à partir de sa réponse
       // pour qu'elle apparaisse dès le premier échange.
-      let mindmapUpdate = toMindmapUpdate(turn.context, existingNodes);
+      const mindmapUpdate = toMindmapUpdate(turn.context, existingNodes);
       const mapSize = (existingNodes || []).length + mindmapUpdate.add_nodes.length;
-      if (mapSize < 3) {
-        const built = await buildMindmapFromReply({ reply, subject: activeSubjectRef.current || subject, courseName, existingNodes }).catch(() => null);
-        if (built?.add_nodes?.length) {
-          mindmapUpdate = {
-            add_nodes: [...mindmapUpdate.add_nodes, ...built.add_nodes],
-            add_edges: [...mindmapUpdate.add_edges, ...built.add_edges],
-            update_nodes: mindmapUpdate.update_nodes || [],
-          };
-        }
-      }
+      // Carte de secours : construite APRÈS la publication. L'attendre coûtait
+      // un second appel au modèle avant chaque réponse, sur les premiers tours.
+      const needsFallbackMap = mapSize < 3;
 
       // Le texte et le visuel sont publiés ENSEMBLE : l'élève ne voit jamais une
       // explication qui annonce une branche absente de la carte (ou l'inverse).
@@ -1433,6 +1437,15 @@ Réponds UNIQUEMENT en JSON :`;
         // attendre que la voix prononce son libellé mot pour mot.
         revealAll: true,
       });
+
+      if (needsFallbackMap) {
+        buildMindmapFromReply({ reply, subject: activeSubjectRef.current || subject, courseName, existingNodes })
+          .then((built) => {
+            if (!built?.add_nodes?.length || !mountedRef.current) return;
+            onMindmapUpdate?.(built);
+          })
+          .catch(() => { /* la carte restera celle écrite par l'agent */ });
+      }
       return newMessages;
     } catch (err) {
       console.error("Tuteur visuel — tour interrompu", err);

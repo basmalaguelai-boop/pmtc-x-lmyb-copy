@@ -37,16 +37,30 @@ Deno.serve(async (req) => {
 
     // Safety-net cleanup: strip any remaining LaTeX delimiters and backslash
     // commands that the frontend cleaner might have missed.
-    const safeText = text
+    // Les retours à la ligne sont CONSERVÉS : ce sont eux qui donnent à la voix
+    // ses respirations. Les écraser produit un débit continu, sans pause.
+    const cleaned = text
       .replace(/\$\$([\s\S]*?)\$\$/g, "$1")
       .replace(/\$([^$]*?)\$/g, "$1")
       .replace(/\\([a-zA-Z]+)/g, "$1")
       .replace(/\\/g, "")
-      .replace(/[{]/g, " ")
-      .replace(/[}]/g, " ")
-      .replace(/\s+/g, " ")
-      .trim()
-      .substring(0, 4900);
+      .replace(/[{}\[\]]/g, " ")
+      .replace(/[ \t]+/g, " ")
+      .replace(/ ?\n ?/g, "\n")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
+
+    // Coupure propre : jamais au milieu d'une phrase, sinon l'audio s'arrête
+    // brutalement en plein raisonnement. On coupe sur la dernière ponctuation.
+    const MAX_CHARS = 4800;
+    let safeText = cleaned;
+    if (safeText.length > MAX_CHARS) {
+      const cut = safeText.slice(0, MAX_CHARS);
+      const lastStop = Math.max(
+        cut.lastIndexOf("."), cut.lastIndexOf("!"), cut.lastIndexOf("?"), cut.lastIndexOf("…"), cut.lastIndexOf("\n")
+      );
+      safeText = (lastStop > MAX_CHARS * 0.6 ? cut.slice(0, lastStop + 1) : cut).trim();
+    }
 
     const response = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}`, {
       method: "POST",
@@ -60,9 +74,12 @@ Deno.serve(async (req) => {
         model_id: "eleven_multilingual_v2",
         ...(isEnglish ? { language_code: "en" } : {}),
         voice_settings: {
-          stability: 0.50,
-          similarity_boost: 0.85,
-          style: 0.10,
+          // Stabilité plus basse = intonation qui suit le sens des phrases
+          // (une voix de prof qui explique, pas une lecture monotone) ;
+          // style modéré pour ne pas ajouter d'effets parasites.
+          stability: 0.45,
+          similarity_boost: 0.80,
+          style: 0.25,
           use_speaker_boost: true,
         },
       }),

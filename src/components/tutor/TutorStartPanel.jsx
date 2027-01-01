@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { motion } from "framer-motion";
-import { ArrowRight, ArrowLeft, GraduationCap, PenLine, Timer, BookOpen } from "lucide-react";
+import { ArrowRight, ArrowLeft, GraduationCap, PenLine, Timer, BookOpen, Check } from "lucide-react";
 import StartSupports from "@/components/tutor/StartSupports";
 import * as FR from "@/lib/curriculum";
 import * as US from "@/lib/curriculumUS";
@@ -70,6 +70,8 @@ export default function TutorStartPanel({ profile, onStart, onOpenEvaluation, in
   // Supports facultatifs rassemblés avant la séance : plusieurs fichiers, du
   // texte collé et des liens, envoyés au tuteur au démarrage.
   const [supports, setSupports] = useState([]);
+  // Séance d'écoute : le tuteur explique d'un bout à l'autre, sans interroger.
+  const [listenOnly, setListenOnly] = useState(false);
 
   const subjects = useMemo(() => {
     const list = level ? data.getSubjectsForLevel(level) : [];
@@ -104,7 +106,7 @@ export default function TutorStartPanel({ profile, onStart, onOpenEvaluation, in
     }
     // Les supports partent avec la séance : le tuteur les lit au démarrage et
     // travaille à partir de l'ensemble.
-    onStart?.({ subject, chapter: chapter.trim(), objective: objective.trim(), supports });
+    onStart?.({ subject, chapter: chapter.trim(), objective: objective.trim(), supports, pedagoMode: listenOnly ? "ecoute" : "" });
   }
 
   return (
@@ -215,6 +217,31 @@ export default function TutorStartPanel({ profile, onStart, onOpenEvaluation, in
                 className={FIELD_CLASS}
               />
             </Field>
+          )}
+
+          {mode === "cours" && (
+            <button
+              type="button"
+              onClick={() => setListenOnly((v) => !v)}
+              aria-pressed={listenOnly}
+              className={`w-full rounded-xl border-2 px-3 py-2.5 text-left transition ${
+                listenOnly ? "border-[#A685E2] bg-[#F5F0FF]" : "border-[#E6E1F5] bg-white hover:bg-[#FCFBFF]"
+              }`}
+            >
+              <span className="flex items-center gap-2">
+                <span
+                  className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border-2 ${
+                    listenOnly ? "border-[#7C3AED] bg-[#7C3AED]" : "border-[#C9C0E4]"
+                  }`}
+                >
+                  {listenOnly && <Check className="h-3 w-3 text-white" strokeWidth={3} />}
+                </span>
+                <span className="font-heading text-[12.5px] font-bold text-[#2A1F45]">Sans questions — juste écouter</span>
+              </span>
+              <span className="mt-1 block pl-6 text-[11px] leading-snug text-[#6B6480] font-body">
+                Georgie explique d'un bout à l'autre sans t'interroger. Tu dis « continue » quand tu veux la suite.
+              </span>
+            </button>
           )}
 
           {mode === "cours" && <StartSupports items={supports} onChange={setSupports} />}

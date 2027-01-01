@@ -1565,6 +1565,27 @@ export default function TutorSessionPage() {
     console.log(`[Reveal Init] total=${nodes.length} revealed=${preserved.size} revealedNodeIds=${JSON.stringify(Array.from(preserved))}`);
   }
 
+  // Carte de secours arrivée APRÈS la réponse : elle rejoint la carte sans
+  // rejouer le message ni la voix. L'élève n'attend plus un second appel au
+  // modèle avant de lire et d'entendre son explication.
+  function handleLateMindmap(mindmapUpdate) {
+    if (!mindmapUpdate?.add_nodes?.length) return;
+    try {
+      const { newNodes, newEdges } = applyNodesFromResponse({
+        mindmap_update: mindmapUpdate,
+        messageType: null,
+        targetNodeId: null,
+      });
+      flowNodesRef.current = newNodes;
+      flowEdgesRef.current = newEdges;
+      setFlowNodes(newNodes);
+      setFlowEdges(newEdges);
+      initRevealedSet(newNodes);
+    } catch (err) {
+      console.error("[Mindmap] mise à jour tardive ignorée", err);
+    }
+  }
+
   function handleAIResponse({ messages, mindmap_update, teaching_sequence, whiteboard, reply, oralText, isError, isDeepen, deepenTargetId, deepenSchema, messageType, targetNodeId, revealAll }) {
     // ── Deepen response ── add sub-nodes + schema without touching existing nodes
     if (isDeepen) {
@@ -2338,6 +2359,7 @@ export default function TutorSessionPage() {
         courseName={courseNameParam}
         subject={subjectParam}
         onAIResponse={handleAIResponse}
+        onMindmapUpdate={handleLateMindmap}
         voiceEnabled={voiceEnabled}
         speaking={speaking}
         onToggleVoice={toggleVoice}

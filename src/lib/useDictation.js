@@ -4,8 +4,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 // part tout seul — aucune touche à chercher pendant qu'elle réfléchit.
 // Une phrase encore en cours (texte provisoire) n'est jamais envoyée : on attend
 // beaucoup plus longtemps, pour ne pas couper l'élève au milieu de sa phrase.
-const SILENCE_MS = 2600;
-const INTERIM_SILENCE_MS = 4500;
+// Assez long pour laisser finir une phrase après une hésitation : couper à
+// 2,6 s surprenait l'élève en plein raisonnement.
+const SILENCE_MS = 4200;
+const INTERIM_SILENCE_MS = 7000;
 
 /**
  * useDictation — dictée continue au micro du navigateur, pour un échange oral.
@@ -132,12 +134,25 @@ export default function useDictation({ onDone, onTranscript, lang = "fr-FR" } = 
           finalRef.current = `${finalRef.current} ${interimRef.current}`;
           interimRef.current = "";
         }
-        try {
-          recog.start();
-          return;
-        } catch {
-          /* relance impossible : on laisse l'élève relancer d'un appui */
-        }
+        const restart = () => {
+          if (recogRef.current !== recog) return true;
+          try {
+            recog.start();
+            return true;
+          } catch {
+            return false;
+          }
+        };
+        if (restart()) return;
+        // Un redémarrage immédiat peut être refusé par le moteur : une seconde
+        // chance différée évite que le micro s'arrête tout seul.
+        setTimeout(() => {
+          if (restart()) return;
+          if (recogRef.current !== recog) return;
+          stopEngine();
+          setListening(false);
+        }, 350);
+        return;
       }
       setListening(false);
     };

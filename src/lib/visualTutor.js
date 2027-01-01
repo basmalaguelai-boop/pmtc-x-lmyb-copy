@@ -85,20 +85,26 @@ export async function loadVisualTutorContext({ sessionKey, subject, level, tutor
   return res?.data || null;
 }
 
+// Délai de stabilité : le texte doit rester identique pendant ce temps avant
+// d'être accepté. Assez court pour répondre vite, assez long pour ne jamais
+// couper une réponse en cours d'écriture.
+const STABLE_MS = 700;
+
 // Attend la fin du tour de l'agent. Deux canaux : le flux temps réel et une
-// relecture périodique de la conversation (si un événement est manqué). Une
-// réponse n'est acceptée que si son contenu est stable sur deux observations.
+// relecture périodique de la conversation (si un événement est manqué).
 function waitForAssistantReply(conversationId, baseline = 0, timeoutMs = 180000) {
   return new Promise((resolve) => {
     let finished = false;
     let unsubscribe = () => {};
     let lastContent = null;
-    let stableSince = 0;
+    let settleTimer = null;
+    let busySince = 0;
 
     const finish = (result) => {
       if (finished) return;
       finished = true;
       clearTimeout(timer);
+      clearTimeout(settleTimer);
       clearInterval(poll);
       try { unsubscribe(); } catch { /* déjà fermé */ }
       resolve(result);
@@ -115,17 +121,24 @@ function waitForAssistantReply(conversationId, baseline = 0, timeoutMs = 180000)
       const content = String(msgs[index].content || "").trim();
       if (!content) return;
       if (content !== lastContent) {
-        // Le tour écrit encore : aucune observation n'est définitive.
+        // Le tour écrit encore : on relance le minuteur de stabilité au lieu
+        // d'attendre une seconde observation par sondage (2,5 s de perdus).
         lastContent = content;
-        stableSince = 0;
+        busySince = 0;
+        clearTimeout(settleTimer);
+        settleTimer = setTimeout(() => inspect(msgs), STABLE_MS);
         return;
       }
       // Texte stable. Les outils (carte, tableau, question) peuvent néanmoins
       // écrire l'état APRÈS le texte : tant qu'ils travaillent, on attend, sinon
       // la réponse serait validée avant que le visuel ne soit à jour.
       if (toolBusy(msgs[index])) {
-        if (!stableSince) stableSince = Date.now();
-        if (Date.now() - stableSince < TOOL_GRACE_MS) return;
+        if (!busySince) busySince = Date.now();
+        if (Date.now() - busySince < TOOL_GRACE_MS) {
+          clearTimeout(settleTimer);
+          settleTimer = setTimeout(() => inspect(msgs), STABLE_MS);
+          return;
+        }
       }
       finish({ content, messages: msgs, pendingTools: toolBusy(msgs[index]) });
     };
@@ -138,7 +151,7 @@ function waitForAssistantReply(conversationId, baseline = 0, timeoutMs = 180000)
       } catch {
         /* nouvelle tentative au prochain passage */
       }
-    }, 2500);
+    }, 1000);
 
     try {
       const stop = base44.agents.subscribeToConversation(conversationId, (data) => inspect(data?.messages));
@@ -171,7 +184,7 @@ function contextSignature(context) {
 // L'état pédagogique fait foi côté serveur, mais il peut encore bouger juste
 // après le texte : on relit jusqu'à ce que deux lectures successives donnent
 // exactement le même état. Le chat et le visuel restent ainsi synchronisés.
-async function readStableContext(sessionKey, { attempts = 5, delayMs = 600 } = {}) {
+async function readStableContext(sessionKey, { attempts = 4, delayMs = 280 } = {}) {
   let previous = null;
   let last = null;
   for (let i = 0; i < attempts; i += 1) {
@@ -212,8 +225,9 @@ export async function runVisualTutorTurn({ context, sessionKey, userText, viewMo
       .catch(() => {});
   }
 
-  const before = await base44.agents.getConversation(conversationId).catch(() => null);
-  const baseline = Array.isArray(before?.messages) ? before.messages.length : 0;
+  // La conversation vient déjà d'être lue : inutile de la relire une seconde
+  // fois juste pour compter les messages (un aller-retour de gagné par tour).
+  const baseline = Array.isArray(conversation?.messages) ? conversation.messages.length : 0;
 
   // L'agent n'a aucun autre canal pour recevoir les identifiants de séance :
   // une ligne technique en tête de message les lui transmet (jamais affichée).

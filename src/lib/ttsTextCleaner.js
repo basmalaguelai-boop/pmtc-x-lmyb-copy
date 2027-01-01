@@ -138,6 +138,29 @@ export function cleanTextForTTS(text) {
   // Remove stray backslashes
   r = r.replace(/\\/g, "");
 
+  // ── 5bis. Structure de la parole : une ligne = une phrase ──
+  // Sans cela, une liste à puces est lue d'un seul souffle et la voix respire
+  // au hasard, au milieu d'une idée. Chaque ligne se termine par une ponctuation.
+  r = r
+    .replace(/\r/g, "")
+    .split("\n")
+    .map((line) => {
+      let l = line.trim();
+      if (!l) return "";
+      l = l
+        .replace(/^#{1,6}\s+/, "")
+        .replace(/^[-*+•]\s+/, "")
+        .replace(/^\d+[.)]\s+/, "")
+        .replace(/^>\s+/, "")
+        .replace(/\*\*([^*]*)\*\*/g, "$1")
+        .replace(/\*([^*]*)\*/g, "$1")
+        .replace(/`([^`]*)`/g, "$1");
+      if (l && !/[.!?…:;»)]$/.test(l)) l += ".";
+      return l;
+    })
+    .filter(Boolean)
+    .join("\n");
+
   // ── 6. Strip markdown formatting ──
   r = r
     .replace(/\*\*([^*]*)\*\*/g, "$1")
@@ -158,12 +181,14 @@ export function cleanTextForTTS(text) {
   r = r.replace(/[\[\]]/g, "");
 
   // ── 8. Clean up whitespace and punctuation spacing ──
+  // Les sauts de ligne sont conservés : ils deviennent les respirations.
   r = r
-    .replace(/\s+/g, " ")
-    .replace(/\s+([.,;:!?])/g, "$1")
+    .replace(/[ \t]+/g, " ")
+    .replace(/ ?\n ?/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .replace(/ +([.,;:!?])/g, "$1")
     .replace(/\(\s+/g, "(")
     .replace(/\s+\)/g, ")")
-    .replace(/\s+/g, " ")
     .trim();
 
   return r;

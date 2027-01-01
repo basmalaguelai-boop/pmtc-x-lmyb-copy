@@ -28,6 +28,11 @@ export const PEDAGO_MODES = [
     label: "Interroge-moi",
     hint: "Des questions une par une, comme en classe.",
   },
+  {
+    id: "ecoute",
+    label: "Écoute (sans questions)",
+    hint: "J'explique d'un bout à l'autre : tu écoutes et tu comprends, sans être interrogé.",
+  },
 ];
 
 export const DEFAULT_PEDAGO_MODE = "explique";

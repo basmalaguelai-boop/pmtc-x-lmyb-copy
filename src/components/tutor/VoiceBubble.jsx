@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { AudioLines, Loader2, Mic } from "lucide-react";
 import useDictation from "@/lib/useDictation";
@@ -48,8 +48,13 @@ export default function VoiceBubble({
   });
 
   // Georgie reprend la parole : on n'écoute plus par-dessus sa voix.
+  // Uniquement quand elle COMMENCE à parler : au moment où l'élève appuie,
+  // `speaking` peut encore valoir true pendant une fraction de seconde — ce
+  // n'est pas une reprise, et couper le micro à cet instant perdait sa phrase.
+  const wasSpeaking = useRef(speaking);
   useEffect(() => {
-    if (speaking && listening) cancel();
+    if (listening && speaking && !wasSpeaking.current) cancel();
+    wasSpeaking.current = speaking;
   }, [speaking, listening, cancel]);
 
   const state = listening ? "listening" : loading ? "thinking" : speaking ? "speaking" : "idle";

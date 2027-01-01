@@ -50,6 +50,16 @@ export const MODE_RULES = {
     branch:
       "La branche porte la notion interrogée et s'enrichit au fil des questions — jamais une branche par question.",
   },
+  // Mode « écoute » : l'élève veut comprendre, pas être interrogé.
+  ecoute: {
+    label: "Écoute (sans questions)",
+    rhythm:
+      "Tu expliques en continu, sans jamais interroger l'élève : un court paragraphe par idée, avec un exemple concret, puis l'idée suivante.",
+    verification:
+      "Aucune question de vérification, aucun exercice : tu termines par une phrase de synthèse, puis tu t'arrêtes.",
+    branch:
+      "Tu ajoutes une branche par idée expliquée dans ce tour (2 ou 3 au maximum), avec ses sous-idées immédiates.",
+  },
 };
 
 export const DEFAULT_MODE_RULE = MODE_RULES.explique;
@@ -58,10 +68,16 @@ export const DEFAULT_MODE_RULE = MODE_RULES.explique;
 // remplace pas les règles de matière, il fixe seulement le rythme du mode.
 export function modeRulesBlock(modeId) {
   const rule = MODE_RULES[modeId] || DEFAULT_MODE_RULE;
+  // Mode écoute : le rythme « une idée puis une question » est suspendu.
+  const closing = modeId === "ecoute"
+    ? `- Aucune question, aucun exercice, aucune réponse attendue : l'élève écoute. Tu enchaînes les idées, puis tu t'arrêtes sur une phrase de synthèse.
+- Sépare chaque idée par une ligne vide (ce sont les respirations de la voix) et garde des phrases courtes.
+- Si l'élève dit « continue », tu reprends exactement là où tu t'es arrêté, sans répéter ce qui est déjà expliqué.`
+    : `- Une réponse = une idée expliquée, puis la question de vérification, puis tu t'arrêtes. Jamais deux idées dans la même réponse.
+- Si l'élève dit qu'il n'a pas compris ou demande une autre explication : tu RÉEXPLIQUES la branche existante (mise à jour de son détail + sous-idées) et tu y ajoutes un schéma, un tableau ou un autre visuel seulement s'il aide réellement. Jamais de branche identique.`;
   return `RYTHME IMPOSÉ PAR LE MODE CHOISI (« ${rule.label} ») — cette section prévaut sur toute consigne générale de longueur :
 - ${rule.rhythm}
 - ${rule.verification}
 - ${rule.branch}
-- Une réponse = une idée expliquée, puis la question de vérification, puis tu t'arrêtes. Jamais deux idées dans la même réponse.
-- Si l'élève dit qu'il n'a pas compris ou demande une autre explication : tu RÉEXPLIQUES la branche existante (mise à jour de son détail + sous-idées) et tu y ajoutes un schéma, un tableau ou un autre visuel seulement s'il aide réellement. Jamais de branche identique.`;
+${closing}`;
 }
