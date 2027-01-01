@@ -32,6 +32,7 @@ import { computeRevealOrder, computeNodeLevels, repairParents, chunkTextWithOffs
 import { computeHighlightRanges, getActiveAtPosition, formatRangesForDebug } from "@/lib/mindmapHighlight";
 import { getAudioContext, unlockAudio } from "@/lib/audioService";
 import { createTutorVoice } from "@/lib/tutorVoice";
+import { beginSpeechTurn, setSpeechProgress } from "@/lib/tutorSpeechProgress";
 
 // ── TTS provider — 'elevenlabs' (voix Aurélie) ou 'browser' (voix du système) ──
 const VOICE_PROVIDER = 'elevenlabs';
@@ -930,6 +931,8 @@ export default function TutorSessionPage() {
   }, []);
 
   const handleEnd = useCallback(() => {
+    // Fin de la parole : les animations se figent sur leur dernière scène.
+    setSpeechProgress(1);
     // Aucune tâche post-voix : generateFullMindmap a été supprimé du flux.
     // La carte vient entièrement de la réponse principale (mindmap_update).
     // Clear highlight after ~1s, except in deepen mode (keep target highlighted)
@@ -1397,8 +1400,11 @@ export default function TutorSessionPage() {
     if (wbProgressFallbackRef.current) clearTimeout(wbProgressFallbackRef.current);
     wbProgressLockedRef.current = false;
     wbProgressRef.current = 0;
+    beginSpeechTurn();
     speak(revealText, triggers, (p) => {
-      if (!wbProgressLockedRef.current) wbProgressRef.current = p;
+      if (wbProgressLockedRef.current) return;
+      wbProgressRef.current = p;
+      setSpeechProgress(p);
     }, handlePosition).catch((e) => console.error("[TTS] deepen speak() rejected", e));
     wbProgressFallbackRef.current = setTimeout(() => {
       if (wbProgressRef.current === 0) { wbProgressLockedRef.current = true; wbProgressRef.current = 1; }
@@ -1840,8 +1846,11 @@ export default function TutorSessionPage() {
       if (wbProgressFallbackRef.current) clearTimeout(wbProgressFallbackRef.current);
       wbProgressRef.current = 0;
       console.log(`[Voice Start] text length=${revealText.length} triggers=${triggers.length} nodes=${flowNodesRef.current.length} at ${new Date().toISOString()}`);
+      beginSpeechTurn();
       speak(revealText, triggers, (p) => {
-        if (!wbProgressLockedRef.current) wbProgressRef.current = p;
+        if (wbProgressLockedRef.current) return;
+        wbProgressRef.current = p;
+        setSpeechProgress(p);
       }, handlePosition).catch((e) => console.error("[TTS] speak() rejected", e));
       // Fallback 2s : si wbProgress reste à 0 (TTS échoué/lent), force le reveal
       wbProgressFallbackRef.current = setTimeout(() => {

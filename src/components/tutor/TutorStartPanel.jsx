@@ -134,7 +134,9 @@ export default function TutorStartPanel({ profile, onStart, onOpenEvaluation, in
     }
     // Les supports partent avec la séance : le tuteur les lit au démarrage et
     // travaille à partir de l'ensemble.
-    const pedagoMode = eli5 ? "eli5" : listenOnly ? "ecoute" : "";
+    // Les deux options se cumulent : « comme si j'avais 5 ans » + « sans
+    // questions » donnent une histoire suivie, racontée sans interroger.
+    const pedagoMode = [eli5 && "eli5", listenOnly && "ecoute"].filter(Boolean).join("+");
     onStart?.({ subject, chapter: chapter.trim(), objective: objective.trim(), supports, pedagoMode });
   }
 
@@ -252,17 +254,17 @@ export default function TutorStartPanel({ profile, onStart, onOpenEvaluation, in
             <div className="space-y-2">
               <StyleOption
                 checked={listenOnly}
-                onClick={() => { setListenOnly((v) => !v); setEli5(false); }}
+                onClick={() => setListenOnly((v) => !v)}
                 title="Sans questions — juste écouter"
               >
                 Georgie explique d'un bout à l'autre sans t'interroger. Tu dis « continue » quand tu veux la suite.
               </StyleOption>
               <StyleOption
                 checked={eli5}
-                onClick={() => { setEli5((v) => !v); setListenOnly(false); }}
+                onClick={() => setEli5((v) => !v)}
                 title="Comme si j'avais 5 ans"
               >
-                Une explication ultra simple, avec une petite animation qui montre l'idée à l'écran. Les mots-clés du cours restent affichés.
+                Une explication ultra simple, avec une petite animation qui suit ce que dit le tuteur. Avec « sans questions », elle devient une histoire suivie.
               </StyleOption>
             </div>
           )}

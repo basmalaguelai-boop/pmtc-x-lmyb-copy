@@ -75,12 +75,30 @@ export const MODE_RULES = {
 
 export const DEFAULT_MODE_RULE = MODE_RULES.explique;
 
+// « Comme si j'avais 5 ans » + « sans questions » : une seule histoire suivie,
+// racontée sans jamais interroger l'élève.
+const ELI5_STORY_RULE = {
+  label: "Comme si j'avais 5 ans + Écoute (sans questions)",
+  rhythm:
+    "Tu racontes UNE histoire suivie, comme à un enfant de 5 ans : le même personnage traverse toute l'explication, chaque phrase fait avancer l'histoire, et chaque scène de l'animation (bloc eli5_animation) correspond à une phrase que tu prononces, dans le même ordre.",
+  verification:
+    "Aucune question, aucun exercice, aucune réponse attendue : tu racontes jusqu'au bout, puis tu t'arrêtes sur une courte phrase de fin.",
+  branch:
+    "Tu ajoutes une branche par étape de l'histoire (2 ou 3 au maximum), libellée avec le mot-clé exact du cours, et l'animation est rattachée à la branche de l'étape en cours (attached_to).",
+};
+
 // Bloc injecté dans le prompt de l'ancien moteur. Volontairement court : il ne
 // remplace pas les règles de matière, il fixe seulement le rythme du mode.
 export function modeRulesBlock(modeId) {
-  const rule = MODE_RULES[modeId] || DEFAULT_MODE_RULE;
+  // Le mode peut cumuler deux intentions : « eli5+ecoute ».
+  const ids = String(modeId || "").split("+").filter(Boolean);
+  const eli5 = ids.includes("eli5");
+  const ecoute = ids.includes("ecoute");
+  const rule = eli5 && ecoute
+    ? ELI5_STORY_RULE
+    : MODE_RULES[eli5 ? "eli5" : ecoute ? "ecoute" : ids[0]] || DEFAULT_MODE_RULE;
   // Mode écoute : le rythme « une idée puis une question » est suspendu.
-  const closing = modeId === "ecoute"
+  const closing = ecoute
     ? `- Aucune question, aucun exercice, aucune réponse attendue : l'élève écoute. Tu enchaînes les idées, puis tu t'arrêtes sur une phrase de synthèse.
 - Sépare chaque idée par une ligne vide (ce sont les respirations de la voix) et garde des phrases courtes.
 - Si l'élève dit « continue », tu reprends exactement là où tu t'es arrêté, sans répéter ce qui est déjà expliqué.`
