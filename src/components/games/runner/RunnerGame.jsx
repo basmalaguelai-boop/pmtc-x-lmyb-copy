@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Heart, RotateCcw, Trophy } from "lucide-react";
+import BrainMascot from "@/components/brain/BrainMascot";
 
 // ── Runner du cerveau ───────────────────────────────────────────────────────────
 // Le cerveau court sur un parcours à trois voies. Chaque question arrive sous
@@ -54,90 +55,9 @@ function shuffleChoices(item) {
   return rows;
 }
 
-function drawBrain(ctx, x, y, t, scale = 1) {
-  const bob = Math.sin(t / 90) * 2.4;
-  const swing = Math.sin(t / 70) * 7;
-  ctx.save();
-  ctx.translate(x, y + bob);
-  ctx.scale(scale, scale);
-  ctx.lineCap = "round";
-
-  // jambes qui courent
-  ctx.strokeStyle = "#1A1A1A";
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.moveTo(-6, 15);
-  ctx.lineTo(-6 + swing, 30);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(6, 15);
-  ctx.lineTo(6 - swing, 30);
-  ctx.stroke();
-
-  // masse du cerveau
-  ctx.fillStyle = "#FFB7C5";
-  ctx.strokeStyle = "#1A1A1A";
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.ellipse(0, 0, 25, 19, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-
-  // bosses des deux hémisphères (ce qui fait « cerveau » et non « cochon »)
-  ctx.fillStyle = "#FFB7C5";
-  [[-15, -11, 7], [-5, -16, 8], [6, -16, 8], [15, -11, 7]].forEach(([lx, ly, r]) => {
-    ctx.beginPath();
-    ctx.arc(lx, ly, r, Math.PI * 1.02, Math.PI * 1.98);
-    ctx.fill();
-    ctx.stroke();
-  });
-
-  // scissure centrale et replis
-  ctx.lineWidth = 2.2;
-  ctx.beginPath();
-  ctx.moveTo(0, -22);
-  ctx.lineTo(0, -8);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(-18, -1);
-  ctx.bezierCurveTo(-11, -6, -7, 3, -1, -1);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(1, -6);
-  ctx.bezierCurveTo(8, -10, 11, 1, 18, -3);
-  ctx.stroke();
-
-  // lunettes
-  ctx.lineWidth = 3;
-  ctx.fillStyle = "#FFFFFF";
-  ctx.beginPath();
-  ctx.arc(-7, 4, 6.5, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(7, 4, 6.5, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(-1, 4);
-  ctx.lineTo(1, 4);
-  ctx.stroke();
-  ctx.fillStyle = "#1A1A1A";
-  ctx.beginPath();
-  ctx.arc(-7, 4, 2.2, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.beginPath();
-  ctx.arc(7, 4, 2.2, 0, Math.PI * 2);
-  ctx.fill();
-
-  // sourire
-  ctx.beginPath();
-  ctx.arc(0, 11, 4, 0.15 * Math.PI, 0.85 * Math.PI);
-  ctx.stroke();
-  ctx.restore();
-}
-
 // Vue en perspective : ciel, skyline, voie ferrée, plots et panneaux de réponses.
+// La mascotte, elle, est l'image officielle de l'application : elle est affichée
+// par-dessus le canvas, jamais redessinée.
 function draw(ctx, s, item) {
   const { w, h } = s;
   if (!w || !h) return;
@@ -288,7 +208,6 @@ function draw(ctx, s, item) {
     ctx.globalAlpha = 1;
   }
 
-  drawBrain(ctx, playerX, yAt(pT), s.t, 0.9);
 }
 
 export default function RunnerGame({ challenges, onExit }) {
@@ -301,11 +220,13 @@ export default function RunnerGame({ challenges, onExit }) {
   const [phase, setPhase] = useState("countdown");
   const [hud, setHud] = useState({ score: 0, lives: MAX_LIVES, combo: 0, index: 0, correct: 0 });
   const [flash, setFlash] = useState(null);
+  const [lane, setLane] = useState(1);
 
   const move = (dir) => {
     const s = gameRef.current;
     if (!s) return;
     s.lane = Math.max(0, Math.min(2, s.lane + dir));
+    setLane(s.lane);
   };
 
   // Compte à rebours avant le départ
@@ -313,6 +234,7 @@ export default function RunnerGame({ challenges, onExit }) {
     if (phase !== "countdown") return undefined;
     setHud({ score: 0, lives: MAX_LIVES, combo: 0, index: 0, correct: 0 });
     setFlash(null);
+    setLane(1);
     const id = setTimeout(() => setPhase("play"), 900);
     return () => clearTimeout(id);
   }, [phase, runId]);
@@ -460,13 +382,28 @@ export default function RunnerGame({ challenges, onExit }) {
         <p className="font-heading text-[14px] font-bold leading-snug text-pink-950">{question}</p>
       </div>
 
-      <canvas
-        ref={canvasRef}
-        onPointerDown={onPointerDown}
-        onPointerUp={onPointerUp}
-        className="block w-full touch-pan-y"
-        style={{ height: 380 }}
-      />
+      <div className="relative">
+        <canvas
+          ref={canvasRef}
+          onPointerDown={onPointerDown}
+          onPointerUp={onPointerUp}
+          className="block w-full touch-pan-y"
+          style={{ height: 380 }}
+        />
+        {/* La mascotte officielle de l'application, telle quelle, sur sa voie. */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div
+            className="absolute transition-all duration-150 ease-out"
+            style={{
+              left: `${19.6 + lane * 30.4}%`,
+              top: "88%",
+              transform: "translate(-50%, -100%)",
+            }}
+          >
+            <BrainMascot mood={flash ? (flash.ok ? "content" : "inquiet") : "neutre"} size={84} />
+          </div>
+        </div>
+      </div>
 
       {/* Commandes tactiles */}
       <div className="flex items-center gap-2 px-3 pb-3">

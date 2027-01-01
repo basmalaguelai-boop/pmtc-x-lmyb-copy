@@ -409,6 +409,32 @@ export function computeRevealOrder(oralText, nodes, edges = []) {
     placeSubBranches(k.id, zoneStart, zoneEnd);
   }
 
+  // ── Filet de sécurité : aucune branche ne reste invisible ──
+  // Un libellé qui ne figure pas mot pour mot dans la voix (l'agent nomme la
+  // branche, la voix l'explique autrement) restait masqué à jamais : la carte
+  // semblait alors figée sur son seul centre. Ces nœuds reçoivent une position
+  // estimée, répartie dans la partie du texte qui suit leur parent, et toujours
+  // APRÈS lui : la carte continue de grandir au fil de l'explication.
+  let estimateGuard = 0;
+  while (hidden.size && estimateGuard < MAX_TREE_DEPTH) {
+    estimateGuard += 1;
+    for (const n of nodes || []) {
+      if (!hidden.has(n.id)) continue;
+      const pid = getParentId(n, edges);
+      if (pid && hidden.has(pid)) continue; // le parent d'abord
+      const siblings = (nodes || []).filter((x) => hidden.has(x.id) && getParentId(x, edges) === pid);
+      const rank = siblings.findIndex((x) => x.id === n.id) + 1;
+      const parentPos = pid ? (pos.get(pid)?.position ?? 0) : 0;
+      const span = Math.max(1, L - parentPos);
+      pos.set(n.id, {
+        position: Math.round(parentPos + (span * rank) / (siblings.length + 1)),
+        method: "estimated",
+      });
+      hidden.delete(n.id);
+    }
+  }
+  hidden.clear();
+
   // ── Construction des triggers (pas d'espacement forcé, pas de fallback fin de texte)
   const triggers = (nodes || [])
     .filter((n) => pos.has(n.id))
