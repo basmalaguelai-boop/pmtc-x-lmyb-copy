@@ -15,7 +15,7 @@ const MIN_BIG_ZOOM = 0.5;
 const MAX_BIG_ZOOM = 2;
 
 // Seuls les blocs réellement compacts restent lisibles dans un nœud étroit.
-const INLINE_TYPES = new Set(["delta"]);
+const INLINE_TYPES = new Set(["delta", "eli5_animation"]);
 
 function Ctrl({ onClick, title, children }) {
   return (

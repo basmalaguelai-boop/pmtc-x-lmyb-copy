@@ -16,6 +16,7 @@ import MoleculeDiagram from "./MoleculeDiagram";
 import AnatomySchema from "./AnatomySchema";
 import InteractiveProbe from "./InteractiveProbe";
 import { PROBE_MODELS } from "@/lib/sciProbe";
+import Eli5Animation from "./Eli5Animation";
 
 // ── Utilitaires de validation partagés ──
 const isObj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
@@ -415,6 +416,37 @@ export const BLOCK_REGISTRY = {
     compute: (p) => p,
     component: AnatomySchema,
   },
+
+  eli5_animation: {
+    label: "Animation — comme à 5 ans",
+    doc: `"eli5_animation" — animation qui MONTRE l'idée avec des personnages simples (explication comme à un enfant de 5 ans) : "params": { "titre": "Pourquoi ça tombe", "mots_cles": ["gravité", "attraction"], "scenes": [{ "acteur": "stickman", "nombre": 1, "action": "tombe", "texte": "Je lâche le ballon : il tombe vers le sol." }] } — "acteur" parmi stickman | ballon | banane | pomme | soleil | terre | fusee | voiture | coeur | brique ; "action" parmi tombe | monte | grandit | retrecit | avance | recule | tourne | saute | apparait | disparait ; "nombre" de 1 à 6 ; 2 à 5 scènes, une phrase de 12 mots maximum par scène, dans l'ordre de l'explication`,
+    validate: (p) => {
+      if (!isObj(p)) return null;
+      const ACTEURS = ["stickman", "ballon", "banane", "pomme", "soleil", "terre", "fusee", "voiture", "coeur", "brique"];
+      const ACTIONS = ["tombe", "monte", "grandit", "retrecit", "avance", "recule", "tourne", "saute", "apparait", "disparait"];
+      const scenes = (Array.isArray(p.scenes) ? p.scenes : [])
+        .map((s) => {
+          if (!isObj(s)) return null;
+          const texte = txt(s.texte);
+          const acteur = normalizeKey(s.acteur);
+          if (!texte && !acteur) return null;
+          const nombre = num(s.nombre);
+          return {
+            acteur: ACTEURS.includes(acteur) ? acteur : "stickman",
+            action: ACTIONS.includes(normalizeKey(s.action)) ? normalizeKey(s.action) : "apparait",
+            nombre: nombre === null ? 1 : Math.max(1, Math.min(6, Math.round(nombre))),
+            texte,
+            valeur: txt(s.valeur),
+          };
+        })
+        .filter(Boolean)
+        .slice(0, 6);
+      if (!scenes.length) return null;
+      return { titre: txt(p.titre), mots_cles: txtList(p.mots_cles).slice(0, 5), scenes };
+    },
+    compute: (p) => p,
+    component: Eli5Animation,
+  },
 };
 
 // Valide un bloc complet { type, params } selon le registre ; null si inconnu ou invalide.
@@ -495,6 +527,14 @@ export const BLOCK_SCHEMA = {
           items: item({
             label: { type: "string" }, x: { type: "number" },
             y: { type: "number" }, description: { type: "string" },
+          }),
+        },
+        mots_cles: strList,
+        scenes: {
+          type: "array",
+          items: item({
+            acteur: { type: "string" }, action: { type: "string" },
+            nombre: { type: "number" }, texte: { type: "string" }, valeur: { type: "string" },
           }),
         },
       },

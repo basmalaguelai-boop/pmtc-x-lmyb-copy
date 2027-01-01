@@ -14,6 +14,17 @@ export const MODE_RULES = {
     branch:
       "Ajoute UNE branche pour l'idée expliquée, avec ses sous-idées immédiates. N'annonce pas les idées suivantes et ne crée aucune branche pour elles.",
   },
+  // « Comme si j'avais 5 ans » : le même contenu, mais tout simple, et surtout
+  // MONTRÉ par une petite animation (bloc eli5_animation) à chaque tour.
+  eli5: {
+    label: "Comme si j'avais 5 ans",
+    rhythm:
+      "Tu expliques comme à un enfant de 5 ans : des mots de tous les jours, des phrases très courtes (une idée par phrase), aucun terme technique non expliqué. Tu MONTRES l'idée par une animation simple (bloc eli5_animation) : un personnage qui tombe, des objets qui augmentent, une petite scène qui raconte l'idée. Tu gardes les mots-clés exacts du cours (ils restent affichés au-dessus de l'animation) : simple ne veut pas dire faux ni approximatif.",
+    verification:
+      "Termine par UNE question de vérification très simple, formulée avec les mots de l'explication, qui vérifie l'idée montrée (pas un calcul technique).",
+    branch:
+      "Une seule branche par idée, libellée avec le mot-clé exact du cours, et l'animation est rattachée à cette branche (attached_to) pour qu'elle s'affiche sur la carte comme sur le tableau.",
+  },
   pratiquer: {
     label: "Fais-moi pratiquer",
     rhythm:

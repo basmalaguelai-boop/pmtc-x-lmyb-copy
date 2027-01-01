@@ -29,6 +29,7 @@ export const VISUAL_TYPES = [
   "delta",
   "probability_tree",
   "interactive_probe",
+  "eli5_animation",
 ];
 
 const isObj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
@@ -212,6 +213,14 @@ export function checkVisual(type, params) {
       return { ok: false, error: "Modèle de contrôle interactif inconnu." };
     }
     if (!str(p.question)) return { ok: false, error: "Question de prédiction requise." };
+    return { ok: true };
+  }
+
+  if (type === "eli5_animation") {
+    const scenes = list(p.scenes).filter((s) => isObj(s) && (str(s.texte) || str(s.acteur)));
+    if (!scenes.length) {
+      return { ok: false, error: "Animation vide : au moins une scène (acteur ou texte) est requise." };
+    }
     return { ok: true };
   }
 

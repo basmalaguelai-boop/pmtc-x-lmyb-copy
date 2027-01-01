@@ -9,6 +9,11 @@ export const PEDAGO_MODES = [
     hint: "Une notion expliquée pas à pas, avec un exemple.",
   },
   {
+    id: "eli5",
+    label: "Comme si j'avais 5 ans",
+    hint: "Une explication ultra simple avec une petite animation qui montre l'idée, et les mots-clés gardés.",
+  },
+  {
     id: "pratiquer",
     label: "Fais-moi pratiquer",
     hint: "Des exercices à faire, corrigés étape par étape.",

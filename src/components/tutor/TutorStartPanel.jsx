@@ -55,6 +55,32 @@ function Field({ label, children }) {
 const FIELD_CLASS =
   "h-10 w-full rounded-xl border border-[#E6E1F5] bg-white px-3 text-sm font-body text-[#2A1F45] placeholder:text-[#A9A2BE] focus:border-[#BCA6F1] focus:outline-none";
 
+// Choix de conduite de séance : une seule case à la fois (elles s'excluent).
+function StyleOption({ checked, onClick, title, children }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={checked}
+      className={`w-full rounded-xl border-2 px-3 py-2.5 text-left transition ${
+        checked ? "border-[#A685E2] bg-[#F5F0FF]" : "border-[#E6E1F5] bg-white hover:bg-[#FCFBFF]"
+      }`}
+    >
+      <span className="flex items-center gap-2">
+        <span
+          className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border-2 ${
+            checked ? "border-[#7C3AED] bg-[#7C3AED]" : "border-[#C9C0E4]"
+          }`}
+        >
+          {checked && <Check className="h-3 w-3 text-white" strokeWidth={3} />}
+        </span>
+        <span className="font-heading text-[12.5px] font-bold text-[#2A1F45]">{title}</span>
+      </span>
+      <span className="mt-1 block pl-6 text-[11px] leading-snug text-[#6B6480] font-body">{children}</span>
+    </button>
+  );
+}
+
 export default function TutorStartPanel({ profile, onStart, onOpenEvaluation, initialMode = null }) {
   const data = profile?.school_system === "american" ? US : FR;
   const level = profile?.level || "";
@@ -72,6 +98,8 @@ export default function TutorStartPanel({ profile, onStart, onOpenEvaluation, in
   const [supports, setSupports] = useState([]);
   // Séance d'écoute : le tuteur explique d'un bout à l'autre, sans interroger.
   const [listenOnly, setListenOnly] = useState(false);
+  // Explication « comme si j'avais 5 ans » : simple, illustrée par une animation.
+  const [eli5, setEli5] = useState(false);
 
   const subjects = useMemo(() => {
     const list = level ? data.getSubjectsForLevel(level) : [];
@@ -106,7 +134,8 @@ export default function TutorStartPanel({ profile, onStart, onOpenEvaluation, in
     }
     // Les supports partent avec la séance : le tuteur les lit au démarrage et
     // travaille à partir de l'ensemble.
-    onStart?.({ subject, chapter: chapter.trim(), objective: objective.trim(), supports, pedagoMode: listenOnly ? "ecoute" : "" });
+    const pedagoMode = eli5 ? "eli5" : listenOnly ? "ecoute" : "";
+    onStart?.({ subject, chapter: chapter.trim(), objective: objective.trim(), supports, pedagoMode });
   }
 
   return (
@@ -220,28 +249,22 @@ export default function TutorStartPanel({ profile, onStart, onOpenEvaluation, in
           )}
 
           {mode === "cours" && (
-            <button
-              type="button"
-              onClick={() => setListenOnly((v) => !v)}
-              aria-pressed={listenOnly}
-              className={`w-full rounded-xl border-2 px-3 py-2.5 text-left transition ${
-                listenOnly ? "border-[#A685E2] bg-[#F5F0FF]" : "border-[#E6E1F5] bg-white hover:bg-[#FCFBFF]"
-              }`}
-            >
-              <span className="flex items-center gap-2">
-                <span
-                  className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border-2 ${
-                    listenOnly ? "border-[#7C3AED] bg-[#7C3AED]" : "border-[#C9C0E4]"
-                  }`}
-                >
-                  {listenOnly && <Check className="h-3 w-3 text-white" strokeWidth={3} />}
-                </span>
-                <span className="font-heading text-[12.5px] font-bold text-[#2A1F45]">Sans questions — juste écouter</span>
-              </span>
-              <span className="mt-1 block pl-6 text-[11px] leading-snug text-[#6B6480] font-body">
+            <div className="space-y-2">
+              <StyleOption
+                checked={listenOnly}
+                onClick={() => { setListenOnly((v) => !v); setEli5(false); }}
+                title="Sans questions — juste écouter"
+              >
                 Georgie explique d'un bout à l'autre sans t'interroger. Tu dis « continue » quand tu veux la suite.
-              </span>
-            </button>
+              </StyleOption>
+              <StyleOption
+                checked={eli5}
+                onClick={() => { setEli5((v) => !v); setListenOnly(false); }}
+                title="Comme si j'avais 5 ans"
+              >
+                Une explication ultra simple, avec une petite animation qui montre l'idée à l'écran. Les mots-clés du cours restent affichés.
+              </StyleOption>
+            </div>
           )}
 
           {mode === "cours" && <StartSupports items={supports} onChange={setSupports} />}
