@@ -1,8 +1,9 @@
 import { motion } from "framer-motion";
-import { Gamepad2, ListChecks, Map as MapIcon, FlaskConical, Swords, FileCheck2, Clock } from "lucide-react";
+import { Gamepad2, ListChecks, Map as MapIcon, FlaskConical, Swords, FileCheck2, Clock, Rocket } from "lucide-react";
 
 export const SECTIONS = [
   { key: "quiz", label: "Quiz intelligent", desc: "Entraînements personnalisés par matière, chapitre et compétence.", icon: ListChecks, color: "#A685E2", ready: true },
+  { key: "jeux", label: "Jeux", desc: "Runner, tour, labyrinthe : apprends en jouant.", icon: Rocket, color: "#A685E2", ready: true },
   { key: "arcade", label: "Arcade", desc: "Jeux éducatifs interactifs, courts et rythmés.", icon: Gamepad2, color: "#90CAF9", ready: true },
   { key: "aventures", label: "Aventures", desc: "Campagnes narratives et missions guidées.", icon: MapIcon, color: "#F9A8D4", ready: true },
   { key: "laboratoires", label: "Laboratoires", desc: "Expériences et simulations scientifiques.", icon: FlaskConical, color: "#B39DDB", ready: true },

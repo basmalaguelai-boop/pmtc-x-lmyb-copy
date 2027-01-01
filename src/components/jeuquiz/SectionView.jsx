@@ -5,6 +5,7 @@ import ChapterPicker from "./ChapterPicker";
 import ActivityLauncher from "./ActivityLauncher";
 import QuizSection from "./QuizSection";
 import ExamensContent from "./ExamensContent";
+import GamesHub from "./GamesHub";
 
 const CONFIG = {
   arcade: {
@@ -70,6 +71,7 @@ export default function SectionView({
   }, [cfg, subject, subSubject, level]);
 
   if (section === "quiz") return <QuizSection level={level} />;
+  if (section === "jeux") return <GamesHub level={level} />;
   if (section === "examens") return <ExamensContent level={level} />;
   if (section === "arene") return <ArenaPanel />;
   if (!cfg) return null;

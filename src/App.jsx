@@ -27,6 +27,7 @@ import Home from './pages/Home';
 import Library from './pages/Library';
 import JeuEtQuiz from './pages/JeuEtQuiz';
 import GamingEntry from './components/gaming/GamingEntry';
+import GameRunnerPage from './pages/GameRunnerPage';
 import TutorPage from './pages/TutorPage.jsx';
 import Planner from './pages/Planner';
 import TodayFocus from './pages/TodayFocus';
@@ -162,6 +163,7 @@ const AuthenticatedApp = () => {
         <Route path="/methodo" element={<MethodoPage />} />
         <Route path="/jeu-et-quiz" element={<JeuEtQuiz />} />
         <Route path="/gaming" element={<GamingEntry />} />
+        <Route path="/jeu-runner" element={<GameRunnerPage />} />
         <Route path="/bd" element={<BDPage />} />
         <Route path="/lexique" element={<LexiquePage />} />
         <Route path="/matieres" element={<MatieresPage />} />
