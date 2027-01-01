@@ -2,19 +2,25 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { RotateCcw } from "lucide-react";
 import { speechProgress, currentSpeechTurn } from "@/lib/tutorSpeechProgress";
+import { sceneStarts } from "@/lib/eli5Timing";
 
 // ── Animation « comme si j'avais 5 ans » ────────────────────────────────────────
-// Ce n'est PAS un diaporama : le dessin est animé image par image, et sa position
-// est une fonction directe de l'avancement de la voix du tuteur. Tant qu'il parle,
-// l'objet bouge en continu et arrive exactement à son état final quand il change
-// d'idée. Aucune boucle, aucune image fixe qui attend.
+// Le dessin est recalculé à chaque image et suit la voix du tuteur :
+// - la scène change au moment EXACT où il prononce la phrase de cette scène
+//   (les phrases sont retrouvées dans le texte réellement lu) ;
+// - à l'intérieur d'une scène, le geste (chute, montée, déplacement…) se joue
+//   en ~1,3 s, comme dans une vidéo explicative : il se passe quelque chose,
+//   puis l'objet reste vivant pendant que la voix continue.
+// Aucune boucle, aucune image fixe qui attend.
 // L'IA ne fournit que des acteurs et des actions ; le mouvement est du code.
 
 const STAGE_W = 300;
 const STAGE_H = 168;
 const GROUND = 138;
 const INK = "#3B2E63";
-const REPLAY_MS = 2400; // durée d'une scène pendant « Rejouer »
+const ENTRY_MS = 1300; // durée d'un geste
+const FADE_MS = 220; // entrée de la scène : jamais une coupure sèche
+const REPLAY_MS = 2200; // durée d'une scène pendant « Rejouer »
 const FALLBACK_MS = 3200; // durée d'une scène quand la voix ne pilote pas
 const WAIT_MS = 1400; // on laisse la voix démarrer avant de jouer seul
 
@@ -131,6 +137,7 @@ export default function Eli5Animation({ data }) {
   const followedRef = useRef(false);
   const replayRef = useRef(false);
   const replayStartRef = useRef(0);
+  const alignRef = useRef({ text: null, starts: [] });
   const signature = useMemo(() => JSON.stringify(scenes), [scenes]);
 
   useEffect(() => {
@@ -140,7 +147,7 @@ export default function Eli5Animation({ data }) {
     turnRef.current = currentSpeechTurn();
   }, [signature]);
 
-  // ── Boucle unique : la voix donne l'avancement, le dessin en découle ──
+  // ── Boucle unique : la voix donne la position, le dessin en découle ──
   useEffect(() => {
     if (!total) return undefined;
     let raf = 0;
@@ -148,14 +155,23 @@ export default function Eli5Animation({ data }) {
     let lastLive = null;
     let lastIndex = -1;
     let lastPainted = -1;
+    let enteredAt = mounted;
 
-    const paint = (scene, local, now) => {
+    // Début de chaque scène dans le texte réellement prononcé.
+    const getStarts = () => {
+      const text = speechProgress.text || "";
+      if (alignRef.current.text !== text) {
+        alignRef.current = { text, starts: sceneStarts(scenesRef.current, text) };
+      }
+      return alignRef.current.starts;
+    };
+
+    const paint = (scene, entryT, spread, alpha, now) => {
       const count = Math.max(1, Math.min(maxCount, Number(scene?.nombre) || 1));
       const action = scene?.action || "apparait";
-      const t = clamp(local);
       const spacing = Math.min(48, 224 / maxCount);
       const startX = STAGE_W / 2 - ((maxCount - 1) * spacing) / 2;
-      const breath = Math.sin(now / 430) * 1.6; // respiration : jamais parfaitement figé
+      const breath = Math.sin(now / 430) * 1.6; // respiration : jamais figé
 
       for (let i = 0; i < maxCount; i++) {
         const el = objRefs.current[i];
@@ -164,8 +180,9 @@ export default function Eli5Animation({ data }) {
           el.setAttribute("opacity", "0");
           continue;
         }
-        // Les objets arrivent un par un au rythme de la voix (1, 2, 3…)
-        const step = count > 1 ? clamp(t * count - i) : 1;
+        // Un seul objet : le geste se joue en ~1,3 s. Plusieurs objets : ils
+        // arrivent un par un au rythme de la voix (il est en train de les compter).
+        const k = count > 1 ? clamp(spread * count - i) : clamp(entryT);
         let dx = 0;
         let dy = breath;
         let s = 1;
@@ -174,36 +191,36 @@ export default function Eli5Animation({ data }) {
         let o = 1;
 
         if (action === "tombe") {
-          dy += -84 * (1 - easeOut(step));
+          dy += -84 * (1 - easeOut(k));
         } else if (action === "monte") {
-          dy += -84 * easeOut(step);
+          dy += -84 * easeOut(k);
         } else if (action === "saute") {
-          dy += -34 * Math.sin(Math.PI * t);
+          dy += -34 * Math.sin(Math.PI * k);
         } else if (action === "grandit") {
-          s = 0.55 + 0.95 * easeOut(step);
+          s = 0.55 + 0.95 * easeOut(k);
         } else if (action === "retrecit") {
-          s = 1.45 - 0.9 * t;
+          s = 1.45 - 0.9 * k;
         } else if (action === "avance") {
-          dx = -46 * (1 - easeInOut(step));
+          dx = -46 * (1 - easeInOut(k));
         } else if (action === "recule") {
-          dx = -46 * easeInOut(step);
+          dx = -46 * easeInOut(k);
         } else if (action === "tourne") {
-          rot = 360 * t;
+          rot = 360 * k;
         } else if (action === "pousse") {
-          sy = 0.08 + 0.92 * easeOut(t);
+          sy = 0.08 + 0.92 * easeOut(k);
         } else if (action === "disparait") {
-          o = 1 - clamp((t - 0.55) / 0.45);
+          o = 1 - clamp((spread - 0.55) / 0.45);
         } else {
-          o = step;
-          s = 0.5 + 0.5 * step;
+          o = k;
+          s = 0.5 + 0.5 * k;
         }
 
         if (count > 1 && action !== "disparait") {
-          o = Math.min(o, step);
-          s *= 0.55 + 0.45 * step;
+          o = Math.min(o, k);
+          s *= 0.55 + 0.45 * k;
         }
 
-        el.setAttribute("opacity", String(Math.round(o * 1000) / 1000));
+        el.setAttribute("opacity", String(Math.round(alpha * o * 1000) / 1000));
         el.setAttribute(
           "transform",
           `translate(${(startX + i * spacing + dx).toFixed(2)}, ${(GROUND + dy).toFixed(2)}) ` +
@@ -219,27 +236,41 @@ export default function Eli5Animation({ data }) {
       // rejoint alors le tour de parole qui commence, une seule fois.
       if (!followedRef.current && sp.turn === turnRef.current + 1) turnRef.current = sp.turn;
       const sameTurn = sp.turn === turnRef.current;
+      const textLen = Math.max(1, (sp.text || "").length);
 
       let p = 1;
+      let charPos = textLen;
       let isLive = false;
       if (replayRef.current) {
         const d = (now - replayStartRef.current) / (total * REPLAY_MS);
         p = clamp(d);
+        charPos = Math.round(p * textLen);
         isLive = d < 1;
         if (d >= 1) replayRef.current = false;
       } else if (sameTurn && sp.value > 0) {
         followedRef.current = true;
         p = clamp(sp.value);
+        charPos = Math.max(sp.pos || 0, Math.round(p * textLen));
         isLive = sp.value < 1;
       } else if (!followedRef.current) {
         // Voix pas encore là (ou coupée) : l'histoire se joue une seule fois.
         const d = (now - mounted - WAIT_MS) / (total * FALLBACK_MS);
         p = clamp(d);
+        charPos = Math.round(p * textLen);
         isLive = d >= 0 && d < 1;
       }
 
-      const idx = Math.min(total - 1, Math.floor(p * total));
-      const local = clamp(p * total - idx);
+      const starts = getStarts();
+      let idx = Math.min(total - 1, Math.floor(p * total));
+      if (starts.length === total && starts.every((v) => v !== null)) {
+        let found = 0;
+        for (let i = 0; i < total; i += 1) if (charPos >= starts[i]) found = i;
+        idx = found;
+      }
+      const from = starts[idx] ?? 0;
+      const to = starts[idx + 1] ?? textLen;
+      const spread = clamp((charPos - from) / Math.max(1, to - from));
+
       if (isLive !== lastLive) {
         lastLive = isLive;
         setLive(isLive);
@@ -250,11 +281,12 @@ export default function Eli5Animation({ data }) {
       const changedScene = idx !== lastIndex;
       if (changedScene) {
         lastIndex = idx;
+        enteredAt = now;
         setIndex(idx);
       }
       if (changedScene || isLive || replayRef.current || Math.abs(p - lastPainted) > 0.004) {
         lastPainted = p;
-        paint(scenesRef.current[idx] || {}, local, now);
+        paint(scenesRef.current[idx] || {}, clamp((now - enteredAt) / ENTRY_MS), spread, clamp((now - enteredAt) / FADE_MS), now);
       }
     };
 

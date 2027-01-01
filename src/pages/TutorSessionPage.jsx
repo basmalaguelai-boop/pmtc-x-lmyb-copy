@@ -32,7 +32,7 @@ import { computeRevealOrder, computeNodeLevels, repairParents, chunkTextWithOffs
 import { computeHighlightRanges, getActiveAtPosition, formatRangesForDebug } from "@/lib/mindmapHighlight";
 import { getAudioContext, unlockAudio } from "@/lib/audioService";
 import { createTutorVoice } from "@/lib/tutorVoice";
-import { beginSpeechTurn, setSpeechProgress } from "@/lib/tutorSpeechProgress";
+import { beginSpeechTurn, setSpeechProgress, setSpeechPosition } from "@/lib/tutorSpeechProgress";
 
 // ── TTS provider — 'elevenlabs' (voix Aurélie) ou 'browser' (voix du système) ──
 const VOICE_PROVIDER = 'elevenlabs';
@@ -981,6 +981,8 @@ export default function TutorSessionPage() {
   // Only one node active at a time; its parent gets a light contour.
   // Frozen during pause; cleared 1s after speech ends (except deepen mode).
   const handlePosition = useCallback((pos) => {
+    // Position réelle de la voix : les animations s'y calent phrase par phrase.
+    setSpeechPosition(pos);
     if (pausedHighlightRef.current) return; // freeze during pause
     const ranges = rangesRef.current;
     if (!ranges || ranges.size === 0) return;
@@ -1400,7 +1402,7 @@ export default function TutorSessionPage() {
     if (wbProgressFallbackRef.current) clearTimeout(wbProgressFallbackRef.current);
     wbProgressLockedRef.current = false;
     wbProgressRef.current = 0;
-    beginSpeechTurn();
+    beginSpeechTurn(revealText);
     speak(revealText, triggers, (p) => {
       if (wbProgressLockedRef.current) return;
       wbProgressRef.current = p;
@@ -1846,7 +1848,7 @@ export default function TutorSessionPage() {
       if (wbProgressFallbackRef.current) clearTimeout(wbProgressFallbackRef.current);
       wbProgressRef.current = 0;
       console.log(`[Voice Start] text length=${revealText.length} triggers=${triggers.length} nodes=${flowNodesRef.current.length} at ${new Date().toISOString()}`);
-      beginSpeechTurn();
+      beginSpeechTurn(revealText);
       speak(revealText, triggers, (p) => {
         if (wbProgressLockedRef.current) return;
         wbProgressRef.current = p;

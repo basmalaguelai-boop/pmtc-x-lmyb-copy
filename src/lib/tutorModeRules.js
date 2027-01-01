@@ -84,7 +84,7 @@ const ELI5_STORY_RULE = {
   verification:
     "Aucune question, aucun exercice, aucune réponse attendue : tu racontes jusqu'au bout, puis tu t'arrêtes sur une courte phrase de fin.",
   branch:
-    "Tu ajoutes une branche par étape de l'histoire (2 ou 3 au maximum), libellée avec le mot-clé exact du cours, et l'animation est rattachée à la branche de l'étape en cours (attached_to).",
+    "Tu ajoutes UNE SEULE nouvelle branche par tour : celle de l'étape que tu racontes maintenant, libellée avec le mot-clé exact du cours, et l'animation est rattachée à cette branche (attached_to). La carte se remplit au fur et à mesure — jamais toute l'histoire d'un coup.",
 };
 
 // Bloc injecté dans le prompt de l'ancien moteur. Volontairement court : il ne
