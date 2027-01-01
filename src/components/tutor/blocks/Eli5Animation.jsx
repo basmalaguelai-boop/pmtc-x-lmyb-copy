@@ -4,31 +4,23 @@ import { RotateCcw } from "lucide-react";
 import { speechProgress, currentSpeechTurn } from "@/lib/tutorSpeechProgress";
 
 // ── Animation « comme si j'avais 5 ans » ────────────────────────────────────────
-// Une petite scène vectorielle DIRECTEMENT pilotée par la voix du tuteur : chaque
-// scène correspond à ce qu'il raconte, elle avance quand il parle, s'arrête avec
-// lui et ne tourne jamais toute seule. Les mots-clés du cours restent au-dessus.
-// L'IA ne fournit que des acteurs et des actions ; le dessin est du code.
+// Ce n'est PAS un diaporama : le dessin est animé image par image, et sa position
+// est une fonction directe de l'avancement de la voix du tuteur. Tant qu'il parle,
+// l'objet bouge en continu et arrive exactement à son état final quand il change
+// d'idée. Aucune boucle, aucune image fixe qui attend.
+// L'IA ne fournit que des acteurs et des actions ; le mouvement est du code.
 
-const SCENE_MS = 1500; // relecture demandée par l'élève (jamais en boucle)
 const STAGE_W = 300;
 const STAGE_H = 168;
 const GROUND = 138;
 const INK = "#3B2E63";
+const REPLAY_MS = 2400; // durée d'une scène pendant « Rejouer »
+const FALLBACK_MS = 3200; // durée d'une scène quand la voix ne pilote pas
+const WAIT_MS = 1400; // on laisse la voix démarrer avant de jouer seul
 
-// Chaque action est jouée une fois par scène ; elle ne se répète que pendant que
-// le tuteur parle de CETTE scène.
-const ACTIONS = {
-  tombe: { animate: { y: [-64, 0] }, transition: { duration: 0.85, ease: "easeIn" } },
-  monte: { animate: { y: [0, -64] }, transition: { duration: 1.1, ease: "easeOut" } },
-  grandit: { animate: { scale: [0.55, 1.35] }, transition: { duration: 1.2, ease: "easeOut" } },
-  retrecit: { animate: { scale: [1.35, 0.55] }, transition: { duration: 1.2, ease: "easeInOut" } },
-  avance: { animate: { x: [-44, 0] }, transition: { duration: 1.1, ease: "easeInOut" } },
-  recule: { animate: { x: [0, -44] }, transition: { duration: 1.1, ease: "easeInOut" } },
-  tourne: { animate: { rotate: [0, 360] }, transition: { duration: 1.8, ease: "linear" } },
-  saute: { animate: { y: [0, -30, 0] }, transition: { duration: 0.9, ease: "easeInOut" } },
-  apparait: { animate: { opacity: [0, 1], scale: [0.4, 1] }, transition: { duration: 0.6 } },
-  disparait: { animate: { opacity: [1, 0], scale: [1, 0.55] }, transition: { duration: 1.1, ease: "easeIn" } },
-};
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 
 // Un acteur, dessiné debout sur l'origine (les pieds à y = 0).
 function Figure({ kind }) {
@@ -116,65 +108,162 @@ function Figure({ kind }) {
 }
 
 export default function Eli5Animation({ data }) {
-  const scenes = Array.isArray(data?.scenes) && data.scenes.length ? data.scenes : [];
+  const scenes = useMemo(
+    () => (Array.isArray(data?.scenes) ? data.scenes.filter(Boolean) : []),
+    [data?.scenes]
+  );
   const total = scenes.length;
+  // Nombre d'acteurs maximal de l'histoire : la scène ne change plus que leurs
+  // mouvements, jamais les éléments affichés → une seule animation continue.
+  const maxCount = useMemo(
+    () => Math.min(6, Math.max(1, ...scenes.map((s) => Number(s?.nombre) || 1))),
+    [scenes]
+  );
+
   const [index, setIndex] = useState(0);
   const [live, setLive] = useState(false);
-  const [replay, setReplay] = useState(false);
-  const signature = useMemo(() => JSON.stringify(scenes), [scenes]);
-  // Tour de parole au moment où l'animation apparaît : elle ne suit QUE
-  // l'explication qui l'a créée, jamais celle d'un tour suivant.
+
+  const objRefs = useRef([]);
+  const barRef = useRef(null);
+  const scenesRef = useRef(scenes);
+  scenesRef.current = scenes;
   const turnRef = useRef(currentSpeechTurn());
   const followedRef = useRef(false);
+  const replayRef = useRef(false);
+  const replayStartRef = useRef(0);
+  const signature = useMemo(() => JSON.stringify(scenes), [scenes]);
 
   useEffect(() => {
     setIndex(0);
-    setReplay(false);
     followedRef.current = false;
+    replayRef.current = false;
     turnRef.current = currentSpeechTurn();
   }, [signature]);
 
-  // ── Suivi direct de la voix ── la scène avance avec ce que le tuteur raconte,
-  // dans le même ordre, et s'arrête dès qu'il se tait. Aucune boucle.
+  // ── Boucle unique : la voix donne l'avancement, le dessin en découle ──
   useEffect(() => {
-    if (replay || total < 1) return undefined;
-    const tick = () => {
+    if (!total) return undefined;
+    let raf = 0;
+    const mounted = performance.now();
+    let lastLive = null;
+    let lastIndex = -1;
+    let lastPainted = -1;
+
+    const paint = (scene, local, now) => {
+      const count = Math.max(1, Math.min(maxCount, Number(scene?.nombre) || 1));
+      const action = scene?.action || "apparait";
+      const t = clamp(local);
+      const spacing = Math.min(48, 224 / maxCount);
+      const startX = STAGE_W / 2 - ((maxCount - 1) * spacing) / 2;
+      const breath = Math.sin(now / 430) * 1.6; // respiration : jamais parfaitement figé
+
+      for (let i = 0; i < maxCount; i++) {
+        const el = objRefs.current[i];
+        if (!el) continue;
+        if (i >= count) {
+          el.setAttribute("opacity", "0");
+          continue;
+        }
+        // Les objets arrivent un par un au rythme de la voix (1, 2, 3…)
+        const step = count > 1 ? clamp(t * count - i) : 1;
+        let dx = 0;
+        let dy = breath;
+        let s = 1;
+        let sy = 1;
+        let rot = 0;
+        let o = 1;
+
+        if (action === "tombe") {
+          dy += -84 * (1 - easeOut(step));
+        } else if (action === "monte") {
+          dy += -84 * easeOut(step);
+        } else if (action === "saute") {
+          dy += -34 * Math.sin(Math.PI * t);
+        } else if (action === "grandit") {
+          s = 0.55 + 0.95 * easeOut(step);
+        } else if (action === "retrecit") {
+          s = 1.45 - 0.9 * t;
+        } else if (action === "avance") {
+          dx = -46 * (1 - easeInOut(step));
+        } else if (action === "recule") {
+          dx = -46 * easeInOut(step);
+        } else if (action === "tourne") {
+          rot = 360 * t;
+        } else if (action === "pousse") {
+          sy = 0.08 + 0.92 * easeOut(t);
+        } else if (action === "disparait") {
+          o = 1 - clamp((t - 0.55) / 0.45);
+        } else {
+          o = step;
+          s = 0.5 + 0.5 * step;
+        }
+
+        if (count > 1 && action !== "disparait") {
+          o = Math.min(o, step);
+          s *= 0.55 + 0.45 * step;
+        }
+
+        el.setAttribute("opacity", String(Math.round(o * 1000) / 1000));
+        el.setAttribute(
+          "transform",
+          `translate(${(startX + i * spacing + dx).toFixed(2)}, ${(GROUND + dy).toFixed(2)}) ` +
+            `scale(${s.toFixed(3)}, ${(s * sy).toFixed(3)}) rotate(${rot.toFixed(2)} 0 -18)`
+        );
+      }
+    };
+
+    const loop = (now) => {
+      raf = requestAnimationFrame(loop);
+      const sp = speechProgress;
       // L'animation peut apparaître juste avant que la voix démarre : elle
       // rejoint alors le tour de parole qui commence, une seule fois.
-      if (!followedRef.current && speechProgress.turn === turnRef.current + 1) {
-        turnRef.current = speechProgress.turn;
-      }
-      const sameTurn = speechProgress.turn === turnRef.current;
-      const p = sameTurn ? speechProgress.value : 0;
-      const isLive = sameTurn && p > 0 && p < 1;
-      setLive((v) => (v === isLive ? v : isLive));
-      if (!isLive) return;
-      followedRef.current = true;
-      const next = Math.min(total - 1, Math.floor(p * total));
-      setIndex((i) => (i === next ? i : next));
-    };
-    tick();
-    const id = setInterval(tick, 120);
-    return () => clearInterval(id);
-  }, [total, replay]);
+      if (!followedRef.current && sp.turn === turnRef.current + 1) turnRef.current = sp.turn;
+      const sameTurn = sp.turn === turnRef.current;
 
-  // « Rejouer » : l'histoire entière, une seule fois, puis elle se fige.
-  useEffect(() => {
-    if (!replay) return undefined;
-    if (index >= total - 1) {
-      const stop = setTimeout(() => setReplay(false), 1400);
-      return () => clearTimeout(stop);
-    }
-    const next = setTimeout(() => setIndex((i) => Math.min(total - 1, i + 1)), SCENE_MS);
-    return () => clearTimeout(next);
-  }, [replay, index, total]);
+      let p = 1;
+      let isLive = false;
+      if (replayRef.current) {
+        const d = (now - replayStartRef.current) / (total * REPLAY_MS);
+        p = clamp(d);
+        isLive = d < 1;
+        if (d >= 1) replayRef.current = false;
+      } else if (sameTurn && sp.value > 0) {
+        followedRef.current = true;
+        p = clamp(sp.value);
+        isLive = sp.value < 1;
+      } else if (!followedRef.current) {
+        // Voix pas encore là (ou coupée) : l'histoire se joue une seule fois.
+        const d = (now - mounted - WAIT_MS) / (total * FALLBACK_MS);
+        p = clamp(d);
+        isLive = d >= 0 && d < 1;
+      }
+
+      const idx = Math.min(total - 1, Math.floor(p * total));
+      const local = clamp(p * total - idx);
+      if (isLive !== lastLive) {
+        lastLive = isLive;
+        setLive(isLive);
+      }
+      if (barRef.current) barRef.current.style.width = `${Math.round(p * 100)}%`;
+      // Une fois l'histoire terminée, le dessin se fige : on ne redessine plus
+      // (la boucle reste active uniquement pour repérer la prochaine prise de parole).
+      const changedScene = idx !== lastIndex;
+      if (changedScene) {
+        lastIndex = idx;
+        setIndex(idx);
+      }
+      if (changedScene || isLive || replayRef.current || Math.abs(p - lastPainted) > 0.004) {
+        lastPainted = p;
+        paint(scenesRef.current[idx] || {}, local, now);
+      }
+    };
+
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, [total, maxCount, signature]);
 
   if (!total) return null;
   const scene = scenes[Math.min(index, total - 1)] || {};
-  const count = Math.max(1, Math.min(6, Number(scene.nombre) || 1));
-  const spacing = Math.min(50, 210 / count);
-  const startX = STAGE_W / 2 - ((count - 1) * spacing) / 2;
-  const action = ACTIONS[scene.action] || ACTIONS.apparait;
 
   return (
     <div className="w-full overflow-hidden rounded-xl border border-[#EADFF7] bg-white">
@@ -185,7 +274,12 @@ export default function Eli5Animation({ data }) {
         {!live && (
           <button
             type="button"
-            onClick={(e) => { e.stopPropagation(); setIndex(0); setReplay(true); }}
+            onClick={(e) => {
+              e.stopPropagation();
+              replayStartRef.current = performance.now();
+              replayRef.current = true;
+              setIndex(0);
+            }}
             title="Rejouer l'animation"
             className="flex shrink-0 items-center gap-1 rounded-full border border-[#E2D9F3] bg-white px-1.5 py-0.5 text-[9px] font-bold text-[#6D28D9] transition hover:bg-[#F5F0FF]"
           >
@@ -207,27 +301,19 @@ export default function Eli5Animation({ data }) {
       <svg viewBox={`0 0 ${STAGE_W} ${STAGE_H}`} className="block w-full" role="img" aria-label={data?.titre || "Animation"}>
         <rect width={STAGE_W} height={STAGE_H} fill="#FFFDF7" />
         <line x1="16" y1={GROUND + 2} x2={STAGE_W - 16} y2={GROUND + 2} stroke="#E7E1F5" strokeWidth="3" strokeLinecap="round" />
-        <g key={`${index}-${live ? "live" : "still"}`}>
-          {Array.from({ length: count }).map((_, i) => (
-            <g key={i} transform={`translate(${startX + i * spacing}, ${GROUND})`}>
-              <motion.g
-                animate={action.animate}
-                transition={live ? { ...action.transition, repeat: Infinity, repeatDelay: 0.5 } : action.transition}
-                style={{ transformOrigin: "0px -18px" }}
-              >
-                <Figure kind={scene.acteur} />
-              </motion.g>
-            </g>
-          ))}
-        </g>
+        {Array.from({ length: maxCount }).map((_, i) => (
+          <g key={i} ref={(el) => (objRefs.current[i] = el)}>
+            <Figure kind={scene.acteur} />
+          </g>
+        ))}
       </svg>
 
       <div className="px-2.5 pb-2 pt-1">
         <AnimatePresence mode="wait">
           <motion.p
             key={index}
-            initial={{ opacity: 0, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
             className="text-[11px] leading-snug text-[#4B4368]"
@@ -235,20 +321,9 @@ export default function Eli5Animation({ data }) {
             {scene.texte}
           </motion.p>
         </AnimatePresence>
-        {scenes.length > 1 && (
-          <div className="mt-1.5 flex items-center gap-1">
-            {scenes.map((_, i) => (
-              <span
-                key={i}
-                className="h-1.5 rounded-full transition-all"
-                style={{
-                  width: i === index ? 14 : 6,
-                  background: i === index ? "#7C3AED" : "#E2D9F3",
-                }}
-              />
-            ))}
-          </div>
-        )}
+        <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-[#F0EBFA]">
+          <div ref={barRef} className="h-full rounded-full bg-[#7C3AED]" />
+        </div>
       </div>
     </div>
   );
