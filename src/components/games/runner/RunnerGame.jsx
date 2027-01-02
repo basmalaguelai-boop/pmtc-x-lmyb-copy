@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Heart, RotateCcw, Trophy } from "lucide-react";
-import BrainMascot from "@/components/brain/BrainMascot";
+// La mascotte officielle de l'application (vidéo fournie par l'équipe, inchangée).
+const MASCOT_VIDEO = "https://base44.app/api/apps/6b27608d053c907db7dd3964/files/mp/public/6b27608d053c907db7dd3964/c7d45566e30ada904bb4505cd05b305f_mascotte-runner.webm";
 
 // ── Runner du cerveau ───────────────────────────────────────────────────────────
 // Le cerveau court sur un parcours à trois voies. Chaque question arrive sous
@@ -400,7 +401,16 @@ export default function RunnerGame({ challenges, onExit }) {
               transform: "translate(-50%, -100%)",
             }}
           >
-            <BrainMascot mood={flash ? (flash.ok ? "content" : "inquiet") : "neutre"} size={84} />
+            <video
+              src={MASCOT_VIDEO}
+              autoPlay
+              loop
+              muted
+              playsInline
+              disablePictureInPicture
+              className="h-[92px] w-[92px] object-contain drop-shadow-[0_6px_10px_rgba(80,40,140,0.25)]"
+              style={{ transform: flash && !flash.ok ? "rotate(-8deg)" : "none" }}
+            />
           </div>
         </div>
       </div>
